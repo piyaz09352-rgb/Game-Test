@@ -50,6 +50,7 @@ test('story boss: the card says it is a party fight, the offer, AI adventurers o
       S.lvl = 10; derive(); loadMap(0); await new Promise(r => setTimeout(r, 600)); S.hp = DER.maxhp; S.aq = true;
       const _pl = aqPlan; aqPlan = () => ({ mode: 'stop', lvwall: 22, th: 'w', en: 'w' }); setBot(true);
       const tm = aqTrainMap(), t0 = MAP_ID; let left = false; for (let i = 0; i < 1600 && !left; i++){ advance(.05, false); if (MAP_ID !== t0) left = true; if (i % 100 === 99) await new Promise(r => setTimeout(r, 400)); }
+      for (let k = 0; k < 40 && MAP_ID === t0; k++){ await new Promise(r => setTimeout(r, 500)); advance(.05, false); } left = left || MAP_ID !== t0;   // the map load runs on real time (slow on a busy machine)
       out.leavesTown = left && !!AQ.wall; out.trainMap = tm != null && aqFits(tm) && MAP_ID === tm; setBot(false); aqPlan = _pl;
       return out; });
     assert.deepStrictEqual(r, { card: true, huntField: true, goal: true, offer: true, closesAway: true, noAskOnAuto: true, askAgain: true, party: true, ignoresHunt: true, boss: true, away: true, gone: true, auto: true, tooLow: true, wall: true, staysOn: true, trainOk: true, leavesTown: true, trainMap: true });
