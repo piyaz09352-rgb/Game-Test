@@ -62,6 +62,10 @@ const BOSS_SIGHT = 290;
 // "on screen" for a boss. While nothing is drawn (hidden tab / screen rest) the camera is stale, so use a screen-sized box around the hero instead
 const bossSeesYou = m => { const still = document.hidden || (typeof REST !== 'undefined' && REST.on), cx = still ? P.x - VW / 2 : cam.x, cy = still ? P.y - VH / 2 : cam.y;
   return m.x > cx - 20 && m.x < cx + VW + 20 && m.y > cy - 20 && m.y < cy + VH + 40; };
+/* (v351) a boss does not start a fight with a newcomer (under Lv 20, ten or more levels below it): the Golden Jelly King
+   (Lv 25) roams the whole Suwannin Fields and killed a Lv 2 hero in one blow (tests/newbie346). Hit it and it fights;
+   the field bosses' own sighting (fix334.js) asks the same. */
+const bossSpares = m => !!(m && m.def && m.def.boss && S.lvl < 20 && S.lvl <= m.def.lvl - 10);
 function updMob(m, dt){
   if (m.dead){ m.deadT += dt; return; }
   const d = m.def;
@@ -73,7 +77,7 @@ function updMob(m, dt){
   const spd = mobSpeedMul(m), rooted = mobRooted(m);
   if (hideBuff() && m.aggro && !m.taunt && !d.boss){ m.aggro = false; m.tx = m.hx; m.ty = m.hy; } m.atkCd -= dt; m.atkT += dt; m.hurtT = Math.max(0, m.hurtT - dt); m.moved = false;
   const dp = dist(m, P);
-  if (!P.dead && d.aggro && !m.aggro && !m.calm && !m.warnSight && !hideBuff() && dp < (d.boss ? (bossSeesYou(m) ? BOSS_SIGHT : 240) : 150) * (typeof wxSight === 'function' ? wxSight() : 1) && !inVillage(P)) m.aggro = true;
+  if (!P.dead && d.aggro && !m.aggro && !m.calm && !m.warnSight && !hideBuff() && !bossSpares(m) && dp < (d.boss ? (bossSeesYou(m) ? BOSS_SIGHT : 240) : 150) * (typeof wxSight === 'function' ? wxSight() : 1) && !inVillage(P)) m.aggro = true;
   if (m.aggro){
     if (P.dead || inVillage(P) || (!d.boss && Math.hypot(m.x - m.hx, m.y - m.hy) > 400)){
       if (d.boss){ m.hx = m.x; m.hy = m.y; m.flee = 0; }                       // a boss gives up only when you die or reach the village

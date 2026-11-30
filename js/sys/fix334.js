@@ -77,7 +77,7 @@ if (typeof updMob === 'function'){ const _um = updMob; updMob = function(m, dt){
         return;   // stands and stares while it warns
       }
       m.spotCd = Math.max(0, (m.spotCd || 0) - dt);
-      if (!free && d.aggro && !m.spotCd && dp < sight){
+      if (!free && d.aggro && !m.spotCd && dp < sight && !(typeof bossSpares === 'function' && bossSpares(m))){   // (v351) not a newcomer far below it
         m.warnT = FBOSS.warn; m.tx = null;
         addText(m.x, m.y - MOB_H[m.type] - 30, L('! บอสเห็นคุณแล้ว', '! The boss has seen you'), '#ff5a4a', 16);
         if (typeof SFX !== 'undefined') SFX.play('roar'); if (typeof VFX !== 'undefined') VFX.play('roar', {x:m.x, y:m.y, r:90});

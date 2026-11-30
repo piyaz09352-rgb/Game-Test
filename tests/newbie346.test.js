@@ -29,6 +29,14 @@ test('a brand-new hero: full HP, a beatable arrow target, no alpha beside them, 
       // fight what the arrow shows for 45 s
       let t = 0; while (t < 45 && !P.dead){ const m = tutMob(); if (m && (!P.target || P.target.dead)) P.target = m; await new Promise(r => setTimeout(r, 500)); t += .5; }
       out.alive = !P.dead; out.lvl = S.lvl;
+      // (v351) the field's boss (Lv 25, it roams the whole field) leaves a newcomer alone: the sweep of a normal attack on a
+      // slime beside it does not wake it, and even one that is not calm does not charge a newcomer; hit it and it fights
+      { P.dead = false; S.hp = DER.maxhp; const lv0 = S.lvl; S.lvl = Math.min(S.lvl, 5); const b = mobs.find(m => !m.dead && m.def.boss);
+        if (b){ for (const m of mobs) if (m !== b && !m.dead){ m.dead = true; m.deadT = 99; } P.target = null; P.x = b.x + 70; P.y = b.y; b.aggro = false; b.warnT = 0; b.spotCd = 0;
+          out.bossCalm = !!b.calm; const s1 = spawnMob('dewblob', b.x + 40, b.y, {zone:MAPZ}); s1.hp = s1.maxhp = 1e6; meleeCleave(s1, 1); out.sweepSpares = !b.aggro && b.hp === b.maxhp; s1.dead = true; s1.deadT = 99;
+          b.calm = false; const hp0 = S.hp; for (let i = 0; i < 80; i++) advance(.05, false); out.bossSpares = !b.aggro && !(b.warnT > 0) && S.hp >= hp0;
+          applyDamage(b, {dmg:1, crit:false}); out.bossFightsBack = !!b.aggro; b.aggro = false; b.calm = true; b.hp = b.maxhp; P.x = b.x + 900; }
+        else out.bossSpares = out.bossFightsBack = out.sweepSpares = out.bossCalm = 'no boss'; S.lvl = lv0; S.hp = DER.maxhp; }
       // after the tutorial: the next spirit is near the hero's level and calm
       S.tut.done = true; tutShow(); P.dead = false; S.hp = DER.maxhp; P.target = null; P.cast = null;
       // (v347) in a fight it waits: a monster chasing the hero
@@ -45,6 +53,10 @@ test('a brand-new hero: full HP, a beatable arrow target, no alpha beside them, 
     assert.ok(r.arrowLv >= 1 && r.arrowLv <= 3, 'the arrow shows a monster a Lv 1 hero can beat: Lv ' + r.arrowLv);
     assert.ok(r.lootAfterKill, 'the first kill leaves something for the «pick up loot» step');
     assert.ok(r.alive, `alive after 45 s of fighting (reached Lv ${r.lvl})`);
+    assert.strictEqual(r.bossCalm, true, 'the beginner field\'s boss is calm (v333)');
+    assert.strictEqual(r.sweepSpares, true, 'the sweep of a normal attack on a slime beside the calm boss does not wake it');
+    assert.strictEqual(r.bossSpares, true, 'the Lv 25 field boss does not attack a Lv 5 newcomer beside it');
+    assert.strictEqual(r.bossFightsBack, true, 'hit it and it fights');
     assert.ok(!r.spiritInFight, 'no festival spirit in the middle of a fight');
     assert.ok(r.spirit, 'a festival spirit comes once the tutorial is over and it is quiet');
     assert.ok(r.spirit.lv <= r.lvlNow + 3, `the spirit is near the hero's level (Lv ${r.spirit.lv} for a Lv ${r.lvlNow} hero)`);
