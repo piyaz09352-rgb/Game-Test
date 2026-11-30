@@ -39,9 +39,13 @@ test('story boss: the card says it is a party fight, the offer, AI adventurers o
       q.prog['boss:boss'] = 1; out.gone = !aicFieldOn() && AIC.field === null;
       // Auto quest goes for the boss (Lv ≥ boss − 3) with them
       q.prog['boss:boss'] = 0; S.aq = true; const p = aqPlanFor({ kind: 'main' }); out.auto = p.mode === 'hunt' && p.map === FIELDS306.id && p.types[0] === 'boss';
-      S.lvl = 10; const p2 = aqPlanFor({ kind: 'main' }); out.tooLow = p2.mode === 'stop';
+      S.lvl = 10; const p2 = aqPlanFor({ kind: 'main' }); out.tooLow = p2.mode === 'stop' && p2.lvwall === MOB.boss.lvl - 3;
+      // (v351) a step with monsters far above the hero is a level wall too (the Lv 13 lanterns for a Lv 6 hero), and a wall
+      // keeps Auto quest on: ordinary Auto levels the hero meanwhile
+      S.lvl = 6; const wl = aqWall(['lantern']); out.wall = !!wl && wl.lvwall === MOB.lantern.lvl - 3 && !aqWall(['dewblob']);
+      S.aq = true; setBot(true); await new Promise(r => setTimeout(r, 1500)); out.staysOn = S.aq === true; setBot(false);
       return out; });
-    assert.deepStrictEqual(r, { card: true, huntField: true, goal: true, offer: true, closesAway: true, noAskOnAuto: true, askAgain: true, party: true, ignoresHunt: true, boss: true, away: true, gone: true, auto: true, tooLow: true });
+    assert.deepStrictEqual(r, { card: true, huntField: true, goal: true, offer: true, closesAway: true, noAskOnAuto: true, askAgain: true, party: true, ignoresHunt: true, boss: true, away: true, gone: true, auto: true, tooLow: true, wall: true, staysOn: true });
   } finally { await close(); }
   assert.deepStrictEqual(errors, [], 'no runtime errors');
 });
