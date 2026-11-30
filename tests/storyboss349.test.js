@@ -44,8 +44,15 @@ test('story boss: the card says it is a party fight, the offer, AI adventurers o
       // keeps Auto quest on: ordinary Auto levels the hero meanwhile
       S.lvl = 6; const wl = aqWall(['lantern']); out.wall = !!wl && wl.lvwall === MOB.lantern.lvl - 3 && !aqWall(['dewblob']);
       S.aq = true; setBot(true); await new Promise(r => setTimeout(r, 1500)); out.staysOn = S.aq === true; setBot(false);
+      // (v351.1) at a wall in town (no monsters) Auto quest walks to the nearest map that suits the level: plain Auto never
+      // leaves its map, so the hero stood in Aren for good (the newcomer bot after dying at Lv 30)
+      S.lvl = 30; derive(); out.trainOk = aqFits(aqTrainMap()) && !aqFits(0);
+      S.lvl = 10; derive(); loadMap(0); await new Promise(r => setTimeout(r, 600)); S.hp = DER.maxhp; S.aq = true;
+      const _pl = aqPlan; aqPlan = () => ({ mode: 'stop', lvwall: 22, th: 'w', en: 'w' }); setBot(true);
+      const tm = aqTrainMap(), t0 = MAP_ID; let left = false; for (let i = 0; i < 1600 && !left; i++){ advance(.05, false); if (MAP_ID !== t0) left = true; if (i % 100 === 99) await new Promise(r => setTimeout(r, 400)); }
+      out.leavesTown = left && !!AQ.wall; out.trainMap = tm != null && aqFits(tm) && MAP_ID === tm; setBot(false); aqPlan = _pl;
       return out; });
-    assert.deepStrictEqual(r, { card: true, huntField: true, goal: true, offer: true, closesAway: true, noAskOnAuto: true, askAgain: true, party: true, ignoresHunt: true, boss: true, away: true, gone: true, auto: true, tooLow: true, wall: true, staysOn: true });
+    assert.deepStrictEqual(r, { card: true, huntField: true, goal: true, offer: true, closesAway: true, noAskOnAuto: true, askAgain: true, party: true, ignoresHunt: true, boss: true, away: true, gone: true, auto: true, tooLow: true, wall: true, staysOn: true, trainOk: true, leavesTown: true, trainMap: true });
   } finally { await close(); }
   assert.deepStrictEqual(errors, [], 'no runtime errors');
 });

@@ -84,15 +84,26 @@ function aqWall(types){ const lv = Math.min(...types.map(t => (MOB[t] && MOB[t].
     return mobs.filter(m => !m.dead && !m.vanish && AQ.types.includes(m.type) && !BOT.skip.has(m) && !botShun(m) && dist(m, P) < BOT_CFG.seek * 1.6).sort(tgtCmp)[0] || null; }; }   // (v269) not one Auto keeps away from (by a gate): picking it again and again froze Auto
 function aqGo(x, y){ if (P.sit){ P.sit = false; renderHotbar(); } BOT.resting = false; P.target = null; P.pending = null; BOT.roam = null; P.tx = x; P.ty = y;
   if (!P.ride && canRideNow() && Math.hypot(x - P.x, y - P.y) > 260 && !threats().length){ P.ride = true; renderHotbar(); } }
+/* (v351.1) the map to gain levels on while Auto quest waits at a level wall: this one if it suits the level, else the
+   closest one by road (breadth-first over the gates) whose level band holds the hero; none → null */
+const aqFits = id => { const m = MAPS[id]; return !!(m && !m.town && m.lv && (m.mobs || []).some(t => MOB[t] && !MOB[t].boss) && S.lvl >= m.lv[0] - 1 && S.lvl <= m.lv[1] + 4); };
+function aqTrainMap(){ if (aqFits(MAP_ID)) return MAP_ID; const seen = new Set([MAP_ID]), q = [MAP_ID];
+  while (q.length){ const a = q.shift(); for (const d in ((MAPS[a] && MAPS[a].links) || {})){ const b = MAPS[a].links[d]; if (seen.has(b)) continue; seen.add(b); if (aqFits(b)) return b; q.push(b); } }
+  return null; }
 { const _ub = updBot;
   updBot = function(dt){
     if (!BOT.on || !aqOn() || BOT.pause > 0 || P.dead || (typeof DG !== 'undefined' && DG.active)) { AQ.types = null; return _ub.apply(this, arguments); }
     AQ.tk = (AQ.tk || 0) - dt; if (AQ.tk <= 0){ AQ.tk = .3; try { AQ.plan = aqPlan(); } catch (e) { AQ.plan = null; } }
-    const p = AQ.plan; if (!p){ AQ.types = null; return _ub.apply(this, arguments); }
+    let p = AQ.plan; if (!p){ AQ.types = null; return _ub.apply(this, arguments); }
     // (v351) a level wall does not switch Auto quest off: ordinary Auto levels the hero, and the story goes on by itself
     // at the level (the chip says how far); anything else (no quest, the story done, no way there) stops it as before
-    if (p.mode === 'stop' && p.lvwall && S.lvl < p.lvwall){ AQ.types = null; AQ.wall = p; return _ub.apply(this, arguments); }
-    AQ.wall = null;
+    // (v351.1) …but ordinary Auto never leaves its map: in town (no monsters) or on a map too strong or too weak for the
+    // hero it would stand there for good (the newcomer bot stood in Aren 20 minutes after dying), so Auto quest first
+    // walks to the nearest map that suits the level, and Auto levels there
+    if (p.mode === 'stop' && p.lvwall && S.lvl < p.lvwall){ AQ.types = null; AQ.wall = p; const tm = aqTrainMap();
+      if (tm == null || tm === MAP_ID) return _ub.apply(this, arguments);
+      p = {mode:'hunt', map:tm, train:true}; }
+    else AQ.wall = null;
     if (p.mode === 'stop'){ aqStop(p.th, p.en); AQ.types = null; return _ub.apply(this, arguments); }
     const low = S.hp / DER.maxhp < .45, fighting = threats().length > 0;
     // on the right map and hunting / fighting the elite: the usual Auto, narrowed to the step's monsters
