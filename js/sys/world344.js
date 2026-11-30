@@ -36,7 +36,7 @@ const w344Free = m => m && !m.dead && m.def && !m.def.boss && !m.elite && !m.wb 
 const w344Kin = (m, r) => mobs.filter(o => o !== m && !o.dead && o.type === m.type && w344Free(o) && Math.hypot(o.x - m.x, o.y - m.y) < r);
 if (typeof applyDamage === 'function'){ const _ad = applyDamage; applyDamage = function(m, res){ const r = _ad.apply(this, arguments);
     try { if (w344Free(m) && res && res.dmg > 0){ m.shyOff = 1; if (m.fleeTo && T - m.fleeTo.t0 > .35){ m.fleeTo = null; m.aggro = true; }
-        if (!m.callT || T - m.callT > 4){ m.callT = T; for (const o of w344Kin(m, 190).slice(0, 2)) if (!o.aggro){ o.aggro = true; o.calledT = T; } }   // a cry: kin close by come
+        if ((!m.callT || T - m.callT > 4) && !(S.lvl < 5)){ m.callT = T;   /* (v351) no cry against a hero under Lv 5 (see moblife.js) */ for (const o of w344Kin(m, 190).slice(0, 2)) if (!o.aggro){ o.aggro = true; o.calledT = T; } }   // a cry: kin close by come
         if (!globalThis.NOFLEE && m.hp > 0 && m.hp < m.maxhp * .2 && !m.fledOnce && Math.hypot(m.x - P.x, m.y - P.y) < 80){   /* it runs from a blade at its throat; from an arrow at range there is nowhere to run */ const kin = w344Kin(m, 520).filter(o => Math.hypot(o.x - P.x, o.y - P.y) > Math.hypot(m.x - P.x, m.y - P.y));
           if (kin.length){ m.fledOnce = 1; const k = kin[0]; m.fleeTo = {x:k.x, y:k.y, t:1.6, t0:T}; } } } } catch (e) {}
     return r; }; }

@@ -32,7 +32,10 @@ function tlkScore(m){
 }
 /* v30: always the closest first, and of two about as close the one with less HP (tgtCmp, game/bot.js) */
 function tlkList(range){ return mobs.filter(m => tlkOk(m) && dist(m, P) <= range).sort(tgtCmp); }
-function tlkPick(range){ return tlkList(range)[0] || null; }
+// (v351) a pick made for you (attack with no target, a skill with no target, the next one after a kill) skips a calm one —
+// a beginner field's boss, a festival spirit: they wait to be challenged, and the Lv 25 Golden Jelly King picked as «the
+// nearest» killed a Lv 2 newcomer. Tap it, or cycle to it (Tab / hold attack), to fight it.
+function tlkPick(range){ return tlkList(range).find(m => !(m.calm && !m.aggro)) || null; }
 function tlkSet(m, say){
   TLK.m = m || null; if (!m) TLK.hard = false;
   if (m){ P.target = m; P.tx = null; P.npc = null; if (say) SFX.play && SFX.play('click'); }

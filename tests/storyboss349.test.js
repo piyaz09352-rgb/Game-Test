@@ -15,7 +15,8 @@ test('story boss: the card says it is a party fight, the offer, AI adventurers o
       const q = qState(); q.active = null; q.main = 0;
       // the giver's card before the chapter is taken
       out.card = questDialog(NPCS.find(n => n.id === 'job') || {id:'job'}).h.includes('Lv ' + MOB.boss.lvl);
-      q.active = 'main0'; q.prog = { 'kill:dewblob': 8, 'kill:hare': 8 }; S.inv.jelly = 5;
+      q.active = 'main0'; q.prog = {}; const ph = aqPlanFor({ kind: 'main' }); out.huntField = ph.mode === 'hunt' && ph.map === FIELDS306.id;   // (v350) chapter 0's monsters live in the fields, not in the city
+      q.prog = { 'kill:dewblob': 8, 'kill:hare': 8 }; S.inv.jelly = 5;
       out.goal = !!sbGoal() && sbGoal().map === FIELDS306.id;
       // on the boss's map, next to it: the offer
       loadMap(FIELDS306.id); await new Promise(r => setTimeout(r, 800));
@@ -38,9 +39,21 @@ test('story boss: the card says it is a party fight, the offer, AI adventurers o
       q.prog['boss:boss'] = 1; out.gone = !aicFieldOn() && AIC.field === null;
       // Auto quest goes for the boss (Lv ≥ boss − 3) with them
       q.prog['boss:boss'] = 0; S.aq = true; const p = aqPlanFor({ kind: 'main' }); out.auto = p.mode === 'hunt' && p.map === FIELDS306.id && p.types[0] === 'boss';
-      S.lvl = 10; const p2 = aqPlanFor({ kind: 'main' }); out.tooLow = p2.mode === 'stop';
+      S.lvl = 10; const p2 = aqPlanFor({ kind: 'main' }); out.tooLow = p2.mode === 'stop' && p2.lvwall === MOB.boss.lvl - 3;
+      // (v351) a step with monsters far above the hero is a level wall too (the Lv 13 lanterns for a Lv 6 hero), and a wall
+      // keeps Auto quest on: ordinary Auto levels the hero meanwhile
+      S.lvl = 6; const wl = aqWall(['lantern']); out.wall = !!wl && wl.lvwall === MOB.lantern.lvl - 3 && !aqWall(['dewblob']);
+      S.aq = true; setBot(true); await new Promise(r => setTimeout(r, 1500)); out.staysOn = S.aq === true; setBot(false);
+      // (v351.1) at a wall in town (no monsters) Auto quest walks to the nearest map that suits the level: plain Auto never
+      // leaves its map, so the hero stood in Aren for good (the newcomer bot after dying at Lv 30)
+      S.lvl = 30; derive(); out.trainOk = aqFits(aqTrainMap()) && !aqFits(0);
+      S.lvl = 10; derive(); loadMap(0); await new Promise(r => setTimeout(r, 600)); S.hp = DER.maxhp; S.aq = true;
+      const _pl = aqPlan; aqPlan = () => ({ mode: 'stop', lvwall: 22, th: 'w', en: 'w' }); setBot(true);
+      const tm = aqTrainMap(), t0 = MAP_ID; let left = false; for (let i = 0; i < 1600 && !left; i++){ advance(.05, false); if (MAP_ID !== t0) left = true; if (i % 100 === 99) await new Promise(r => setTimeout(r, 400)); }
+      for (let k = 0; k < 40 && MAP_ID === t0; k++){ await new Promise(r => setTimeout(r, 500)); advance(.05, false); } left = left || MAP_ID !== t0;   // the map load runs on real time (slow on a busy machine)
+      out.leavesTown = left && !!AQ.wall; out.trainMap = tm != null && aqFits(tm) && MAP_ID === tm; setBot(false); aqPlan = _pl;
       return out; });
-    assert.deepStrictEqual(r, { card: true, goal: true, offer: true, closesAway: true, noAskOnAuto: true, askAgain: true, party: true, ignoresHunt: true, boss: true, away: true, gone: true, auto: true, tooLow: true });
+    assert.deepStrictEqual(r, { card: true, huntField: true, goal: true, offer: true, closesAway: true, noAskOnAuto: true, askAgain: true, party: true, ignoresHunt: true, boss: true, away: true, gone: true, auto: true, tooLow: true, wall: true, staysOn: true, trainOk: true, leavesTown: true, trainMap: true });
   } finally { await close(); }
   assert.deepStrictEqual(errors, [], 'no runtime errors');
 });

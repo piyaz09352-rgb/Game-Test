@@ -91,7 +91,7 @@ EQ_NEW_LV.forEach((lv, i) => { SPR.GEAR_LOOK[`sh_${i}`] = {boots:SL_MAT.shoes[i]
 const SL_PAL = [['#f6e6b8', '#c8a060', '#6a4a22'], ['#e6b484', '#a8703c', '#5a3820'], ['#ffd08a', '#c0682a', '#5a2a10'], ['#ffffff', '#b8c4d8', '#56607a'], ['#ffb0b0', '#c4222a', '#5a1018'],
   ['#c8fff0', '#24a098', '#0a4440'], ['#fff6c0', '#f2c444', '#9a6414'], ['#ffb080', '#e0402e', '#4a0e08'], ['#ffffff', '#e8eef8', '#8a94b0'], ['#fff6c0', '#ffb830', '#8a4a0a'], ['#e0c8ff', '#7a4ad0', '#2a1050']];
 function slArt(p, sl, i){
-  const c = SL_PAL[i] || SL_PAL[0], G = lg(p + 'a', c, 0, 0, 1, 1), gold = lg(p + 'g', ['#fff6c0', '#f2c444', '#9a6414'], 0, 0, 1, 1);
+  const c = SL_PAL[i] || SL_PAL[SL_PAL.length - 1], G = lg(p + 'a', c, 0, 0, 1, 1), gold = lg(p + 'g', ['#fff6c0', '#f2c444', '#9a6414'], 0, 0, 1, 1);
   switch (sl){
     case 'shield': { const rim = i >= 3 ? `url(#${p}g)` : '#6a4528';
       return [G + gold, `<path d="M20 5.4l12 4.2v9.2c0 7.6-5.4 12.6-12 15-6.6-2.4-12-7.4-12-15V9.6z" fill="${rim}" ${OL}/><path d="M20 8.4l9.2 3.2v7.4c0 6-4.2 10-9.2 12-5-2-9.2-6-9.2-12v-7.4z" fill="url(#${p}a)" ${OL}/>
@@ -109,7 +109,7 @@ function slArt(p, sl, i){
   iaPick = function(id){
     const it0 = ITEMS[id] || {}, bid = it0.base && ITEMS[it0.base] ? it0.base : id, g = GEAR[bid];
     if (g && EQ_NEW[g.slot]){ const i = +bid.split('_')[1] || 0, p = 'ia' + id.replace(/\W/g, '') + '§';
-      return {p, art:slArt(p, g.slot, i), frame:Math.min(4, Math.floor(i / 2.2)), glow:SL_PAL[i][1]}; }
+      return {p, art:slArt(p, g.slot, i), frame:Math.min(4, Math.floor(i / 2.2)), glow:(SL_PAL[i] || SL_PAL[SL_PAL.length - 1])[1]}; }   // (v351) gear past the last palette (Lv 220 bots crashed here) takes the top one
     return _ip(id);
   };
 }

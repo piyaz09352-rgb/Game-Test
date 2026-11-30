@@ -35,7 +35,8 @@ function emote(m, kind, opt = {}){
         if (!m.def.boss && !m.minion && Math.random() < .35){ m.fleeT = 1.8 + Math.random(); } }
       else if (res.crit || lost > (m.def.boss ? .04 : .25)) emote(m, 'anger');
       // call the pack: same kind nearby joins in
-      if (!m.def.boss && !res.poison && !m.called){ m.called = true; let first = true;
+      // (v351) not against a hero under Lv 5: four Lv 4 hares answering the call killed a Lv 2 newcomer in the tutorial
+      if (!m.def.boss && !res.poison && !m.called && !(S.lvl < 5)){ m.called = true; let first = true;
         for (const o of mobs){ if (o === m || o.dead || o.aggro || o.type !== m.type || dist(o, m) > 150) continue; o.aggro = true; if (first){ first = false; emote(o, 'alert'); } } }
     }
   });
