@@ -26,6 +26,7 @@ test('Auto buys potions in town and keeps away from monsters far above it', { sk
       const z = f306Zone(); P.x = (z.x0 + z.x1) / 2; P.y = (z.y0 + z.y1) / 2; while (!walkable(P.x, P.y, 18)) P.y += 20;   /* inside its own part of the fields */
       const L = spawnMob('lantern', P.x + 200, P.y, { zone: MAPZ }), near = spawnMob('dewblob', P.x + 230, P.y + 10, { zone: MAPZ }), far = spawnMob('dewblob', P.x - 150, P.y, { zone: MAPZ }); if (dist(far, L) < 400){ far.x = L.x - 420; far.y = L.y; }   /* (v349) spawnMob may move a monster to open ground: keep the far one far */
       for (const m of [L, near, far]) m.aggro = false;
+      for (const m of mobs) if (![L, near, far].includes(m) && !m.dead){ m.dead = true; m.deadT = 99; }   /* (v351) one that came back meanwhile (a kobna respawned nearer on a busy machine) */
       out.danger = botDanger(L); out.shunNear = botShun(near); out.shunFar = botShun(far); out.dbg = {avoid:botAvoid(), field:AIC.field, dangers:botDangers().map(d => d.type + ':' + Math.round(dist(d, far))), bosses:botBosses().map(b => Math.round(dist(b, far)))}; out.pick = pickTarget() === far ? 'far' : (pickTarget() || {}).type || null;
       out.roamNearDanger = botNearDanger(L.x + 50, L.y); out.roamFar = botNearDanger(far.x, far.y);
       // once it attacks, it is fought back
