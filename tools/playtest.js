@@ -117,9 +117,13 @@ async function playInPage(p, simMin){
       out.towerFloors = Math.max(out.towerFloors || 0, reached - f0); },
     dungeon: async () => { if (typeof dgEnter !== 'function' || DG.active || TW.active) return; const ok = DUNGEONS.filter(d => d.id !== 'tower' && d.min <= S.lvl); if (!ok.length) return; const D = ok[ok.length - 1], back = MAP_ID;
       did('dungeon'); dgEnter(D.id, 'pt' + Math.floor(R() * 1e6), S.lvl, 1); await loadingWait(); run(1); if (!DG.active){ sysBug('dungeon-enter', 'เข้าดันเจียนไม่ได้', {did:D.id}); return; }
-      let guard = 0; while (DG.active && !DG.done && guard++ < 240){ if (!P.target || P.target.dead){ const c = mobs.filter(m => !m.dead).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)); P.target = c[0] || null; }
+      // (v351) a party dungeon takes 4–15 min, so a run cut at 4 min is not a fault: only a dungeon where nothing moves
+      // for 90 s (no wave change, no foe losing HP) is reported as stuck
+      const prog = () => DG.wave * 1e12 + mobs.filter(m => !m.dead).reduce((s, m) => s + (m.hp || 0), 0) + mobs.filter(m => m.dead).length * 1e9;
+      let guard = 0, last = prog(), still = 0, stall = false; while (DG.active && !DG.done && guard++ < 240){ const pg = prog(); if (pg !== last){ last = pg; still = 0; } else if (++still >= 90){ stall = true; break; }
+        if (!P.target || P.target.dead){ const c = mobs.filter(m => !m.dead).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)); P.target = c[0] || null; }
         if (S.hp < DER.maxhp * .4){ const id = potId(); if (id && P.itemCd <= 0) useItem(id); } run(1); if (P.dead) break; audit(); }
-      out.dungeons = (out.dungeons || 0) + (DG.done ? 1 : 0); if (DG.active && guard >= 240 && !P.dead) sysBug('dungeon-slow', 'ดันเจียนไม่จบใน 4 นาที (ตันหรือมอนไม่เกิด)', {did:D.id, wave:DG.wave, mobs:mobs.filter(m => !m.dead).length});
+      out.dungeons = (out.dungeons || 0) + (DG.done ? 1 : 0); if (DG.active && stall && !P.dead){ const left = mobs.filter(m => !m.dead); sysBug('dungeon-stall', 'ดันเจียนตัน 90 วิ (ไม่มีมอนเสียเลือด ไม่ขึ้นเวฟ)', {did:D.id, wave:DG.wave, mobs:left.length, at:left.slice(0, 3).map(m => [m.type, Math.round(m.x), Math.round(m.y), walkable(m.x, m.y) ? 1 : 0])}); }
       if (DG.active) dgExit(); await loadingWait(); run(1); if (P.dead){ const b = document.querySelector('[data-dth="town"]'); if (b) b.click(); run(1); }
       if (DG.active) sysBug('dungeon-exit', 'ออกจากดันเจียนไม่ได้', {did:D.id}); if (!P.dead && MAP_ID !== back && MAP_ID !== 0) sysBug('dungeon-return', 'ออกจากดันเจียนแล้วไม่กลับที่เดิม', {back, now:MAP_ID}); },
     market: async () => { if (typeof mkFee !== 'function') return; did('market'); for (const pz of [1, 100, 12345, 999999]){ const f = mkFee(pz); if (!fin(f) || f < 10 || f > pz * .02 + 10) sysBug('market-fee', 'ค่าธรรมเนียมตลาดคำนวณผิด', {price:pz, fee:f}); }
