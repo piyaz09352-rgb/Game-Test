@@ -2,14 +2,14 @@
    · the death recap names who felled you, with which move, the main cause and a hint (no «roll»: the game has none);
    · the boss move book writes a move seen near you, then dodged when it misses you, and pays book points;
    · a challenge tier makes its monsters tougher by the rule (+12% HP a tier), carries its rules, and a clear opens the next;
-   · a hardcore hero falls for good: memorial, no feathers, the slot cannot be played;
+   · (v353) hardcore characters were removed: an old hardcore save plays on as a normal hero;
    · the AI party is a tank, a healer and a damage dealer; the healer heals you when you are low;
    · Auto steps out of a boss move. */
 const test = require('node:test'), assert = require('node:assert');
 const { chromium, openGame, enterWorld } = require('./browser');
 const skip = !chromium && 'playwright not installed';
 
-test('v352: death recap, boss move book, challenge tiers, hardcore, the AI party, Auto reads moves', { skip, timeout: 240000 }, async () => {
+test('v352: death recap, boss move book, challenge tiers, the AI party, Auto reads moves', { skip, timeout: 240000 }, async () => {
   const { page, errors, close } = await openGame({ width: 1366, height: 768 });
   try {
     await enterWorld(page, 'Vt', 'v352_user');
@@ -48,21 +48,17 @@ test('v352: death recap, boss move book, challenge tiers, hardcore, the AI party
       // Auto reads a boss move: it steps aside
       loadMap(FIELDS306.id); await new Promise(r => setTimeout(r, 1200)); const b3 = mobs.find(m => !m.dead && m.def.boss); P.x = b3.x + 120; P.y = b3.y; P.dead = false; S.hp = DER.maxhp;
       setBot(true); BOT.dodges = 0; b3.lastSk = 'slam'; b3.lastSkT = T; autoDodge(b3); out.autoDodge = BOT.dodges === 1 && AUTODG.t > 0; for (let i = 0; i < 6; i++) advance(.05, false); out.autoMoves = P.tx != null; setBot(false); AUTODG.t = 0;
-      // hardcore: a fall is forever, a feather does nothing
-      S.hc = 1; S.hcAt = Date.now() - 600000; P.af = {}; for (let k = 0; k < 40 && !P.dead; k++) mobAttack(b3, 8, true); await new Promise(r => setTimeout(r, 300));
-      out.hcFell = S.hc === 2 && !!S.hcEnd && !!document.querySelector('#dth.hc [data-hcend]');
-      addItem('garudafeather', 1); useItem('garudafeather'); out.hcNoFeather = P.dead === true;
-      save(); out.slot = SLOT; return out; });
+      // (v353) an old hardcore save (fallen, even) plays on as a normal hero
+      S.hc = 2; S.hcAt = 1; S.hcEnd = {at:2, lvl:S.lvl}; save(); const sl = SLOT; showTitle(); await new Promise(r => setTimeout(r, 400)); continueGame(sl); await new Promise(r => setTimeout(r, 600));
+      out.hcGone = el('title').hidden && S.hc === undefined && S.hcEnd === undefined && !document.querySelector('.hcrow, .hctag');
+      return out; });
     assert.ok(r.recap, 'the recap names the boss, its move and a hint without «roll»'); assert.ok(r.recapShown, 'the recap is on the death sign');
     assert.ok(r.windup, 'a melee blow after its wind-up is recorded as that monster, not as a trap');
     assert.ok(r.book, 'a boss move seen near you, then dodged, pays book points');
     assert.ok(r.tier, 'tier +3: monsters +36% HP, one rule'); assert.ok(r.unlock, 'clearing +3 opens +4 and keeps the time');
     assert.strictEqual(r.roles, 'dps,dps,heal', 'the AI party around a tank (the hero is a blade): a healer and two damage dealers, no second tank'); assert.ok(r.healed, 'the healer heals you when you are low');
     assert.ok(r.autoDodge && r.autoMoves, 'Auto steps out of a boss move');
-    assert.ok(r.hcFell, 'a hardcore hero falls for good, with a memorial'); assert.ok(r.hcNoFeather, 'no Garuda Feather for a hardcore hero');
-    // the fallen hero's slot cannot be played
-    const blocked = await page.evaluate(async slot => { showTitle(); await new Promise(r => setTimeout(r, 500)); continueGame(slot); await new Promise(r => setTimeout(r, 300)); return !el('title').hidden && !el('confirm').hidden; }, r.slot);
-    assert.ok(blocked, 'a fallen hardcore hero cannot be played again');
+    assert.ok(r.hcGone, 'an old hardcore save plays on as a normal hero');
     assert.deepStrictEqual(errors, []);
   } finally { await close(); }
 });
