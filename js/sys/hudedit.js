@@ -36,6 +36,11 @@ function hePlace(g, e, v){
   const set = (p, val) => e.style.setProperty(p, val, 'important');
   set('left', Math.round(x) + 'px'); set('top', Math.round(y) + 'px'); set('right', 'auto'); set('bottom', 'auto');
   set('transform', `scale(${v.s})`); set('transform-origin', '0 0');
+  // (v355) the stick is not always in the middle of its box (the joystick layout puts it lower): measure the ring itself
+  // and pull the box back until the whole ring is on screen — dragged to a corner it went 25 px past the top
+  if (g.k === 'joy'){ const rg = e.querySelector('#joy .ring') || el('joy'); if (rg && rg.offsetWidth){ const U = ui.getBoundingClientRect(), r = rg.getBoundingClientRect(), z = U.width / (W || 1) || 1;
+    const dx = r.left < U.left ? U.left - r.left : r.right > U.right ? U.right - r.right : 0, dy = r.top < U.top ? U.top - r.top : r.bottom > U.bottom ? U.bottom - r.bottom : 0;
+    if (dx || dy){ set('left', Math.round(x + dx / z) + 'px'); set('top', Math.round(y + dy / z) + 'px'); } } }
 }
 /* put every saved group where it was left (runs after the automatic layout) */
 function heApply(){

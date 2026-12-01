@@ -189,7 +189,7 @@
 "js/sys/support.js":{"v":159,"sha":"9406a1c3b9d208eb"},
 "js/sys/cursor.js":{"v":111,"sha":"941f9a228494cf82"},
 "js/sys/spirittiger.js":{"v":111,"sha":"bbd82a8c9ee9ff95"},
-"js/sys/hudedit.js":{"v":111,"sha":"2e7fcd937abe6436"},
+"js/sys/hudedit.js":{"v":112,"sha":"50d63099b0b36c39"},
 "js/sys/joyfit.js":{"v":146,"sha":"c210b5ab77bcb369"},
 "js/sys/joylay.js":{"v":112,"sha":"0c6e07fca37269be"},
 "js/sys/gmlock.js":{"v":111,"sha":"7704c21080125baf"},
