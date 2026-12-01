@@ -30,11 +30,13 @@ const aipInDg = () => typeof DG !== 'undefined' && DG.active;
         a.skCd = 3 + i * 1.7; a.healCd = 2; a.cleanCd = 4; a.tauntCd = 1; a.base = a.base || a.name; a.dodge = null; }); } catch (e) {}
     return r0; }; }
 /* a boss begins a move: the party steps out of it */
-function aipAlert(m){ if (!AIC.on || !m || !m.def || !m.def.boss || !aicParty()) return; const cx = P.x, cy = P.y;
+/* only a move that really hurts is worth giving up blows for: a heavy blow, a charge, a spin, a signature move */
+const aipBig = (m, id) => { const k = typeof drMoveKind === 'function' ? drMoveKind(id || m.lastSk, id === 'sig' && typeof sigOf === 'function' ? sigOf(m).kind : null) : 'heavy'; return k === 'heavy' || k === 'dash' || k === 'spin' || id === 'sig' || m.lastSk === 'sig'; };
+function aipAlert(m){ if (!AIC.on || !m || !m.def || !m.def.boss || !aicParty() || !aipBig(m, m.lastSk)) return; const cx = P.x, cy = P.y;
   AIP.alert.push({m, at:T, cx, cy});
   for (const a of AIC.list){ if (a.down > 0) continue; const near = Math.hypot(a.x - m.x, a.y - m.y) < 260 || Math.hypot(a.x - cx, a.y - cy) < 160; if (!near) continue;
     if (Math.random() < (a.role === 'tank' ? .8 : .9)){ let dx = a.x - m.x, dy = a.y - m.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; const side = Math.random() < .5 ? 1 : -1;
-      a.dodge = {x:a.x + (dx * .7 - dy * .7 * side) * 150, y:a.y + (dy * .7 + dx * .7 * side) * 110, t:1.1}; if (Math.random() < .2) aiaSay(a, [['หลบ!', 'Dodge!'], ['ออกจากวง!', 'Out of the circle!'], ['ระวังท่านี้!', 'Watch this one!']][(Math.random() * 3) | 0]); }
+      a.dodge = {x:a.x + (dx * .7 - dy * .7 * side) * 130, y:a.y + (dy * .7 + dx * .7 * side) * 95, t:.7}; if (Math.random() < .2) aiaSay(a, [['หลบ!', 'Dodge!'], ['ออกจากวง!', 'Out of the circle!'], ['ระวังท่านี้!', 'Watch this one!']][(Math.random() * 3) | 0]); }
     else a.caught = T; } }
 if (typeof bossCast === 'function'){ const _bc = bossCast; bossCast = function(m){ const r = _bc.apply(this, arguments); try { aipAlert(m); } catch (e) {} return r; }; }
 if (typeof sigStart === 'function'){ const _ss = sigStart; sigStart = function(m){ const r = _ss.apply(this, arguments); try { aipAlert(m); } catch (e) {} return r; }; }
@@ -99,6 +101,10 @@ if (typeof bossPunch === 'function'){ const _bp = bossPunch; bossPunch = functio
 const AUTODG = {x:0, y:0, t:0};
 function autoDodge(m, kind){ if (typeof BOT === 'undefined' || !BOT.on || P.dead || !m || !m.def) return; if (Math.hypot(m.x - P.x, m.y - P.y) > (m.def.boss ? 300 : 240)) return;
   if (kind && !['circle', 'shot', 'volley', 'melee'].includes(kind)) return;
+  // a good player takes a light hit and keeps fighting: it steps out of a heavy blow, or of anything when it is getting low;
+  // a spell it is casting is not thrown away for it unless it is in real danger
+  const hpf = S.hp / Math.max(1, DER.maxhp), big = m.def.boss ? aipBig(m, m.lastSk) : kind === 'circle';
+  if (!big && hpf > .7) return; if (P.cast && hpf > .45) return;
   let dx = P.x - m.x, dy = P.y - m.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; const side = Math.random() < .5 ? 1 : -1, far = m.def.boss ? 150 : 100;
   let x = P.x + (dx * .6 - dy * .8 * side) * far, y = P.y + (dy * .6 + dx * .8 * side) * far * .75;
   if (!walkable(x, y, 12)){ x = P.x + (dx * .6 + dy * .8 * side) * far; y = P.y + (dy * .6 - dx * .8 * side) * far * .75; }
@@ -108,6 +114,6 @@ if (typeof sigStart === 'function'){ const _ss2 = sigStart; sigStart = function(
 if (typeof furyStart === 'function'){ const _fs2 = furyStart; furyStart = function(m){ const r = _fs2.apply(this, arguments); try { autoDodge(m); } catch (e) {} return r; }; }
 if (typeof mskCast === 'function'){ const _mc = mskCast; mskCast = function(m, id){ const r = _mc.apply(this, arguments); try { autoDodge(m, MSK[id] && MSK[id].kind); } catch (e) {} return r; }; }
 { const _ub = updBot; updBot = function(dt){
-    if (BOT.on && AUTODG.t > 0 && !P.dead && !(BOT.pause > 0)){ AUTODG.t -= dt; P.tx = AUTODG.x; P.ty = AUTODG.y; P.target = null; P.pending = null; P.cast = null;   // the game walks the hero there (player.js)
+    if (BOT.on && AUTODG.t > 0 && !P.dead && !(BOT.pause > 0)){ AUTODG.t -= dt; P.tx = AUTODG.x; P.ty = AUTODG.y; P.target = null; P.pending = null;   // the game walks the hero there (player.js)
       if (Math.hypot(P.x - AUTODG.x, P.y - AUTODG.y) < 10 || P.navFail){ P.navFail = false; AUTODG.t = 0; } if (AUTODG.t <= 0) P.tx = null; return; }
     return _ub.apply(this, arguments); }; }

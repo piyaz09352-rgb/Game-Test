@@ -43,7 +43,7 @@ test('v352: death recap, boss move book, challenge tiers, hardcore, the AI party
       out.healed = S.hp > h0; dgExit(); await new Promise(r => setTimeout(r, 1200));
       // Auto reads a boss move: it steps aside
       loadMap(FIELDS306.id); await new Promise(r => setTimeout(r, 1200)); const b3 = mobs.find(m => !m.dead && m.def.boss); P.x = b3.x + 120; P.y = b3.y; P.dead = false; S.hp = DER.maxhp;
-      setBot(true); BOT.dodges = 0; autoDodge(b3); out.autoDodge = BOT.dodges === 1 && AUTODG.t > 0; for (let i = 0; i < 6; i++) advance(.05, false); out.autoMoves = P.tx != null; setBot(false); AUTODG.t = 0;
+      setBot(true); BOT.dodges = 0; b3.lastSk = 'slam'; b3.lastSkT = T; autoDodge(b3); out.autoDodge = BOT.dodges === 1 && AUTODG.t > 0; for (let i = 0; i < 6; i++) advance(.05, false); out.autoMoves = P.tx != null; setBot(false); AUTODG.t = 0;
       // hardcore: a fall is forever, a feather does nothing
       S.hc = 1; S.hcAt = Date.now() - 600000; P.af = {}; for (let k = 0; k < 40 && !P.dead; k++) mobAttack(b3, 8, true); await new Promise(r => setTimeout(r, 300));
       out.hcFell = S.hc === 2 && !!S.hcEnd && !!document.querySelector('#dth.hc [data-hcend]');
