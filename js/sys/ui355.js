@@ -37,3 +37,6 @@ setInterval(() => { try { const ui = el('ui'); if (!ui || ui.classList.contains(
     #ui #netChip::before, #ui #restChip::before{inset:calc(-14px / var(--uzz, 1)) calc(-6px / var(--uzz, 1));border-radius:12px}
   }`; document.head.appendChild(st); }
 { const _p = uzPass; uzPass = function(){ const r = _p.apply(this, arguments); try { el('ui').style.setProperty('--uzz', String(UZ.z || 1)); } catch (e) {} return r; }; }
+// raise the text before the touch buttons are laid out, not a moment after: a row laid out with the small text and then
+// re-measured would move the potion buttons by a few px (tests/potsteady.test.js)
+if (typeof mlyLayout === 'function'){ const _ml = mlyLayout; mlyLayout = function(){ try { const ui = el('ui'); if (ui && !ui.classList.contains('on-title')) uzPass(); } catch (e) {} return _ml.apply(this, arguments); }; }
