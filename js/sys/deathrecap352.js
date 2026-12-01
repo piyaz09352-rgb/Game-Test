@@ -139,3 +139,9 @@ EV.on('tick', () => { if (S && !P.dead && DRC.log.length && T - DRC.log[DRC.log.
     #dth .dthhits li{font-size:11.5px;grid-template-columns:50px minmax(0,1fr) auto}
     #dth .dthmain{font-size:12px;margin-bottom:3px}#dth .dthtip{font-size:11.5px;padding:4px 7px;margin-top:4px}
   }`; document.head.appendChild(st); }
+
+/* (v353) hardcore characters (v352) were taken out — an online game where a dropped connection could end a hero for good
+   was not fair. A save made as one (fallen or not) plays on as a normal hero. */
+{ const _cg = continueGame; continueGame = function(){ const r = _cg.apply(this, arguments);
+    try { if (S && (S.hc != null || S.hcEnd || S.hcAt)){ delete S.hc; delete S.hcEnd; delete S.hcAt; if (!(S.hp > 0)) S.hp = 1; dirty = true; save(); } } catch (e) {}
+    return r; }; }

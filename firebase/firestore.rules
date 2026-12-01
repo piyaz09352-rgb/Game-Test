@@ -23,13 +23,12 @@ service cloud.firestore {
 
     // ---------- player cards (ranking, houses, name search): everyone signed in reads, each player writes only their own
     function playerOk() {
-      return d().keys().hasOnly(['name', 'job', 'lvl', 'map', 'shards', 'acc', 'title', 'guild', 'ach', 'pvp', 'house', 'tower', 'at', 'hc'])
+      return d().keys().hasOnly(['name', 'job', 'lvl', 'map', 'shards', 'acc', 'title', 'guild', 'ach', 'pvp', 'house', 'tower', 'at'])
         && str(d().name, 24) && str(d().job, 24) && intIn(d().lvl, 1, 300)
         && (d().map is int || str(d().map, 24))
         && numIn(d().get('shards', 0), 0, 1000000000) && str(d().get('acc', ''), 24) && str(d().get('title', ''), 40)
         && str(d().get('guild', ''), 40) && intIn(d().get('ach', 0), 0, 5000) && numIn(d().get('pvp', 1000), 0, 100000)
         && intIn(d().get('tower', 0), 0, 1000) && (d().get('house', null) == null || d().house is map)
-        && intIn(d().get('hc', 0), 0, 2)   // (v352) hardcore: 1 alive, 2 fallen (js/sys/hardcore352.js)
         && (!('at' in d()) || d().at is int);
     }
     match /players/{uid} {

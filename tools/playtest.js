@@ -41,7 +41,7 @@ function makePersonas(){ const r = rng(SEED * 7919 + 3), out = [], pool = [];
   for (let i = 0; i < BOTS; i++){ const K = pool[i]; let s = r(), d = SIZES[0]; for (const z of SIZES){ if (s < z[4]){ d = z; break; } s -= z[4]; }
     out.push({id:i + 1, acc:'pt' + String(i + 1).padStart(3, '0') + Math.floor(r() * 1e5), name:FIRST[Math.floor(r() * FIRST.length)] + LAST[Math.floor(r() * LAST.length)], kind:K.k,
       risk:Math.round(span(K.risk)), react:span(K.react), skill:span(K.skill), potAt:span(K.potAt), forget:K.forget, auto:r() < K.auto, afk:K.afk, curious:K.curious, statPlan:K.statPlan,
-      device:d[0], w:d[1], h:d[2], touch:d[3], seed:Math.floor(r() * 1e9), startLv:START[i % START.length], hc:i % 6 === 5}); }
+      device:d[0], w:d[1], h:d[2], touch:d[3], seed:Math.floor(r() * 1e9), startLv:START[i % START.length]}); }
   return out; }
 
 /* ---------- what each bot does, inside its own page ---------- */
@@ -206,7 +206,6 @@ async function playInPage(p, simMin){
   // (v352) the warnings a good player reads: a boss move, a signature move, a frenzy move, a monster's circle or shot
   if (!window.__teleOn){ window.__teleOn = 1; window.__tele = []; for (const n of ['bossCast', 'sigStart', 'furyStart', 'mskCast']){ if (typeof window[n] !== 'function') continue; const f = window[n];
       window[n] = function(m, id){ try { if (m && m.def) window.__tele.push({m, t:T, kind:n === 'mskCast' ? (MSK[id] && MSK[id].kind) || 'x' : 'boss'}); if (window.__tele.length > 30) window.__tele.shift(); } catch (e) {} return f.apply(this, arguments); }; } }
-  if (p.hc && typeof hcFall === 'function'){ S.hc = 1; S.hcAt = Date.now(); out.hc = 1; }
   out.lvLog.push([0, S.lvl]); let lastExp = S.exp + S.lvl * 1e7, lastExpT = 0, nextLook = 30 + R() * 60, nextAfk = 120 + R() * 300, nextMapCheck = 60, lastTarget = null, tgtSince = 0, tgtHp = 0, posAt = {x:P.x, y:P.y, t:0}, deathsRecent = [];
   await dismiss(); await leaveTown();
   if (p.auto){ setBot(true); out.autoOn++; }
@@ -218,9 +217,6 @@ async function playInPage(p, simMin){
     // dead: wait a moment, then press a button on the death screen
     if (P.dead){ try { const R2 = typeof DRC !== 'undefined' && DRC.last; if (R2 && R2.rows && R2.rows.length){ const k = R2.rows[0]; (out.causes = out.causes || []).push({main:R2.main, mv:k.kind === 'hit' ? (k.mvName || 'โจมตีปกติ') : k.dot, boss:!!k.boss, lv:S.lvl, map:MAP_ID, hint:R2.hint}); }
         else sysBug('recap-empty', 'ตายแล้วหน้าสรุปการตายว่างเปล่า', {map:MAP_ID}); } catch (e) { issue('recap-error', {e:String(e).slice(0, 120)}); }
-      if (out.hc && S.hc === 1) sysBug('hc-not-fallen', 'ตัวละครฮาร์ดคอร์ตายแล้วยังไม่ถูกบันทึกว่าล้ม', {});
-      if (out.hc && S.hc === 2){ const dth = document.getElementById('dth'); if (!(dth && dth.classList.contains('hc') && document.querySelector('[data-hcend]'))) sysBug('hc-memorial', 'ฮาร์ดคอร์ล้มแล้วไม่ขึ้นหน้าอนุสรณ์', {});
-        out.hcFell = {lv:S.lvl, t:Math.round(t), by:(typeof DRC !== 'undefined' && DRC.last && DRC.last.main) || ''}; out.hc = 0; S.hc = 0; delete S.hcEnd; P.dead = false; S.hp = DER.maxhp; if (typeof dthHide === 'function') dthHide(); respawn(); await loadingWait(); run(.5); out.deaths++; continue; }
       out.deaths++; deathsRecent.push(t); deathsRecent = deathsRecent.filter(x => t - x < 180); if (deathsRecent.length >= 3) { issue('death-loop', {mob:lastTarget && lastTarget.type, mobLv:lastTarget && lastTarget.def && lastTarget.def.lvl}); deathsRecent = []; }
       run(2 + R() * 4); await frame(); const ok = clickAll(R() < .5 ? '[data-dth="town"]' : '[data-dth="here"]') || clickAll('[data-dth="town"]'); run(.5);
       if (P.dead){ if (!ok) issue('death-screen-no-button', {}); respawn(); } if (MAPS[MAP_ID].town || MAP_ID === 0) await leaveTown(); continue; }
@@ -340,7 +336,7 @@ function report(rows, mins){
   L.push('', '## กิจกรรมนอกการต่อสู้ที่บอททำ (ทุกครั้งถูกตรวจผล)', '', Object.entries(acts).map(([k, n]) => `${ACTN[k] || k} ${n}`).join(' · ') || '-');
   const tf = ok.filter(r => r.towerFloors != null), dg = ok.reduce((a, r) => a + (r.dungeons || 0), 0), bd = ok.reduce((a, r) => a + (r.bossDodges || 0), 0);
   if (tf.length) L.push(`- หอคอย: ขึ้นได้เฉลี่ย ${avg(tf, r => r.towerFloors).toFixed(1)} ชั้นต่อรอบ (${tf.length} บอท)`); if (dg) L.push(`- ดันเจียนผ่าน ${dg} ครั้ง`); if (bd) L.push(`- ถอยหนีเมื่อบอสเตือน ${bd} ครั้ง`);
-  // (v352) why the bots fell (the death recap), how they read the moves, the hardcore heroes, the challenge tiers
+  // (v352) why the bots fell (the death recap), how they read the moves, the challenge tiers
   const cz = ok.flatMap(r => r.causes || []), byC = {}; for (const c of cz){ const k = `${c.main} · ${c.mv}`; (byC[k] = byC[k] || {n:0, lv:[], hint:c.hint, boss:c.boss}).n++; byC[k].lv.push(c.lv); }
   L.push('', `## สาเหตุการตาย (จากหน้าสรุปการตาย · ${cz.length} ครั้ง)`, '');
   if (!cz.length) L.push('- ไม่มีใครตาย');
@@ -348,7 +344,6 @@ function report(rows, mins){
   const dz = ok.reduce((a, r) => a + (r.dodges || 0), 0), dm = ok.reduce((a, r) => a + (r.dodgeMiss || 0), 0), ad = ok.reduce((a, r) => a + (r.autoDodges || 0), 0);
   L.push('', '## อ่านท่ามอน/บอส', '', `- บอทเล่นเองหลบได้ ${dz} ครั้ง · พลาด ${dm} ครั้ง · Auto หลบเอง ${ad} ครั้ง`);
   for (const k of [...new Set(ok.map(r => r.kind))]){ const a = ok.filter(r => r.kind === k), d1 = a.reduce((s, r) => s + (r.dodges || 0), 0), d2 = a.reduce((s, r) => s + (r.dodgeMiss || 0), 0); if (d1 + d2) L.push(`  - ${k}: หลบ ${d1} · พลาด ${d2} (${Math.round(d1 / (d1 + d2) * 100)}%)`); }
-  const hcs = ok.filter(r => r.hcFell || r.hc); L.push('', '## ตัวละครฮาร์ดคอร์', '', hcs.length ? hcs.map(r => `- #${r.id} ${r.kind}: ${r.hcFell ? `ล้มที่ Lv ${r.hcFell.lv} หลังเล่น ${Math.round(r.hcFell.t / 60)} นาที (${r.hcFell.by})` : `รอดถึงจบ Lv ${r.lvl}`}`).join('\n') : '- ไม่มี');
   const ch = ok.reduce((a, r) => a + (r.challenges || 0), 0), cc = ok.reduce((a, r) => a + (r.challengeClears || 0), 0); if (ch) L.push('', '## ดันเจียนขั้นท้าทาย', '', `- ลง ${ch} รอบ · ผ่าน ${cc} (บอทลงคนเดียวไม่มีปาร์ตี้ 4 นาที — ไม่ผ่านเป็นเรื่องปกติ ตรวจเฉพาะว่าระบบทำงานถูก)`);
   return L.join('\n') + '\n';
 }
