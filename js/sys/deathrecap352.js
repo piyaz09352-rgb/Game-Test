@@ -29,15 +29,19 @@ function drFlush(){ if (DRC.seen == null || !S){ DRC.seen = S ? S.hp : null; ret
   drPush({kind:'dot', dot:dot || 'env', dmg:lost}); }
 EV.on('tick', () => { if (!S || P.dead) return; drFlush(); });
 
-/* monster hits: who, which move, how much */
-{ const _ma = mobAttack; mobAttack = function(m, mult, noDodge){ if (!S || P.dead) return _ma.apply(this, arguments);
-    drFlush(); if (!m || !m.def) return _ma.apply(this, arguments);
-    const sk = DRC.msk && DRC.msk.m === m ? DRC.msk.id : (noDodge && m.lastSk && T - (m.lastSkT || -99) < 6 ? m.lastSk : null);
-    // the hit in progress: if it fells the hero, the sign is built inside this call (drBuild writes it down first)
-    const p = DRC.cur, cur = DRC.cur = {h0:S.hp, e:{kind:'hit', who:drMobName(m), lv:m.def.lvl | 0, boss:!!m.def.boss, id:m.id, move:sk, mvName:sk ? drMoveName(sk, m) : '', sigKind:sk === 'sig' && typeof sigOf === 'function' ? sigOf(m).kind : null, mk:DRC.msk && DRC.msk.m === m ? DRC.msk.kind : null}};
-    let r; try { r = _ma.apply(this, arguments); } finally { DRC.cur = p; }
-    if (!cur.done){ const lost = Math.round(cur.h0 - S.hp); if (lost > 0) drPush({...cur.e, dmg:lost}); else DRC.seen = S.hp; }
-    return r; }; }
+/* monster hits: who, which move, how much — read at the innermost layer (hooks.js HK.atkMul / HK.atkAfter), which every
+   blow passes through: a melee blow held for its wind-up (life342.js) calls the mobAttack it saw at load, past any wrapper
+   added later, and was first written down as «a trap» */
+DRC.stack = [];
+if (typeof HK !== 'undefined' && HK.atkMul && HK.atkAfter){
+  HK.atkMul.push((m, mult, noDodge) => { try { if (S && !P.dead && m && m.def){ drFlush();
+      const sk = DRC.msk && DRC.msk.m === m ? DRC.msk.id : (noDodge && m.lastSk && T - (m.lastSkT || -99) < 6 ? m.lastSk : null);
+      const c = {h0:S.hp, t:T, e:{kind:'hit', who:drMobName(m), lv:m.def.lvl | 0, boss:!!m.def.boss, id:m.id, move:sk, mvName:sk ? drMoveName(sk, m) : '', sigKind:sk === 'sig' && typeof sigOf === 'function' ? sigOf(m).kind : null, mk:DRC.msk && DRC.msk.m === m ? DRC.msk.kind : null}};
+      DRC.stack.push(c); DRC.cur = c; } } catch (e) {} return mult; });
+  HK.atkAfter.push(() => { try { const c = DRC.stack.pop(); DRC.cur = DRC.stack[DRC.stack.length - 1] || null;
+      if (c && !c.done){ c.done = true; const lost = Math.round(c.h0 - S.hp); if (lost > 0) drPush({...c.e, dmg:lost}); else DRC.seen = S.hp; } } catch (e) {} });
+  EV.on('tick', () => { if (DRC.stack.length && T - DRC.stack[0].t > 2){ DRC.stack.length = 0; DRC.cur = null; } });   // a blow that threw midway
+}
 function drTakeCur(){ const c = DRC.cur; if (!c || c.done) return; c.done = true; const lost = Math.round(c.h0 - S.hp); if (lost > 0) drPush({...c.e, dmg:lost}); }
 /* a monster's own skill (balance30.js): its name and kind travel with the hit it makes */
 if (typeof mskHit === 'function'){ const _mh = mskHit; mskHit = function(m, s){ const p = DRC.msk; let id = null; try { for (const k in MSK) if (MSK[k] === s){ id = k; break; } } catch (e) {}

@@ -24,6 +24,10 @@ test('v352: death recap, boss move book, challenge tiers, hardcore, the AI party
       out.recapShown = !!document.querySelector('#dth .dthwhy .dthhits li.kill');
       dthHide(); P.dead = false; S.hp = DER.maxhp; respawn(); loadMap(FIELDS306.id); await new Promise(r => setTimeout(r, 1200));
       const b2 = mobs.find(m => !m.dead && m.def.boss); for (const m of mobs) if (m !== b2 && !m.dead){ m.dead = true; m.deadT = 99; }
+      // a melee blow held for its wind-up (life342.js) is written down as that monster's, not «a trap»
+      { for (const m of mobs) if (m !== b && !m.dead){ m.dead = true; m.deadT = 99; } const bx = b.x; b.x = P.x + 3000; S.hp = DER.maxhp; const w = spawnMob('hare', P.x + 20, P.y, { zone: MAPZ }); w.aggro = true; w.calm = false; DRC.log.length = 0; DRC.seen = S.hp;
+        let held = 0; for (let i = 0; i < 300; i++){ w.aggro = true; if (Math.hypot(w.x - P.x, w.y - P.y) > 30){ w.x = P.x + 20; w.y = P.y; } advance(.05, false); if (w.windT > 0) held = 1; }
+        out.windup = held === 1 && DRC.log.some(x => x.kind === 'hit' && x.who === nm(w.def)) && !DRC.log.some(x => x.kind === 'dot' && x.dot === 'env'); w.dead = true; w.deadT = 99; S.hp = DER.maxhp; b.x = bx; }
       // boss move book: seen near you, dodged when it misses
       P.x = b2.x + 150; P.y = b2.y; S.hp = DER.maxhp; const p0 = bkPts().bm || 0;
       bbCast(b2, 'slam'); for (let i = 0; i < 120; i++) advance(.05, false);
@@ -50,6 +54,7 @@ test('v352: death recap, boss move book, challenge tiers, hardcore, the AI party
       addItem('garudafeather', 1); useItem('garudafeather'); out.hcNoFeather = P.dead === true;
       save(); out.slot = SLOT; return out; });
     assert.ok(r.recap, 'the recap names the boss, its move and a hint without «roll»'); assert.ok(r.recapShown, 'the recap is on the death sign');
+    assert.ok(r.windup, 'a melee blow after its wind-up is recorded as that monster, not as a trap');
     assert.ok(r.book, 'a boss move seen near you, then dodged, pays book points');
     assert.ok(r.tier, 'tier +3: monsters +36% HP, one rule'); assert.ok(r.unlock, 'clearing +3 opens +4 and keeps the time');
     assert.strictEqual(r.roles, 'dps,dps,heal', 'the AI party around a tank (the hero is a blade): a healer and two damage dealers, no second tank'); assert.ok(r.healed, 'the healer heals you when you are low');
