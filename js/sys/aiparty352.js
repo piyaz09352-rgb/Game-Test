@@ -76,6 +76,10 @@ aicUpd = function(dt){
     const score = m => Math.hypot(m.x - P.x, m.y - P.y) + (m.def && m.def.boss ? 400 : 0) - (m.eliteDg || m.elite ? 600 : 0) - (m.aggro && Math.hypot(m.x - P.x, m.y - P.y) < 260 ? 250 : 0);
     if (!a.foe || (a.foe.def && a.foe.def.boss && a.role !== 'tank')){ let best = a.foe, bd = a.foe ? score(a.foe) : 1e9; for (const m of mobs){ if (m.dead || m.vanish || !aicFoeOk(m)) continue; const s = score(m); if (s < bd && Math.hypot(m.x - P.x, m.y - P.y) < 800){ bd = s; best = m; } } a.foe = best; }
     if (a.role === 'tank'){ const b = mobs.find(m => !m.dead && m.def && m.def.boss && aicFoeOk(m) && Math.hypot(m.x - P.x, m.y - P.y) < 600); if (b) a.foe = b; }
+    // (v354) one damage dealer stays on the guardian, as in a real party: a guardian that keeps calling helpers otherwise
+    // held both on the helpers while it healed (Kailash: the guardian kept 53% with a healer hero) — unless you are in trouble
+    if (a.role === 'dps' && AIC.list.find(o => o.role === 'dps' && !(o.down > 0)) === a && !(S.hp < DER.maxhp * .5 && mobs.some(m => !m.dead && (m.eliteDg || m.elite) && Math.hypot(m.x - P.x, m.y - P.y) < 200))){
+      const b = mobs.find(m => !m.dead && m.def && m.def.boss && aicFoeOk(m) && Math.hypot(m.x - P.x, m.y - P.y) < 700); if (b) a.foe = b; }
     const tx = a.foe ? a.foe.x : P.x + Math.cos(i * 2.1) * 46, ty = a.foe ? a.foe.y : P.y + Math.sin(i * 2.1) * 34, reach = a.foe ? (a.ranged ? 130 : 30) + ((a.foe.def && a.foe.def.r) || 0) * .8 : 20;
     const d = Math.hypot(tx - a.x, ty - a.y);
     if (d > reach){ const ox = a.x, oy = a.y; navTo(a, tx, ty, a.spd * (d > 300 ? 1.6 : 1), dt, reach - 4); if (a.navFail){ a.navFail = false; a.x = P.x; a.y = P.y; }

@@ -131,6 +131,20 @@ service cloud.firestore {
       allow write: if isGM();   // a GM deletes them at a world reset and restores them from a backup; players never delete
     }
 
+    // ---------- (v354) challenge-dungeon time boards (js/sys/dglfg354.js): dgtb/<dungeon>_<tier>/runs/<uid> — everyone signed
+    // in reads; each player writes only their own row, and replaces it only with a faster time; a GM clears a board
+    function runOk(){
+      return d().keys().hasOnly(['n', 'j', 'lv', 't', 'at', 'pt'])
+        && str(d().n, 24) && d().n.size() > 0 && str(d().j, 24) && intIn(d().lv, 1, 300)
+        && intIn(d().t, 30000, 3600000) && recent(d().at) && intIn(d().pt, 1, 5);
+    }
+    match /dgtb/{board}/runs/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && me() == uid && board.matches('[a-z0-9]{2,20}_([1-9]|10)') && runOk();
+      allow update: if signedIn() && me() == uid && runOk() && d().t < old().t;
+      allow delete: if isGM();
+    }
+
     // ---------- problem reports (js/sys/report346.js): a player writes their own report once (id = their uid + a time);
     // only a GM reads and deletes them; nobody edits one. A small screenshot (a JPEG data URL, under ~180 KB) may come with it.
     function reportOk(id) {

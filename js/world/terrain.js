@@ -26,7 +26,10 @@ const VSPAWN = {x:320 + VX, y:820};   // where you wake / arrive in Aren
 function villageFix(){ if (S && S.map === 0 && !S.vxv){ if (P.x < 640) P.x += VX; S.vxv = 1; } }
 let CAMP = null;   // the travellers' camp in the middle of every field map (sys/camp.js): a safe spot like the village
 const inVillage = e => ((typeof MAP_ID === 'undefined' || MAP_ID === 0) ? true :   // (v306) the whole of Aren's map is the town now (it was the round town in the middle, with monster fields round it)   // (v60) Aren is a round town in the middle of its map
-   !!CAMP && Math.hypot(e.x - CAMP.x, (e.y - CAMP.y) * 1.2) < 150);
+   !!CAMP && Math.hypot(e.x - CAMP.x, (e.y - CAMP.y) * 1.2) < 150
+   // (v354) a dungeon or a Tower floor is its own instance of a field map: its camp is no safe zone there. The cave's camp
+   // lies in the middle of the fight, and a guardian hit from it «escaped» with full HP (bosssafe.js): 61% of a fight lost
+   && !(typeof DG !== 'undefined' && DG.active) && !(typeof TW !== 'undefined' && TW.active));
 
 // ground resolution: 2 px per world unit on roomy desktops, less on phones/tablets (canvas memory is limited there)
 let TS = GFX.ts;   // ground px per world unit (see GFX in sprites.js); changes with the quality preset

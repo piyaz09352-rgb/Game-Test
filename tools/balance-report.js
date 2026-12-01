@@ -22,6 +22,7 @@ async function main(){
     if (process.env.NOFLEE) await page.evaluate(() => { globalThis.NOFLEE = 1; });   // (v345) measure without the packs' flee (world344.js)
     let lines = await page.evaluate(() => Object.keys(JOBS).filter(k => JOBS[k].parent === 'novice'));
     if (process.env.LINES) lines = lines.filter(l => process.env.LINES.split(',').includes(l));   // e.g. LINES=rune,occult
+    if (process.env.DIAG) await page.evaluate(() => { window.__DIAG = 1; });   // (v354) DIAG=1: the party's and the guardian's state every 30 s
     if (process.env.DUNGEON){ const dgs = (await page.evaluate(() => DUNGEONS.filter(d => d.id !== 'tower').map(d => [d.id, d.min]))).filter(([id]) => !process.env.DGS || process.env.DGS.split(',').includes(id));   // DGS=meru,badan limits the dungeons
       const drows = []; for (const [did, min] of dgs) for (const line of lines){ const r = await page.evaluate(simOne, { line, lv: min + 5, sec: 0, dungeon: did, aiParty: process.env.AI === '1' }); r.ai = process.env.AI === '1'; drows.push(r); console.log(JSON.stringify(r)); }
       fs.writeFileSync(path.join(__dirname, '..', 'docs', 'BALANCE_DUNGEON.md'), dungeonReport(drows)); return; }
@@ -84,9 +85,11 @@ async function simOne({ line, lv, sec, boss: bossMode, bossType, dungeon, aiPart
     for (let k = 0; k < 200 && (DG.entering || typeof LD !== 'undefined' && LD.busy); k++) await new Promise(r => setTimeout(r, 50));
     let t = 0, deaths = 0, hpLow = 1; const t0 = T; setBot(true); const stepT = .05;
     while (DG.active && !DG.done && t < DG_TIME){ advance(stepT, false); t += stepT; if (!BOT.on) setBot(true); hpLow = Math.min(hpLow, S.hp / DER.maxhp);
-      if (P.dead || S.hp <= 0){ deaths++; P.dead = false; S.hp = DER.maxhp; S.sp = DER.maxsp; setBot(true); } }
+      if (P.dead || S.hp <= 0){ deaths++; P.dead = false; S.hp = DER.maxhp; S.sp = DER.maxsp; setBot(true); }
+      if (window.__DIAG && Math.round(t / stepT) % 600 === 0){ const g = mobs.find(m => m.dg && m.def.boss && !m.dead); (window.__diag = window.__diag || []).push([Math.round(t), DG.wave, g ? Math.round(g.hp / g.maxhp * 100) : null, g ? Math.round(Math.hypot(g.x - P.x, g.y - P.y)) : null, AIC.on ? AIC.list.map(a => `${a.role}:${a.down > 0 ? 'down' : a.foe ? (a.foe === g ? 'BOSS' : a.foe.type) : '-'}:${Math.round(Math.hypot(a.x - P.x, a.y - P.y))}`).join(',') : 'noAI', P.target ? (P.target === g ? 'BOSS' : P.target.type) : '-', BOT.state, mobs.filter(m => m.dg && !m.dead).length]); } }
     const gb = mobs.find(m => m.dg && m.def.boss && !m.dead), left = gb ? Math.round(gb.hp / gb.maxhp * 100) : 0, alive = mobs.filter(m => m.dg && !m.dead).length;
     const r = {dungeon:D.id, dname:D.th, line, lineName:JOBS[line].name, job, jobName:JOBS[job].name, lv, done:!!DG.done, sec:Math.round(t), wave:DG.wave, deaths, hpLow:Math.round(hpLow * 100), pots:300 - (S.inv[potId] || 0), bossLeft:left, alive};
+    if (window.__diag){ r.diag = window.__diag; window.__diag = []; }
     setBot(false); if (DG.active) dgExit(); for (let k = 0; k < 100 && typeof LD !== 'undefined' && LD.busy; k++) await new Promise(r => setTimeout(r, 50)); return r; }
   // the field map whose monsters are closest to this level
   let mapId = 1, gapBest = 1e9;

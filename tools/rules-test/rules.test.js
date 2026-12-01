@@ -173,6 +173,17 @@ test('server, version, fame, tower, MVP', async () => {
   await assertSucceeds(db(GM).doc('server/gmkey').get());
   await assertSucceeds(db(A).doc('server/patch').get());
   await assertSucceeds(db(GM).collection('server/gmlog/entries').add({ a: 'y' }));
+  // (v354) challenge time boards: your own row only, a faster time only, sane numbers, a real board name
+  const run = (o = {}) => ({ n: 'Alice', j: 'swordsman', lv: 70, t: 400000, at: now(), pt: 2, ...o });
+  await assertSucceeds(db(A).doc(`dgtb/cemetery_3/runs/${A}`).set(run()));
+  await assertSucceeds(db(B).doc(`dgtb/cemetery_3/runs/${A}`).get());
+  await assertFails(db(B).doc(`dgtb/cemetery_3/runs/${A}`).set(run({ n: 'Bob', t: 100000 })));
+  await assertFails(db(A).doc(`dgtb/cemetery_3/runs/${A}`).set(run({ t: 500000 })));
+  await assertSucceeds(db(A).doc(`dgtb/cemetery_3/runs/${A}`).set(run({ t: 300000 })));
+  await assertFails(db(A).doc(`dgtb/cemetery_3/runs/${A}`).set(run({ t: 5 })));
+  await assertFails(db(A).doc(`dgtb/cemetery_11/runs/${A}`).set(run()));
+  await assertFails(db(A).doc(`dgtb/cemetery_3/runs/${A}`).set(run({ t: 200000, gold: 1 })));
+  await assertFails(db(A).doc(`dgtb/cemetery_3/runs/${A}`).delete());
   // fame: created once, by one of the named players; speed only faster
   await assertSucceeds(db(A).doc('fame/spd_boss1').set({ names: ['Alice'], uids: [A], party: false, t: 60000, at: now() }));
   await assertFails(db(B).doc('fame/clr_boss1').set({ names: ['Alice'], uids: [A], party: false, at: now() }));
