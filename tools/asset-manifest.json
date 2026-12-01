@@ -307,7 +307,7 @@
 "js/sys/jobfx.js":{"v":126,"sha":"ac13b74234494a83"},
 "js/sys/tutfold.js":{"v":127,"sha":"1e510ee1ed4ec762"},
 "js/sys/changelog.js":{"v":127,"sha":"0509d4ccdd277a38"},
-"js/sys/changelog272.js":{"v":403,"sha":"20fcac0c717cdc84"},
+"js/sys/changelog272.js":{"v":404,"sha":"a58e15eddaf67e7c"},
 "js/sys/bossnature.js":{"v":279,"sha":"dab626b53dac17e4"},
 "js/sys/inspect.js":{"v":125,"sha":"7bfd122f80df54a5"},
 "js/sys/petnet.js":{"v":136,"sha":"3f84ce0bd40d9a52"},
@@ -482,4 +482,9 @@
 "js/sys/world344.js":{"v":403,"sha":"63d560b72598ac2c"},
 "js/sys/report346.js":{"v":3,"sha":"08ccbef188fbb823"},
 "js/sys/ink348.js":{"v":2,"sha":"4a086e7d28ce33d1"},
-"js/sys/storyboss349.js":{"v":2,"sha":"37423747d475f9b7"}}
+"js/sys/storyboss349.js":{"v":2,"sha":"37423747d475f9b7"},
+"js/sys/deathrecap352.js":{"v":1,"sha":"a6636da62fa4501d"},
+"js/sys/bossbook352.js":{"v":1,"sha":"52838b450b767474"},
+"js/sys/dgtier352.js":{"v":1,"sha":"dd3473bbe7318945"},
+"js/sys/hardcore352.js":{"v":1,"sha":"89a673783e54835f"},
+"js/sys/aiparty352.js":{"v":1,"sha":"57f429d8f15301a0"}}
