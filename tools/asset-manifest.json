@@ -49,7 +49,7 @@
 "js/world/shops212.js":{"v":212,"sha":"576b90cf3eae8095"},
 "js/world/shops213.js":{"v":260,"sha":"9934db35258d4c4e"},
 "js/world/arenbloom.js":{"v":111,"sha":"5f8c91fb00841fe6"},
-"js/world/terrain.js":{"v":337,"sha":"c99865ea836482a2"},
+"js/world/terrain.js":{"v":354,"sha":"6af4d23e4607869a"},
 "js/world/physics.js":{"v":111,"sha":"dbbe03a032b8e82f"},
 "js/world/maps.js":{"v":345,"sha":"8c476207a6af4f1e"},
 "js/world/water2.js":{"v":153,"sha":"505ae4d384e12f9f"},
@@ -307,7 +307,7 @@
 "js/sys/jobfx.js":{"v":126,"sha":"ac13b74234494a83"},
 "js/sys/tutfold.js":{"v":127,"sha":"1e510ee1ed4ec762"},
 "js/sys/changelog.js":{"v":127,"sha":"0509d4ccdd277a38"},
-"js/sys/changelog272.js":{"v":405,"sha":"8aa4e4258548195c"},
+"js/sys/changelog272.js":{"v":406,"sha":"fca4377bbe238e41"},
 "js/sys/bossnature.js":{"v":279,"sha":"dab626b53dac17e4"},
 "js/sys/inspect.js":{"v":125,"sha":"7bfd122f80df54a5"},
 "js/sys/petnet.js":{"v":136,"sha":"3f84ce0bd40d9a52"},
@@ -486,4 +486,5 @@
 "js/sys/deathrecap352.js":{"v":2,"sha":"390ea2779e55e0e4"},
 "js/sys/bossbook352.js":{"v":1,"sha":"52838b450b767474"},
 "js/sys/dgtier352.js":{"v":1,"sha":"dd3473bbe7318945"},
-"js/sys/aiparty352.js":{"v":1,"sha":"57f429d8f15301a0"}}
+"js/sys/aiparty352.js":{"v":2,"sha":"f12322532fadd4f6"},
+"js/sys/dglfg354.js":{"v":1,"sha":"b61ca332e0b39c08"}}
