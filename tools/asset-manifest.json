@@ -189,7 +189,7 @@
 "js/sys/support.js":{"v":159,"sha":"9406a1c3b9d208eb"},
 "js/sys/cursor.js":{"v":111,"sha":"941f9a228494cf82"},
 "js/sys/spirittiger.js":{"v":111,"sha":"bbd82a8c9ee9ff95"},
-"js/sys/hudedit.js":{"v":111,"sha":"2e7fcd937abe6436"},
+"js/sys/hudedit.js":{"v":112,"sha":"50d63099b0b36c39"},
 "js/sys/joyfit.js":{"v":146,"sha":"c210b5ab77bcb369"},
 "js/sys/joylay.js":{"v":112,"sha":"0c6e07fca37269be"},
 "js/sys/gmlock.js":{"v":111,"sha":"7704c21080125baf"},
@@ -307,7 +307,7 @@
 "js/sys/jobfx.js":{"v":126,"sha":"ac13b74234494a83"},
 "js/sys/tutfold.js":{"v":127,"sha":"1e510ee1ed4ec762"},
 "js/sys/changelog.js":{"v":127,"sha":"0509d4ccdd277a38"},
-"js/sys/changelog272.js":{"v":406,"sha":"fca4377bbe238e41"},
+"js/sys/changelog272.js":{"v":407,"sha":"3e9b171767c6bd53"},
 "js/sys/bossnature.js":{"v":279,"sha":"dab626b53dac17e4"},
 "js/sys/inspect.js":{"v":125,"sha":"7bfd122f80df54a5"},
 "js/sys/petnet.js":{"v":136,"sha":"3f84ce0bd40d9a52"},
@@ -415,7 +415,7 @@
 "js/sys/death241.js":{"v":317,"sha":"5d94fc458d7576c8"},
 "js/sys/cleave242.js":{"v":403,"sha":"048092d62bd52879"},
 "js/sys/bossrange242.js":{"v":243,"sha":"3b7ea8b5e6e9f7a7"},
-"js/sys/moblay244.js":{"v":252,"sha":"9acb7023e7182527"},
+"js/sys/moblay244.js":{"v":253,"sha":"e70c25f89cbe6ac5"},
 "js/sys/fashfix244.js":{"v":245,"sha":"1029ede9b1dfd269"},
 "js/sys/caps193.js":{"v":248,"sha":"547e4e5388c22879"},
 "js/sys/cards193.js":{"v":316,"sha":"24718f4ac01c09c3"},
@@ -487,4 +487,5 @@
 "js/sys/bossbook352.js":{"v":1,"sha":"52838b450b767474"},
 "js/sys/dgtier352.js":{"v":1,"sha":"dd3473bbe7318945"},
 "js/sys/aiparty352.js":{"v":2,"sha":"f12322532fadd4f6"},
-"js/sys/dglfg354.js":{"v":1,"sha":"b61ca332e0b39c08"}}
+"js/sys/dglfg354.js":{"v":1,"sha":"b61ca332e0b39c08"},
+"js/sys/ui355.js":{"v":1,"sha":"03639dd3c0d96ca1"}}

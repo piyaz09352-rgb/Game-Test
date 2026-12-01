@@ -1,0 +1,42 @@
+/* VAYRATHEN — js/sys/ui355.js — (v355) text you can read and buttons you can hit, on every screen
+   The owner: «UI อยากพัฒนาต่อ». The guidelines (Apple: buttons 44 pt by default, never under 28; text that a phone shows
+   in sunlight; WCAG 24 px targets) against what the game drew: the whole interface is zoomed to fit the screen (0.74 on a
+   844 × 390 phone, 0.88 on a tablet), so text that is 9–10 px in the design came out 6.6–7.4 px on the phone (HP/SP
+   numbers, the quest card, the slot keys), and the small buttons 14–27 px. Now:
+   · text on the HUD is never under 11 px on the real screen (10 px for a key or count inside a small slot): each piece is
+     raised only as far as it needs, after the zoom, again whenever the zoom changes (a turn of the phone, the UI size);
+   · the small buttons and small skills along the bottom are at least 42 / 40 px (js/sys/moblay244.js);
+   · the little icons on the cards (fold, hide the UI, world map, the online / rest chips) keep their look and get a wider
+     invisible touch area around them (touch screens only), as mobile games do with small icons.
+   Windows (.win) and the title are left to their own fitting. tests/hudlay345.test.js checks both on the 4 screens. */
+'use strict';
+const UZ = {z:0, t:0, n:0};
+const UZ_BADGE = '.mo .key, .mo .num, .mo b, .mo em, .mo small, .mo i, .mo span, .mu b, .mu em, .mu span, .hk kbd, .hk b, .hk em, .hk span, .h6lv, .h6jl, #mobaPot *, #mobaAct *';
+const UZ_SKIP = '.win, #dialog, #title, #confirm, canvas, svg, [hidden], #dth, .dgrank';
+function uzPass(){
+  const ui = el('ui'); if (!ui) return; const z = +getComputedStyle(ui).zoom || 1;
+  const all = ui.querySelectorAll('*');
+  for (const e of all){
+    if (e.closest(UZ_SKIP)) continue;
+    let own = false; for (const n of e.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()){ own = true; break; } if (!own) continue;
+    if (!e.offsetWidth) continue;
+    // the size the design asked for (kept the first time this piece is raised, so a zoom change works from it)
+    const base = e.dataset.uzf ? +e.dataset.uzf : parseFloat(getComputedStyle(e).fontSize);
+    const want = (e.matches(UZ_BADGE) ? 10 : 11) / z;
+    if (base < want - .05){ if (!e.dataset.uzf) e.dataset.uzf = String(base); const v = (Math.round(want * 10) / 10) + 'px'; if (e.style.getPropertyValue('font-size') !== v) e.style.setProperty('font-size', v, 'important'); }
+    else if (e.dataset.uzf){ e.style.removeProperty('font-size'); delete e.dataset.uzf; }
+  }
+  UZ.z = z; UZ.n++; }
+window.addEventListener('resize', () => setTimeout(() => { try { uzPass(); } catch (e) {} }, 160));
+setInterval(() => { try { const ui = el('ui'); if (!ui || ui.classList.contains('on-title')) return; uzPass(); } catch (e) {} }, 1200);
+{ const st = document.createElement('style'); st.textContent = `
+  @media (pointer:coarse){
+    #ui .ibtn.fold, #ui #uiToggle, #ui #mmWorld, #ui #netChip, #ui #restChip{position:relative}
+    html body #ui #chips > #netChip, html body #ui #chips > #restChip{top:auto !important;left:auto !important;right:auto !important;bottom:auto !important}
+    #ui .ibtn.fold::before, #ui #uiToggle::before, #ui #mmWorld::before, #ui #netChip::before, #ui #restChip::before{content:"";position:absolute;inset:calc(-12px / var(--uzz, 1));border-radius:50%;background:transparent}
+    #ui #netChip::before, #ui #restChip::before{inset:calc(-14px / var(--uzz, 1)) calc(-6px / var(--uzz, 1));border-radius:12px}
+  }`; document.head.appendChild(st); }
+{ const _p = uzPass; uzPass = function(){ const r = _p.apply(this, arguments); try { el('ui').style.setProperty('--uzz', String(UZ.z || 1)); } catch (e) {} return r; }; }
+// raise the text before the touch buttons are laid out, not a moment after: a row laid out with the small text and then
+// re-measured would move the potion buttons by a few px (tests/potsteady.test.js)
+if (typeof mlyLayout === 'function'){ const _ml = mlyLayout; mlyLayout = function(){ try { const ui = el('ui'); if (ui && !ui.classList.contains('on-title')) uzPass(); } catch (e) {} return _ml.apply(this, arguments); }; }
