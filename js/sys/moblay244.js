@@ -35,6 +35,9 @@ function mlyLayout(){
   let A = Math.min(H * .25, W * .13, (H - m - 2.5 * g - top) / 2.25);
   A = Math.round(Math.max(64, Math.min(112, A)));   // a thumb is a thumb: big tablets do not get giant buttons
   const S = Math.round(A / 1.618), s = Math.round(A / 2.618);
+  // (v355) a finger needs room: the small buttons and the small skills are never under 42 / 40 px on the real screen (the
+  // whole UI is zoomed to fit the screen — 0.74 on a phone — which made them 27 px; Apple's floor is 28, its default 44)
+  const sRow = Math.max(s, Math.round(42 / (k || 1))), sMini = Math.max(s, Math.round(40 / (k || 1)));
   let J = Math.round(Math.min(A * 1.618, H * .44));
   // the attack button: bottom right (its gold rim reaches past its box: keep 8% clear)
   const pad = A * .08, ax = W - m - pad - A / 2, ay = H - m - pad - A / 2;
@@ -50,7 +53,7 @@ function mlyLayout(){
     items.forEach((e, i) => { const a = a0 + step * i; put(e, ax + Math.cos(a) * r, ay + Math.sin(a) * r, d); }); return r; };
   const r1 = ring(big, S, A / 2 + g + S / 2);
   const outer = roll ? [roll, ...small] : small;
-  ring(outer, s, r1 + S / 2 + g + s / 2);
+  ring(outer, sMini, r1 + S / 2 + g + sMini / 2);
   // the joystick: bottom left, whole on screen (its ring is drawn a little outside its box)
   const jp = J * .05, jx = m + jp + J / 2, jy = H - m - jp - J / 2;
   if (zone) mlSet(zone, {left:'0px', bottom:'0px', top:'auto', right:'auto', width:Math.max(W * .42, J + 2 * m + 40) + 'px', height:Math.max(H * .6, J + 2 * m + 40) + 'px', transform:'none'});
@@ -60,16 +63,16 @@ function mlyLayout(){
   // choice; it was under the quest card, by itself in the middle of the left side), and the row of potions and small
   // buttons starts after it so nothing touches. Its message preview stays folded here (the unread badge still shows).
   const cw0 = chat && mlVis(chat) ? chat.offsetWidth : 0, ch0 = chat && mlVis(chat) ? chat.offsetHeight : 0;
-  const leftEdge = joyR.x + joyR.w + g, rightEdgeAt = yc => { let xr = W - m; for (const q of rects) if (q.y < yc + s / 2 + g && q.y + q.h > yc - s / 2 - g) xr = Math.min(xr, q.x - g); return xr; };
-  let y = H - m - s / 2, rowN = 0;
+  const leftEdge = joyR.x + joyR.w + g, rightEdgeAt = yc => { let xr = W - m; for (const q of rects) if (q.y < yc + sRow / 2 + g && q.y + q.h > yc - sRow / 2 - g) xr = Math.min(xr, q.x - g); return xr; };
+  let y = H - m - sRow / 2, rowN = 0;
   if (cw0) mlSet(chat, {position:'absolute', left:leftEdge + 'px', top:(y - ch0 / 2) + 'px', right:'auto', bottom:'auto'});
   // the bottom row(s): potions then small buttons, right to left, from the ring's lower-left edge to the chat button
   // (rows above the first reach back to the joystick)
   const row = [...pots, ...mus], rowLeft = () => (rowN === 0 && cw0 ? leftEdge + cw0 + g : leftEdge);
-  let x = rightEdgeAt(y) - s / 2;
+  let x = rightEdgeAt(y) - sRow / 2;
   for (const e of row){
-    if (x - s / 2 < rowLeft()){ rowN++; y -= s + g; x = rightEdgeAt(y) - s / 2; }
-    put(e, x, y, s); x -= s + g;
+    if (x - sRow / 2 < rowLeft()){ rowN++; y -= sRow + g; x = rightEdgeAt(y) - sRow / 2; }
+    put(e, x, y, sRow); x -= sRow + g;
   }
   MLY.key = key;
 }

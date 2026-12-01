@@ -44,6 +44,23 @@ for (const [nm, w, h, ctx] of SIZES) test(`HUD at ${nm} ${w}×${h}: everything o
       if (touch) pairs.push(['joy', 'atk'], ['joy', 'exp'], ['joy', 'quest'], ['atk', 'map'], ['atk', 'chips']);
       for (const [a, b] of pairs) if (hit(P[a], P[b])) out.push(`${a} overlaps ${b}`);
       for (const b of document.querySelectorAll('#ui .mo')){ const B = box(b); if (B && hit(B, P.chips)) { out.push('a touch button lies under the chips'); break; } }
+      // (v355) text you can read: nothing on the HUD under 11 px on the real screen (10 px for a key or count in a slot)
+      if (typeof uzPass === 'function') uzPass();
+      const z = +getComputedStyle(el('ui')).zoom || 1, small = [], SKIP = '.win, #dialog, #title, #confirm, canvas, svg, [hidden], #dth, .dgrank', BADGE = typeof UZ_BADGE === 'string' ? UZ_BADGE : '.mo *';
+      for (const e of el('ui').querySelectorAll('*')){ if (e.closest(SKIP) || !e.offsetWidth) continue; let own = false; for (const n of e.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()){ own = true; break; } if (!own) continue;
+        const px = parseFloat(getComputedStyle(e).fontSize) * z, want = e.matches(BADGE) ? 9.9 : 10.9; if (px < want) small.push((e.id || e.className || e.tagName) + ' ' + px.toFixed(1) + 'px «' + e.textContent.trim().slice(0, 12) + '»'); }
+      if (small.length) out.push('text too small: ' + small.slice(0, 6).join(' · '));
+      if (touch){
+        // (v355) buttons you can hit: the touch buttons at least 40 px; the small icons at least 40 px with their touch area
+        for (const b of document.querySelectorAll('#ui .mo, #ui .mu')){ const B = box(b); if (B && Math.min(B.width, B.height) < 39.5) { out.push('a touch button is ' + Math.round(Math.min(B.width, B.height)) + ' px: ' + (b.className || '')); break; } }
+        for (const id of ['uiToggle', 'mmWorld', 'netChip', 'restChip']){ const e = el(id), B = box(e); if (!B) continue; const cs = getComputedStyle(e, '::before'), on = cs.content !== 'none' && cs.content !== 'normal';
+          const w = B.width - (on ? 2 * parseFloat(cs.left) * z : 0), hh = B.height - (on ? 2 * parseFloat(cs.top) * z : 0); if (Math.min(w, hh) < 39.5) out.push(id + ' is too small to tap: ' + Math.round(Math.min(w, hh)) + ' px'); }
+        // the touch buttons do not lie on each other
+        const mo = [...document.querySelectorAll('#ui .mo, #ui .mu')].map(box).filter(Boolean);
+        // (they are round: two touch if their centres are closer than their radii)
+        const rnd = b => ({x: b.left + b.width / 2, y: b.top + b.height / 2, r: Math.min(b.width, b.height) / 2});
+        for (let i = 0; i < mo.length; i++) for (let j = i + 1; j < mo.length; j++){ const a = rnd(mo[i]), b = rnd(mo[j]); if (Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r - 1){ out.push('two touch buttons overlap'); i = mo.length; break; } }
+      }
       return out; }, !!ctx.hasTouch);
     // the menu: open, then the same button closes it
     const mb = await page.evaluate(() => { const b = document.querySelector('[data-h6="menu"]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
