@@ -14,7 +14,8 @@
 const DRC = {log:[], seen:null, pots:[], last:null};
 const DRC_N = 8, DRC_WIN = 12;   // keep 8 hits; a recap covers the last 12 s
 /* the move's name: a boss skill, a monster skill, a fury move — or a plain blow */
-function drMoveName(id){ if (!id) return '';
+function drMoveName(id, m){ if (!id) return '';
+  if (id === 'sig' && m && typeof sigOf === 'function'){ const g = sigOf(m); return L(g.th, g.en); }
   const t = (typeof BOSS_SKILL_TH !== 'undefined' && BOSS_SKILL_TH[id]) || (typeof FURY_SK !== 'undefined' && FURY_SK[id]) || (typeof BP !== 'undefined' && BP.name && BP.name[id]) || (typeof MSK !== 'undefined' && MSK[id] && [MSK[id].th, MSK[id].en]);
   return t ? L(t[0], t[1]) : ''; }
 const drMobName = m => { try { return nm(m.def); } catch (e) { return (m && m.type) || '?'; } };
@@ -33,7 +34,7 @@ EV.on('tick', () => { if (!S || P.dead) return; drFlush(); });
     drFlush(); if (!m || !m.def) return _ma.apply(this, arguments);
     const sk = DRC.msk && DRC.msk.m === m ? DRC.msk.id : (noDodge && m.lastSk && T - (m.lastSkT || -99) < 6 ? m.lastSk : null);
     // the hit in progress: if it fells the hero, the sign is built inside this call (drBuild writes it down first)
-    const p = DRC.cur, cur = DRC.cur = {h0:S.hp, e:{kind:'hit', who:drMobName(m), lv:m.def.lvl | 0, boss:!!m.def.boss, id:m.id, move:sk, mk:DRC.msk && DRC.msk.m === m ? DRC.msk.kind : null}};
+    const p = DRC.cur, cur = DRC.cur = {h0:S.hp, e:{kind:'hit', who:drMobName(m), lv:m.def.lvl | 0, boss:!!m.def.boss, id:m.id, move:sk, mvName:sk ? drMoveName(sk, m) : '', sigKind:sk === 'sig' && typeof sigOf === 'function' ? sigOf(m).kind : null, mk:DRC.msk && DRC.msk.m === m ? DRC.msk.kind : null}};
     let r; try { r = _ma.apply(this, arguments); } finally { DRC.cur = p; }
     if (!cur.done){ const lost = Math.round(cur.h0 - S.hp); if (lost > 0) drPush({...cur.e, dmg:lost}); else DRC.seen = S.hp; }
     return r; }; }
@@ -45,6 +46,12 @@ if (typeof mskHit === 'function'){ const _mh = mskHit; mskHit = function(m, s){ 
 { const _u = useItem; useItem = function(id){ const r = _u.apply(this, arguments); try { const it = ITEMS[id]; if (it && (it.heal || it.hp || /pot/.test(id))) DRC.pots.push(T); if (DRC.pots.length > 10) DRC.pots.shift(); } catch (e) {} return r; }; }
 const drPotsLeft = () => { let n = 0; try { for (const id in S.inv) if (ITEMS[id] && /pot$/.test(id) && (ITEMS[id].heal || ITEMS[id].hp || /^(red|orange|yellow|white|elixir)pot$/.test(id))) n += S.inv[id] | 0; } catch (e) {} return n; };
 
+/* a boss move's kind (the shape of its danger): heavy, dash, spin, roar, blink, power or spell */
+const DRC_SIGK = {rush:'dash', quake:'heavy', meteor:'spell', wave:'dash', web:'spell', curse:'spell', pillars:'spell', vortex:'spin'};
+function drMoveKind(id, sigKind){ if (id === 'sig') return DRC_SIGK[sigKind] || 'spell';
+  return (typeof BA_KIND !== 'undefined' && BA_KIND[id]) || (typeof BA_SIG !== 'undefined' && BA_SIG[id] === 'heavy' ? 'heavy' : BA_SIG && BA_SIG[id] === 'dash' ? 'dash' : null) || 'spell'; }
+/* signature moves (bosssig.js) say which move they are, like the others */
+if (typeof sigStart === 'function'){ const _ss = sigStart; sigStart = function(m){ if (m){ m.lastSk = 'sig'; m.lastSkT = T; } return _ss.apply(this, arguments); }; }
 /* the hint: from the blow that felled you, then from the whole picture */
 const DRC_TELL = {
   heavy:['ท่าหนัก: บอสง้างตัวก่อนทุบราว 1 วิ — เห็นท่าง้างให้ถอยออกจากวงทันที', 'A heavy blow: the boss winds up for about a second — step out of its circle the moment you see it'],
@@ -60,13 +67,14 @@ const DRC_TELL = {
   burn:['ไฟลวก: กลิ้งหลบหนึ่งครั้งไฟจะดับทันที', 'Burning: one roll puts the fire out'],
   poison:['พิษ: ถอยออกจากการต่อสู้แล้วดื่มยา พิษจะหมดเอง', 'Poison: step out of the fight and drink — it wears off'],
   bleed:['เลือดไหล: ยืนนิ่งจะเสียเลือดน้อยลงครึ่งหนึ่ง', 'Bleeding: standing still halves the loss'],
-  env:['พื้นที่อันตราย/กับดัก: สังเกตพื้นที่เปลี่ยนสีแล้วออกให้พ้น', 'A trap or hazard: watch for the ground changing and get off it']
+  env:['พื้นที่อันตราย/กับดัก: สังเกตพื้นที่เปลี่ยนสีแล้วออกให้พ้น', 'A trap or hazard: watch for the ground changing and get off it'],
+  power:['บอสเสริมพลัง/เรียกบริวาร: ตีให้หนักตอนมันร่าย หรือกำจัดบริวารก่อนจะโดนรุม', 'The boss powers up or calls help: hit hard while it casts, or clear the helpers before they swarm you']
 };
 function drHint(rows){
   const kill = rows[0]; let tip = null;
   if (kill){
     if (kill.kind === 'dot') tip = DRC_TELL[kill.dot];
-    else if (kill.move && kill.boss){ const k = (typeof BA_KIND !== 'undefined' && BA_KIND[kill.move]) || (typeof BA_SIG !== 'undefined' && BA_SIG[kill.move]) || 'spell'; tip = DRC_TELL[k] || DRC_TELL.spell; }
+    else if (kill.move && kill.boss){ const k = drMoveKind(kill.move, kill.sigKind); tip = DRC_TELL[k] || DRC_TELL.spell; }
     else if (kill.move && kill.mk) tip = DRC_TELL[kill.mk] || DRC_TELL.circle;
   }
   const foes = new Set(rows.filter(r => r.kind === 'hit').map(r => r.id)).size;
@@ -91,7 +99,7 @@ const DRC_DOT_NAME = {burn:['ไฟลวก', 'Burning'], poison:['พิษ', 
 const drEsc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
 function drRowHtml(r, i){
   const who = r.kind === 'hit' ? `${drEsc(r.who)} <i>Lv ${r.lv}</i>` : drEsc(L(...DRC_DOT_NAME[r.dot]));
-  const mv = r.kind === 'hit' ? (r.move ? drEsc(drMoveName(r.move) || r.move) : L('โจมตีปกติ', 'basic attack')) : L('ต่อเนื่อง', 'over time');
+  const mv = r.kind === 'hit' ? (r.move ? drEsc(r.mvName || drMoveName(r.move) || r.move) : L('โจมตีปกติ', 'basic attack')) : L('ต่อเนื่อง', 'over time');
   return `<li class="${i === 0 ? 'kill' : ''}"><b class="dmg">−${r.dmg.toLocaleString()}</b><span class="who">${who}</span><span class="mv">${mv}</span></li>`; }
 function drRender(){
   const card = document.querySelector('#dth .dthcard'); if (!card) return;
