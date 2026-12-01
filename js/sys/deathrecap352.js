@@ -5,7 +5,7 @@
      felled you stands out;
    · the main cause (who did most of that damage);
    · one hint chosen from what happened: the move's own tell (a boss's heavy blow, a charge in a straight line, a spell
-     circle on the ground, a shot you can roll through), burning (roll to put it out), bleeding (stand still), being
+     circle on the ground, a shot you can sidestep), burning (step back and drink), bleeding (stand still), being
      swarmed, fighting far above your level, or dying with potions left in the bag.
    Nothing about the fight is changed. Hits are read where monsters hurt the hero (mobAttack); damage that came some
    other way (poison, fire, bleeding, traps) is noticed from the HP that went without a recorded hit.
@@ -59,12 +59,12 @@ const DRC_TELL = {
   spin:['หมุนรอบตัว: ออกจากระยะประชิดจนกว่าจะหยุดหมุน', 'A spin: get out of reach until it stops'],
   roar:['คำราม: ทำให้มึนชั่วครู่ — อยู่ห่างตอนบอสเลือดน้อยลง', 'A roar stuns briefly — keep some distance as its HP drops'],
   blink:['หายตัวแล้วโผล่ข้างหลัง: ขยับตัวตลอดเวลา อย่ายืนนิ่ง', 'It vanishes and comes out behind you: keep moving'],
-  spell:['เวทมีวงเตือนบนพื้น: เดินหรือกลิ้งออกก่อนวงระเบิด', 'A spell marks the ground first: walk or roll out before it bursts'],
-  shot:['กระสุนพุ่งตรงมาหา: กลิ้งหลบตอนมันง้าง หรือออกนอกระยะ', 'A shot flies straight at you: roll as it winds up, or get out of range'],
-  volley:['ยิงเป็นชุด: กลิ้งหลบทั้งชุด หรือหลบหลังสิ่งกีดขวาง', 'A volley: roll through it, or keep something between you'],
+  spell:['เวทมีวงเตือนบนพื้น: เดินออกจากวงก่อนระเบิด', 'A spell marks the ground first: walk out before it bursts'],
+  shot:['กระสุนพุ่งตรงมาหา: เดินออกด้านข้างตอนมันง้าง หรือออกนอกระยะ', 'A shot flies straight at you: sidestep as it winds up, or get out of range'],
+  volley:['ยิงเป็นชุด: เดินวนด้านข้างไม่หยุด หรือหลบหลังสิ่งกีดขวาง', 'A volley: keep moving sideways, or keep something between you'],
   circle:['วงเตือนสีแดงราว 1 วิ: เดินออกจากวงก่อนระเบิด', 'A red circle for about a second: step out before it bursts'],
   melee:['มันง้างก่อนกัด/ข่วน: ถอยออกหนึ่งก้าวตอนเห็นท่า', 'It winds up before it bites: step back when you see it'],
-  burn:['ไฟลวก: กลิ้งหลบหนึ่งครั้งไฟจะดับทันที', 'Burning: one roll puts the fire out'],
+  burn:['ไฟลวก: ถอยออกจากการต่อสู้แล้วดื่มยา ไฟจะดับเองในไม่กี่วินาที', 'Burning: step back from the fight and drink — it goes out in a few seconds'],
   poison:['พิษ: ถอยออกจากการต่อสู้แล้วดื่มยา พิษจะหมดเอง', 'Poison: step out of the fight and drink — it wears off'],
   bleed:['เลือดไหล: ยืนนิ่งจะเสียเลือดน้อยลงครึ่งหนึ่ง', 'Bleeding: standing still halves the loss'],
   env:['พื้นที่อันตราย/กับดัก: สังเกตพื้นที่เปลี่ยนสีแล้วออกให้พ้น', 'A trap or hazard: watch for the ground changing and get off it'],

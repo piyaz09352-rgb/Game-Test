@@ -26,10 +26,11 @@ const FIRST = ['สมชาย', 'มะลิ', 'ต้นข้าว', 'ป�
 const LAST = ['', 'Zz', '99', 'TH', '_x', 'คุง', 'จัง', '007', 'Pro', 'Noob', 'Lv1', 'za', 'GG', ''];
 const KINDS = [   // personality types, with how many of 100 are like this
   {k:'careful', n:22, risk:[-3, 1], react:[.5, 1.1], skill:[.5, .8], potAt:[.45, .6], forget:.05, auto:.05, afk:.04, curious:.25, statPlan:'job'},
-  {k:'casual', n:30, risk:[-1, 4], react:[.6, 1.4], skill:[.2, .6], potAt:[.25, .45], forget:.2, auto:.35, afk:.1, curious:.4, statPlan:'random'},
+  {k:'casual', n:22, risk:[-1, 4], react:[.6, 1.4], skill:[.2, .6], potAt:[.25, .45], forget:.2, auto:.35, afk:.1, curious:.4, statPlan:'random'},
   {k:'grinder', n:18, risk:[0, 6], react:[.3, .7], skill:[.6, .95], potAt:[.35, .5], forget:.05, auto:.6, afk:.02, curious:.1, statPlan:'job'},
   {k:'explorer', n:15, risk:[-2, 8], react:[.5, 1.2], skill:[.3, .7], potAt:[.3, .5], forget:.15, auto:.1, afk:.06, curious:.8, statPlan:'random'},
   {k:'reckless', n:10, risk:[5, 15], react:[.25, .6], skill:[.4, .9], potAt:[.1, .25], forget:.4, auto:.05, afk:.02, curious:.2, statPlan:'one'},
+  {k:'smart', n:8, risk:[0, 4], react:[.2, .45], skill:[.85, 1], potAt:[.45, .6], forget:.02, auto:.3, afk:.01, curious:.3, statPlan:'job'},   // (v352) a good player: reads the warnings and steps out of them
   {k:'newbie', n:5, risk:[-1, 10], react:[.9, 2.0], skill:[.05, .3], potAt:[.15, .4], forget:.5, auto:.1, afk:.15, curious:.6, statPlan:'none'}];
 const SIZES = [['phone', 844, 390, true, .45], ['ipad', 1024, 768, true, .1], ['laptop', 1366, 768, false, .3], ['pc', 1920, 1080, false, .15]];
 
@@ -40,7 +41,7 @@ function makePersonas(){ const r = rng(SEED * 7919 + 3), out = [], pool = [];
   for (let i = 0; i < BOTS; i++){ const K = pool[i]; let s = r(), d = SIZES[0]; for (const z of SIZES){ if (s < z[4]){ d = z; break; } s -= z[4]; }
     out.push({id:i + 1, acc:'pt' + String(i + 1).padStart(3, '0') + Math.floor(r() * 1e5), name:FIRST[Math.floor(r() * FIRST.length)] + LAST[Math.floor(r() * LAST.length)], kind:K.k,
       risk:Math.round(span(K.risk)), react:span(K.react), skill:span(K.skill), potAt:span(K.potAt), forget:K.forget, auto:r() < K.auto, afk:K.afk, curious:K.curious, statPlan:K.statPlan,
-      device:d[0], w:d[1], h:d[2], touch:d[3], seed:Math.floor(r() * 1e9), startLv:START[i % START.length]}); }
+      device:d[0], w:d[1], h:d[2], touch:d[3], seed:Math.floor(r() * 1e9), startLv:START[i % START.length], hc:i % 6 === 5}); }
   return out; }
 
 /* ---------- what each bot does, inside its own page ---------- */
@@ -126,6 +127,24 @@ async function playInPage(p, simMin){
       out.dungeons = (out.dungeons || 0) + (DG.done ? 1 : 0); if (DG.active && stall && !P.dead){ const left = mobs.filter(m => !m.dead); sysBug('dungeon-stall', 'ดันเจียนตัน 90 วิ (ไม่มีมอนเสียเลือด ไม่ขึ้นเวฟ)', {did:D.id, wave:DG.wave, mobs:left.length, at:left.slice(0, 3).map(m => [m.type, Math.round(m.x), Math.round(m.y), walkable(m.x, m.y) ? 1 : 0])}); }
       if (DG.active) dgExit(); await loadingWait(); run(1); if (P.dead){ const b = document.querySelector('[data-dth="town"]'); if (b) b.click(); run(1); }
       if (DG.active) sysBug('dungeon-exit', 'ออกจากดันเจียนไม่ได้', {did:D.id}); if (!P.dead && MAP_ID !== back && MAP_ID !== 0) sysBug('dungeon-return', 'ออกจากดันเจียนแล้วไม่กลับที่เดิม', {back, now:MAP_ID}); },
+    // (v352) a challenge tier: the tier comes along, its monsters are tougher by the rule, a clear opens the next tier
+    challenge: async () => { if (typeof dgtMax !== 'function' || DG.active || TW.active) return; const ok = DUNGEONS.filter(d => !d.tower && d.id !== 'tower' && d.min <= S.lvl); if (!ok.length) return; const D = ok[ok.length - 1], back = MAP_ID;
+      if (!dgtMax(D.id)) dgtRec(D.id).max = 1;   // as if this hero had cleared it before (a 20-minute bot rarely gets so far)
+      const tier = 1 + Math.floor(R() * dgtMax(D.id)), rec0 = dgtMax(D.id); DGT.pick[D.id] = tier; did('challenge');
+      const base = dgDef(MAPS[D.base].mobs[0], S.lvl * 10 + 1).hp; dgEnter(D.id, 'ptc' + Math.floor(R() * 1e6), S.lvl, 1); await loadingWait(); run(1);
+      if (!DG.active){ sysBug('challenge-enter', 'เข้าดันเจียนขั้นท้าทายไม่ได้', {did:D.id, tier}); return; }
+      if (DG.tier !== tier) sysBug('challenge-tier', 'ขั้นท้าทายที่เลือกไม่ตรงกับที่เข้า', {want:tier, got:DG.tier});
+      const hp = dgDef(MAPS[D.base].mobs[0], S.lvl * 10 + 1).hp, want = Math.round(base * (1 + .12 * tier));
+      if (Math.abs(hp - want) > Math.max(2, want * .02)) sysBug('challenge-hp', 'มอนขั้นท้าทายเลือดไม่ตรงตามกฎ', {tier, base, hp, want});
+      if (dgtAffixes(D.id, tier).length !== dgtN(tier)) sysBug('challenge-rules', 'จำนวนกฎพิเศษของขั้นไม่ถูก', {tier});
+      let guard = 0; while (DG.active && !DG.done && guard++ < 240){ if (!P.target || P.target.dead){ const c = mobs.filter(m => !m.dead).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)); P.target = c[0] || null; }
+        if (S.hp < DER.maxhp * .4){ const id = potId(); if (id && P.itemCd <= 0) useItem(id); } run(1); if (P.dead) break; audit(); }
+      out.challenges = (out.challenges || 0) + 1; if (DG.done){ out.challengeClears = (out.challengeClears || 0) + 1; if (dgtMax(D.id) < Math.min(10, Math.max(rec0, tier + 1))) sysBug('challenge-unlock', 'ผ่านขั้นท้าทายแล้วขั้นถัดไปไม่เปิด', {tier, max:dgtMax(D.id)}); if (!dgtRec(D.id).best[tier]) sysBug('challenge-time', 'ผ่านขั้นท้าทายแล้วไม่บันทึกเวลา', {tier}); }
+      if (DG.active) dgExit(); await loadingWait(); run(1); if (P.dead){ const b = document.querySelector('[data-dth="town"]'); if (b) b.click(); run(1); }
+      if (DG.active) sysBug('dungeon-exit', 'ออกจากดันเจียนไม่ได้', {did:D.id}); },
+    // (v352) the boss move book opens and reads
+    book: async () => { if (typeof bbPane !== 'function') return; did('book'); try { BKW.tab = 'bm'; openWin('book'); await realWait(80); const pane = document.getElementById('pane-book');
+        if (!pane || !(pane.querySelector('.bbpane') || pane.querySelector('.hint'))) sysBug('book-bm', 'แท็บท่าบอสในสมุดไม่แสดง', {}); closeWin('book'); } catch (e) { issue('book-error', {e:String(e).slice(0, 120)}); } },
     market: async () => { if (typeof mkFee !== 'function') return; did('market'); for (const pz of [1, 100, 12345, 999999]){ const f = mkFee(pz); if (!fin(f) || f < 10 || f > pz * .02 + 10) sysBug('market-fee', 'ค่าธรรมเนียมตลาดคำนวณผิด', {price:pz, fee:f}); }
       if (typeof mkValid === 'function'){ if (mkValid({i:'redpot', n:-1, p:10}) || mkValid({i:'redpot', n:1, p:0}) || mkValid({i:'__nope__', n:1, p:10})) sysBug('market-valid', 'ตลาดรับรายการขายที่ไม่ถูกต้อง', {}); } },
   };
@@ -184,6 +203,10 @@ async function playInPage(p, simMin){
     S.inv[lv < 30 ? 'orangepot' : lv < 70 ? 'whitepot' : 'elixirpot'] = 40; S.inv[lv < 70 ? 'bluepot' : 'bigbluepot'] = 20; S.bia = Math.max(S.bia || 0, lv * 2000);
     derive(); S.hp = DER.maxhp; S.sp = DER.maxsp; out.jobs = [S.job]; renderHotbar && renderHotbar();
     warpTo(goodMap()); out.warps++; await loadingWait(); run(.5); }
+  // (v352) the warnings a good player reads: a boss move, a signature move, a frenzy move, a monster's circle or shot
+  if (!window.__teleOn){ window.__teleOn = 1; window.__tele = []; for (const n of ['bossCast', 'sigStart', 'furyStart', 'mskCast']){ if (typeof window[n] !== 'function') continue; const f = window[n];
+      window[n] = function(m, id){ try { if (m && m.def) window.__tele.push({m, t:T, kind:n === 'mskCast' ? (MSK[id] && MSK[id].kind) || 'x' : 'boss'}); if (window.__tele.length > 30) window.__tele.shift(); } catch (e) {} return f.apply(this, arguments); }; } }
+  if (p.hc && typeof hcFall === 'function'){ S.hc = 1; S.hcAt = Date.now(); out.hc = 1; }
   out.lvLog.push([0, S.lvl]); let lastExp = S.exp + S.lvl * 1e7, lastExpT = 0, nextLook = 30 + R() * 60, nextAfk = 120 + R() * 300, nextMapCheck = 60, lastTarget = null, tgtSince = 0, tgtHp = 0, posAt = {x:P.x, y:P.y, t:0}, deathsRecent = [];
   await dismiss(); await leaveTown();
   if (p.auto){ setBot(true); out.autoOn++; }
@@ -193,7 +216,12 @@ async function playInPage(p, simMin){
     const xp = S.exp + S.lvl * 1e7; if (xp !== lastExp){ out.noExpLongest = Math.max(out.noExpLongest, t - lastExpT); lastExp = xp; lastExpT = t; }
     if (out.lvLog[out.lvLog.length - 1][1] !== S.lvl) out.lvLog.push([Math.round(t), S.lvl]);
     // dead: wait a moment, then press a button on the death screen
-    if (P.dead){ out.deaths++; deathsRecent.push(t); deathsRecent = deathsRecent.filter(x => t - x < 180); if (deathsRecent.length >= 3) { issue('death-loop', {mob:lastTarget && lastTarget.type, mobLv:lastTarget && lastTarget.def && lastTarget.def.lvl}); deathsRecent = []; }
+    if (P.dead){ try { const R2 = typeof DRC !== 'undefined' && DRC.last; if (R2 && R2.rows && R2.rows.length){ const k = R2.rows[0]; (out.causes = out.causes || []).push({main:R2.main, mv:k.kind === 'hit' ? (k.mvName || 'โจมตีปกติ') : k.dot, boss:!!k.boss, lv:S.lvl, map:MAP_ID, hint:R2.hint}); }
+        else sysBug('recap-empty', 'ตายแล้วหน้าสรุปการตายว่างเปล่า', {map:MAP_ID}); } catch (e) { issue('recap-error', {e:String(e).slice(0, 120)}); }
+      if (out.hc && S.hc === 1) sysBug('hc-not-fallen', 'ตัวละครฮาร์ดคอร์ตายแล้วยังไม่ถูกบันทึกว่าล้ม', {});
+      if (out.hc && S.hc === 2){ const dth = document.getElementById('dth'); if (!(dth && dth.classList.contains('hc') && document.querySelector('[data-hcend]'))) sysBug('hc-memorial', 'ฮาร์ดคอร์ล้มแล้วไม่ขึ้นหน้าอนุสรณ์', {});
+        out.hcFell = {lv:S.lvl, t:Math.round(t), by:(typeof DRC !== 'undefined' && DRC.last && DRC.last.main) || ''}; out.hc = 0; S.hc = 0; delete S.hcEnd; P.dead = false; S.hp = DER.maxhp; if (typeof dthHide === 'function') dthHide(); respawn(); await loadingWait(); run(.5); out.deaths++; continue; }
+      out.deaths++; deathsRecent.push(t); deathsRecent = deathsRecent.filter(x => t - x < 180); if (deathsRecent.length >= 3) { issue('death-loop', {mob:lastTarget && lastTarget.type, mobLv:lastTarget && lastTarget.def && lastTarget.def.lvl}); deathsRecent = []; }
       run(2 + R() * 4); await frame(); const ok = clickAll(R() < .5 ? '[data-dth="town"]' : '[data-dth="here"]') || clickAll('[data-dth="town"]'); run(.5);
       if (P.dead){ if (!ok) issue('death-screen-no-button', {}); respawn(); } if (MAPS[MAP_ID].town || MAP_ID === 0) await leaveTown(); continue; }
     // AFK
@@ -203,7 +231,7 @@ async function playInPage(p, simMin){
     // (v334) system checks every few seconds, a save check now and then, and a non-fighting activity every couple of minutes
     if (t - (out._aT || 0) > 5){ out._aT = t; audit(); }
     if (t - (out._sT || 0) > 120){ out._sT = t; saveCheck(); }
-    if (t > (out._nextAct || 60)){ out._nextAct = t + 50 + R() * 80; const w = p.startLv > 1 ? ['buyPots', 'sellLoot', 'craft', 'refine', 'card', 'tower', 'dungeon', 'market'] : ['buyPots', 'sellLoot', 'craft', 'market', 'card'];
+    if (t > (out._nextAct || 60)){ out._nextAct = t + 50 + R() * 80; const w = p.startLv > 1 ? ['buyPots', 'sellLoot', 'craft', 'refine', 'card', 'tower', 'dungeon', 'challenge', 'book', 'market'] : ['buyPots', 'sellLoot', 'craft', 'market', 'card', 'book'];
       const a = pick(w); try { await ACT[a](); } catch (e) { issue('act-error', {a, e:String(e).slice(0, 140)}); } audit(); }
     // points, job
     if (S.statPts > 0 && R() < .15) await spendStats();
@@ -220,6 +248,12 @@ async function playInPage(p, simMin){
     { const bz = mobs.find(m => !m.dead && m.def.boss && (m.warnT > 0 || m.aggro) && Math.hypot(m.x - P.x, m.y - P.y) < 700);
       if (bz && (p.kind !== 'reckless' || R() < .3) && R() > p.forget * .5){ P.target = null; const d = Math.max(1, Math.hypot(P.x - bz.x, P.y - bz.y)); P.tx = clamp(P.x + (P.x - bz.x) / d * 400, 60, W - 60); P.ty = clamp(P.y + (P.y - bz.y) / d * 400, 60, H - 60);
         if (!out.bossDodges) out.bossDodges = 0; out.bossDodges++; run(p.react); continue; } }
+    // (v352) a move is coming: step out of it — a good player nearly always, a careless one sometimes
+    { const tl = window.__tele.filter(e => !e.done && T - e.t < 1.3 && e.m && !e.m.dead && Math.hypot(e.m.x - P.x, e.m.y - P.y) < (e.m.def.boss ? 300 : 240) && (e.kind === 'boss' || ['circle', 'shot', 'volley', 'melee'].includes(e.kind)));
+      if (tl.length){ for (const e of tl) e.done = 1; const e = tl[0], chance = Math.min(.97, p.skill * .85 + (p.kind === 'smart' ? .25 : 0)) * (1 - p.forget * .5);
+        if (R() < chance){ const d = Math.max(1, Math.hypot(P.x - e.m.x, P.y - e.m.y)), ux = (P.x - e.m.x) / d, uy = (P.y - e.m.y) / d, sd = R() < .5 ? 1 : -1; P.target = null; P.pending = null;
+          P.tx = clamp(P.x + (ux * .6 - uy * .8 * sd) * 150, 60, W - 60); P.ty = clamp(P.y + (uy * .6 + ux * .8 * sd) * 110, 60, H - 60); out.dodges = (out.dodges || 0) + 1; run(.8); continue; }
+        out.dodgeMiss = (out.dodgeMiss || 0) + 1; } }
     // fight: keep the target, or pick one
     if (!P.target || P.target.dead){ let cand = mobs.filter(m => !m.dead && !m.def.boss && m.def.lvl <= S.lvl + Math.max(1, p.risk) && Math.hypot(m.x - P.x, m.y - P.y) < 900);
       if (!cand.length){ const near = mobs.filter(m => !m.dead && !m.def.boss && Math.hypot(m.x - P.x, m.y - P.y) < 900).sort((a, b) => a.def.lvl - b.def.lvl); if (near.length) cand = [near[0]]; }   // nothing that easy here: the weakest one in sight
@@ -231,6 +265,7 @@ async function playInPage(p, simMin){
     if (t - posAt.t > 30){ if (Math.hypot(P.x - posAt.x, P.y - posAt.y) < 15 && out.kills === posAt.k && !(P.target && posAt.thp != null && P.target.hp < posAt.thp) && (P.target || P.tx != null) && !P.dead && !(typeof LD !== 'undefined' && LD.busy)) out.stuck.push({map:MAP_ID, x:Math.round(P.x), y:Math.round(P.y), why:'not moving', tgt:P.target ? (P.target.type || '?') + (mobs.includes(P.target) ? '' : '(gone)') + ' d' + Math.round(Math.hypot(P.target.x - P.x, P.target.y - P.y)) : null, tx:P.tx != null ? Math.round(P.tx) + ',' + Math.round(P.ty) : null, sit:!!P.sit, inV:inVillage(P), boss:(mobs.find(m => !m.dead && m.def.boss) || {}).aggro, act:lastAct, tw:TW.active, dg:DG.active}); posAt = {x:P.x, y:P.y, t, k:out.kills, thp:P.target ? P.target.hp : null}; }
   }
   if (t - lastExpT > out.noExpLongest) out.noExpLongest = t - lastExpT;
+  out.autoDodges = typeof BOT !== 'undefined' ? BOT.dodges | 0 : 0;
   return {...out, maps:[...out.maps], lvl:S.lvl, jlvl:S.jlvl, job:S.job, bia:S.bia, noExpLongest:Math.round(out.noExpLongest)};
 }
 
@@ -305,5 +340,15 @@ function report(rows, mins){
   L.push('', '## กิจกรรมนอกการต่อสู้ที่บอททำ (ทุกครั้งถูกตรวจผล)', '', Object.entries(acts).map(([k, n]) => `${ACTN[k] || k} ${n}`).join(' · ') || '-');
   const tf = ok.filter(r => r.towerFloors != null), dg = ok.reduce((a, r) => a + (r.dungeons || 0), 0), bd = ok.reduce((a, r) => a + (r.bossDodges || 0), 0);
   if (tf.length) L.push(`- หอคอย: ขึ้นได้เฉลี่ย ${avg(tf, r => r.towerFloors).toFixed(1)} ชั้นต่อรอบ (${tf.length} บอท)`); if (dg) L.push(`- ดันเจียนผ่าน ${dg} ครั้ง`); if (bd) L.push(`- ถอยหนีเมื่อบอสเตือน ${bd} ครั้ง`);
+  // (v352) why the bots fell (the death recap), how they read the moves, the hardcore heroes, the challenge tiers
+  const cz = ok.flatMap(r => r.causes || []), byC = {}; for (const c of cz){ const k = `${c.main} · ${c.mv}`; (byC[k] = byC[k] || {n:0, lv:[], hint:c.hint, boss:c.boss}).n++; byC[k].lv.push(c.lv); }
+  L.push('', `## สาเหตุการตาย (จากหน้าสรุปการตาย · ${cz.length} ครั้ง)`, '');
+  if (!cz.length) L.push('- ไม่มีใครตาย');
+  for (const [k, v] of Object.entries(byC).sort((a, b) => b[1].n - a[1].n).slice(0, 15)) L.push(`- **${k}**${v.boss ? ' (บอส)' : ''} ${v.n} ครั้ง · Lv ${Math.min(...v.lv)}–${Math.max(...v.lv)} · คำใบ้ที่ขึ้น: ${v.hint}`);
+  const dz = ok.reduce((a, r) => a + (r.dodges || 0), 0), dm = ok.reduce((a, r) => a + (r.dodgeMiss || 0), 0), ad = ok.reduce((a, r) => a + (r.autoDodges || 0), 0);
+  L.push('', '## อ่านท่ามอน/บอส', '', `- บอทเล่นเองหลบได้ ${dz} ครั้ง · พลาด ${dm} ครั้ง · Auto หลบเอง ${ad} ครั้ง`);
+  for (const k of [...new Set(ok.map(r => r.kind))]){ const a = ok.filter(r => r.kind === k), d1 = a.reduce((s, r) => s + (r.dodges || 0), 0), d2 = a.reduce((s, r) => s + (r.dodgeMiss || 0), 0); if (d1 + d2) L.push(`  - ${k}: หลบ ${d1} · พลาด ${d2} (${Math.round(d1 / (d1 + d2) * 100)}%)`); }
+  const hcs = ok.filter(r => r.hcFell || r.hc); L.push('', '## ตัวละครฮาร์ดคอร์', '', hcs.length ? hcs.map(r => `- #${r.id} ${r.kind}: ${r.hcFell ? `ล้มที่ Lv ${r.hcFell.lv} หลังเล่น ${Math.round(r.hcFell.t / 60)} นาที (${r.hcFell.by})` : `รอดถึงจบ Lv ${r.lvl}`}`).join('\n') : '- ไม่มี');
+  const ch = ok.reduce((a, r) => a + (r.challenges || 0), 0), cc = ok.reduce((a, r) => a + (r.challengeClears || 0), 0); if (ch) L.push('', '## ดันเจียนขั้นท้าทาย', '', `- ลง ${ch} รอบ · ผ่าน ${cc} (บอทลงคนเดียวไม่มีปาร์ตี้ 4 นาที — ไม่ผ่านเป็นเรื่องปกติ ตรวจเฉพาะว่าระบบทำงานถูก)`);
   return L.join('\n') + '\n';
 }
