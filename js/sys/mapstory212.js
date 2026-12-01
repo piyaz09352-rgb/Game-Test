@@ -362,7 +362,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     return ''; }; }
 { const _q = questTracker;
   questTracker = function(){ const r = _q.apply(this, arguments), c = msS().cur; if (!c) return r; const st = msStep(), ch = MS_CH[c.map];
-    const line = `<span class="${msReady() ? 'qok' : ''}">📖 ${L(ch.title[0], ch.title[1])}: ${msGoalTxt(st)} ${msHave(st)}/${msNeed(st)}${msReady() ? ' · ' + L(`กลับไปหา${ch.npc.name}`, `back to ${ch.npc.en}`) : c.map !== MAP_ID ? ' · ' + L(MAPS[c.map].name, MAPS[c.map].en) : ''}</span>`;
+    const arc = MS_ARCS.find(a => a.maps.includes(c.map)), line = `<span${arc ? ` data-qgo="arc:${arc.id}"` : ''} class="${msReady() ? 'qok' : ''}">📖 ${L(ch.title[0], ch.title[1])}: ${msGoalTxt(st)} ${msHave(st)}/${msNeed(st)}${msReady() ? ' · ' + L(`กลับไปหา${ch.npc.name}`, `back to ${ch.npc.en}`) : c.map !== MAP_ID ? ' · ' + L(MAPS[c.map].name, MAPS[c.map].en) : ''}</span>`;
     return r ? r + '<br>' + line : line; }; }
 
 /* ---------- hunting, finding and the elite ---------- */

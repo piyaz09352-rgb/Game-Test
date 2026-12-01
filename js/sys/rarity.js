@@ -155,9 +155,12 @@ function visGear(g){
   itemArt = function(id, bare = false){
     let s = _art(id, bare); const it = ITEMS[id]; if (!it || !it.rar) return s;
     const c = RAR[it.rar].c;
-    const over = bare ? `<circle cx="34" cy="6" r="3.4" fill="${c}" stroke="#1c120e" stroke-width="1"/>`
+    // (v356) the rarity is told by the NUMBER of gems too, not only their colour (Rare 1 · Epic 2 · Legendary 3):
+    // blue and violet look alike to many eyes and on a dim phone
+    const gem = (x, y) => `<path d="M${x} ${y - 3.4}l3.4 3.4L${x} ${y + 3.4}l-3.4-3.4z" fill="${c}" stroke="#1c120e" stroke-width=".8"/>`;
+    const over = bare ? [34, 26.5, 19].slice(0, it.rar).map(x => `<circle cx="${x}" cy="6" r="3.4" fill="${c}" stroke="#1c120e" stroke-width="1"/>`).join('')
       : `<rect x="1.5" y="1.5" width="37" height="37" rx="8" fill="none" stroke="${c}" stroke-width="2.4"/><rect x="3.6" y="3.6" width="32.8" height="32.8" rx="6.5" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="2.6"/>
-         <path d="M6 2.2l3.4 3.4L6 9 2.6 5.6z" fill="${c}" stroke="#1c120e" stroke-width=".8"/>${it.rar >= 3 ? `<path d="M34 2.2l3.4 3.4L34 9l-3.4-3.4z" fill="${c}" stroke="#1c120e" stroke-width=".8"/>` : ''}`;
+         ${[[6, 5.6], [13, 5.6], [20, 5.6]].slice(0, it.rar).map(([x, y]) => gem(x, y)).join('')}`;
     return s.replace(/<\/svg>$/, over + '</svg>');
   };
 }

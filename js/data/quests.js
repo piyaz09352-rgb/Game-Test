@@ -108,11 +108,11 @@ function questKill(type){
 function questTracker(){
   const q = qState(), Q = QUESTS.find(x => x.id === q.active);
   const lines = [];
-  if (Q){ lines.push(`<b>${L(Q.title[0], Q.title[1])}</b>`);
-    for (const g of Q.goals){ const h = goalNow(g), nmT = g.k === 'item' ? nm(ITEMS[g.t]) : nm(MOB[g.t]); lines.push(`<span class="${h >= g.n ? 'qok' : ''}">${g.k === 'boss' ? '♛ ' : g.k === 'item' ? '◆ ' : '· '}${nmT} ${h}/${g.n}</span>`); }
-    if (questReady(Q)) lines.push(`<em>${L(`กลับไปหา${Q.giver === 'job' ? 'ครูวายรา' : `ผู้เฝ้าศาล ${MAPS[Q.map].name}`}`, `Return to ${Q.giver === 'job' ? 'Master Vayra' : `the shrine keeper of ${MAPS[Q.map].en}`}`)}</em>`);
-  } else if (curMain()){ const N = curMain(); lines.push(`<b>${L('เควสต์หลัก', 'Main story')}:</b> ${L(`คุยกับ${N.giver === 'job' ? 'ครูวายรา' : 'ผู้เฝ้าศาล'}ที่${MAPS[N.map].name}`, `talk to ${N.giver === 'job' ? 'Master Vayra' : 'the shrine keeper'} in ${MAPS[N.map].en}`)} (Lv ${N.lv}+)`); }
-  for (const m in q.bounty){ const b = q.bounty[m]; if (b.taken) lines.push(`<span class="${b.have >= b.n ? 'qok' : ''}">${L('ค่าหัว', 'Bounty')}: ${nm(MOB[b.t])} ${b.have}/${b.n}</span>`); }
+  if (Q){ lines.push(`<b data-qgo="main">${L(Q.title[0], Q.title[1])}</b>`);   // (v356) data-qgo: tap the line on the quest card to be guided there (js/ui/qnav356.js)
+    for (const g of Q.goals){ const h = goalNow(g), nmT = g.k === 'item' ? nm(ITEMS[g.t]) : nm(MOB[g.t]); lines.push(`<span data-qgo="main" class="${h >= g.n ? 'qok' : ''}">${g.k === 'boss' ? '♛ ' : g.k === 'item' ? '◆ ' : '· '}${nmT} ${h}/${g.n}</span>`); }
+    if (questReady(Q)) lines.push(`<em data-qgo="main">${L(`กลับไปหา${Q.giver === 'job' ? 'ครูวายรา' : `ผู้เฝ้าศาล ${MAPS[Q.map].name}`}`, `Return to ${Q.giver === 'job' ? 'Master Vayra' : `the shrine keeper of ${MAPS[Q.map].en}`}`)}</em>`);
+  } else if (curMain()){ const N = curMain(); lines.push(`<span data-qgo="main"><b>${L('เควสต์หลัก', 'Main story')}:</b> ${L(`คุยกับ${N.giver === 'job' ? 'ครูวายรา' : 'ผู้เฝ้าศาล'}ที่${MAPS[N.map].name}`, `talk to ${N.giver === 'job' ? 'Master Vayra' : 'the shrine keeper'} in ${MAPS[N.map].en}`)} (Lv ${N.lv}+)</span>`); }
+  for (const m in q.bounty){ const b = q.bounty[m]; if (b.taken) lines.push(`<span data-qgo="bounty:${m}" class="${b.have >= b.n ? 'qok' : ''}">${L('ค่าหัว', 'Bounty')}: ${nm(MOB[b.t])} ${b.have}/${b.n}</span>`); }
   return lines.join('<br>');
 }
 /* what an NPC shows above its head: '!' a quest to take, '?' one to hand in */

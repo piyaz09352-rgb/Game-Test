@@ -150,9 +150,10 @@ function renderHotbar(){
 }
 function renderGoal(){
   const j = JOBS[S.job]; let g = '';
-  if (S.statPts >= 2 && S.lvl <= 3) g = L(`<b>เริ่มต้น:</b> แจก Stat Point ในหน้าต่างสถานะ (C)`, `<b>Start:</b> spend Stat Points in Status (C)`);
-  else if (S.skPts > 0 && ownedSkillIds().some(canRaise)) g = L(`<b>Skill Point:</b> มี ${S.skPts} แต้ม เปิดหน้าต่างสกิล (K)`, `<b>Skill Points:</b> ${S.skPts} to spend — open Skills (K)`);
-  else if (j.next && !jobChangeBlock()) g = L(`<b>เปลี่ยน Job ได้แล้ว:</b> คุยกับครูวายราที่หมู่บ้าน`, `<b>Job change ready:</b> talk to Master Vayra in the village`);
+  // (v356) data-qgo: a tap on the line opens that window, or guides the way (js/ui/qnav356.js)
+  if (S.statPts >= 2 && S.lvl <= 3) g = `<span data-qgo="win:stat">${L(`<b>เริ่มต้น:</b> แจก Stat Point ในหน้าต่างสถานะ (C)`, `<b>Start:</b> spend Stat Points in Status (C)`)}</span>`;
+  else if (S.skPts > 0 && ownedSkillIds().some(canRaise)) g = `<span data-qgo="win:skill">${L(`<b>Skill Point:</b> มี ${S.skPts} แต้ม เปิดหน้าต่างสกิล (K)`, `<b>Skill Points:</b> ${S.skPts} to spend — open Skills (K)`)}</span>`;
+  else if (j.next && !jobChangeBlock()) g = `<span data-qgo="npc:job">${L(`<b>เปลี่ยน Job ได้แล้ว:</b> คุยกับครูวายราที่หมู่บ้าน`, `<b>Job change ready:</b> talk to Master Vayra in the village`)}</span>`;
   const qt = questTracker(), bs = boss && !boss.dead ? '' :(typeof bossClockText === 'function' && bossClockText() ? `<span class="qboss">${bossClockText()}</span>` : '');
   $('#goal').innerHTML = [g, qt, bs].filter(Boolean).join('<br>');
   el('dotQuest').hidden = !NPCS.some(n => npcMark(n));
