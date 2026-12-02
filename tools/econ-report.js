@@ -7,12 +7,12 @@
       could afford on each day, how many rare-or-better pieces and cards they would have found.
    3. Writes docs/ECONOMY.md (Thai) with the flags: income that outruns every price (inflation), prices that stay out of
       reach, rare drops too common or never seen.
-   Usage: CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/econ-report.js [seconds per measurement, default 240]
+   Usage: CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/econ-report.js [seconds per measurement, default 600]
           REPORT_ONLY=1 rebuilds the report from docs/econ-rows.json. */
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), ROWS = path.join(ROOT, 'docs/econ-rows.json'), FIXED = path.join(ROOT, 'docs/econ-fixed.json');
-const LEVELS = [10, 30, 60, 100, 140, 180], LINES = ['blade', 'rune'], SEC = +process.argv[2] || 240;
+const LEVELS = [10, 30, 60, 100, 140, 180], LINES = ['blade', 'rune'], SEC = +process.argv[2] || 600;
 
 async function measureFixed(){
   const { openGame, enterWorld } = require('../tests/browser');
@@ -64,9 +64,9 @@ function project(rows, fixed, line, hours){
 function report(rows, fixed){
   const f = n => Math.round(n).toLocaleString('en-US');
   let s = `# เศรษฐกิจ 30 วันแรก (tools/econ-report.js)\n\nสร้างเมื่อ ${new Date().toISOString().slice(0, 16).replace('T', ' ')} · วัดในเกมจริง: Auto ล่าแผนที่เลเวลเดียวกัน ${SEC} วินาทีเวลาเกมต่อจุด (นักดาบ = สายประชิด · นักเวท = สายเวท) · ขายของทั้งหมดให้ NPC ตามราคารับซื้อ · ยาที่ดื่มคิดราคาซื้อใหม่\n\n`;
-  s += `## รายได้ต่อชั่วโมงที่วัดได้\n\n| สาย | Lv | ฆ่า/นาที | EXP/ชม. | ขายของได้/ชม. | เบี้ยเก็บตรง/ชม. | ค่ายา/ชม. | **สุทธิ/ชม.** | ของหายาก+ /ชม. | การ์ด/ชม. |\n|---|---|---|---|---|---|---|---|---|---|\n`;
+  s += `## รายได้ต่อชั่วโมงที่วัดได้\n\n| สาย | Lv | ฆ่า/นาที | EXP/ชม. | ขายของได้/ชม. | (ในนั้นเป็นอุปกรณ์) | เบี้ยเก็บตรง/ชม. | ค่ายา/ชม. | **สุทธิ/ชม.** | ของหายาก+ /ชม. | การ์ด/ชม. |\n|---|---|---|---|---|---|---|---|---|---|---|\n`;
   for (const r of rows) { const e = r.econ, rare = Object.entries(e.gearPh).filter(([k]) => +k >= 2).reduce((a, [, n]) => a + n, 0);
-    s += `| ${r.lineName} | ${r.lv} | ${r.kpm} | ${f(r.expPm * 60)} | ${f(e.lootPm * 60)} | ${f(e.biaPm * 60)} | ${f(e.potPm * 60)} | **${f((e.lootPm + e.biaPm - e.potPm) * 60)}** | ${rare.toFixed(1)} | ${e.cardsPh} |\n`; }
+    s += `| ${r.lineName} | ${r.lv} | ${r.kpm} | ${f(r.expPm * 60)} | ${f(e.lootPm * 60)} | ${e.lootPm ? Math.round((e.gearPm || 0) / e.lootPm * 100) : 0}% | ${f(e.biaPm * 60)} | ${f(e.potPm * 60)} | **${f((e.lootPm + e.biaPm - e.potPm) * 60)}** | ${rare.toFixed(1)} | ${e.cardsPh} |\n`; }
   s += `\n## ราคาและรางวัลประจำ (อ่านจากโค้ดเกม)\n\n| Lv | รายวันครบ 3 + โบนัส | รายสัปดาห์ครบ 4 | ล็อกอิน 1 วัน | ชุดร้าน (อาวุธ เกราะ หมวก รองเท้า) | ตีบวกอาวุธถึง +7 (เฉลี่ย) | ถึง +10 (เฉลี่ย) |\n|---|---|---|---|---|---|---|\n`;
   for (const x of fixed) s += `| ${x.lv} | ${f(x.daily)} | ${f(x.weekly)} | ${f(x.login)} | ${f(x.kit)} | ${f(x.rf7)} | ${f(x.rf10)} |\n`;
   const flags = [];

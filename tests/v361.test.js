@@ -17,11 +17,11 @@ test('v361: the quest log keeps one copy of each card, and no «undefined»', { 
       const pane = el('pane-quest'), n0 = pane.querySelectorAll('*').length;
       const sc = [pane, ...document.querySelectorAll('#win-quest *')].find(e => e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(e).overflowY)); if (sc) sc.scrollTop = 300;
       for (let i = 0; i < 5; i++){ reWin('quest'); await new Promise(r => setTimeout(r, 120)); }
-      const cls = [...pane.children].map(c => c.className.split(' ')[0]), count = k => cls.filter(c => c === k).length;
-      return { n0, n1: pane.querySelectorAll('*').length, tour: count('tourbox'), side: count('sidew'), daily: count('dailyw'), auto: count('qgauto'), arcs: count('qgwrap'),
+      const cls = [...pane.children].map(c => c.classList.contains('wbsched') ? 'wbsched' : c.className.split(' ')[0])   /* (v363) the world-boss timetable is a dailyw card of its own */, count = k => cls.filter(c => c === k).length;
+      return { n0, n1: pane.querySelectorAll('*').length, tour: count('tourbox'), side: count('sidew'), daily: count('dailyw'), auto: count('qgauto'), arcs: count('qgwrap'), wb: count('wbsched'),
         undef: /undefined|NaN/.test(pane.textContent), scroll: sc ? sc.scrollTop : 300 }; });
     assert.strictEqual(r.n1, r.n0, `the quest log stays the same size over redraws (${r.n0} → ${r.n1})`);
-    assert.ok(r.tour <= 1 && r.side <= 1 && r.daily <= 2 && r.auto <= 1 && r.arcs <= 1, `one copy of each card (tour ${r.tour}, journal ${r.side}, daily+weekly ${r.daily}, auto ${r.auto}, stories ${r.arcs})`);
+    assert.ok(r.tour <= 1 && r.side <= 1 && r.daily <= 2 && r.auto <= 1 && r.arcs <= 1 && r.wb <= 1, `one copy of each card (tour ${r.tour}, journal ${r.side}, daily+weekly ${r.daily}, auto ${r.auto}, stories ${r.arcs})`);
     assert.ok(!r.undef, 'no «undefined» or NaN in the quest log');
     assert.ok(r.scroll > 200, `a redraw keeps the scroll (${r.scroll})`);
     assert.deepStrictEqual(errors, []);

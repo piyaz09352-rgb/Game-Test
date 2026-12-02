@@ -1,0 +1,905 @@
+[
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "blade",
+  "jobName": "นักดาบ",
+  "lv": 10,
+  "map": 1,
+  "mapName": "ป่าไผ่กระซิบ",
+  "mobLv": 9,
+  "econ": {
+   "lootPm": 327,
+   "biaPm": 0,
+   "potPm": 45,
+   "gearPh": {
+    "0": 15,
+    "1": 15,
+    "2": 15
+   },
+   "cardsPh": 0,
+   "items": 13
+  },
+  "kpm": 27.8,
+  "expPm": 1195,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 3,
+  "skills": {
+   "warcry": [
+    4,
+    0
+   ],
+   "waveslash": [
+    27,
+    3
+   ],
+   "charge": [
+    35,
+    25
+   ],
+   "quake": [
+    5,
+    3
+   ],
+   "basic": [
+    0,
+    69
+   ]
+  },
+  "hpLow": 97,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 83,
+  "aoe": "aoeSelf",
+  "atk": 107,
+  "matk": 2,
+  "maxhp": 415
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "blade",
+  "jobName": "นักดาบ",
+  "lv": 30,
+  "map": 3,
+  "mapName": "ริมน้ำเจ้าพระยา",
+  "mobLv": 30,
+  "econ": {
+   "lootPm": 1537,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 60,
+    "1": 30,
+    "2": 15
+   },
+   "cardsPh": 0,
+   "items": 16
+  },
+  "kpm": 17.5,
+  "expPm": 1836,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "waveslash": [
+    36,
+    24
+   ],
+   "quake": [
+    6,
+    2
+   ],
+   "charge": [
+    27,
+    32
+   ],
+   "warcry": [
+    3,
+    0
+   ],
+   "basic": [
+    0,
+    42
+   ]
+  },
+  "hpLow": 69,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 80,
+  "aoe": "aoeSelf",
+  "atk": 164,
+  "matk": 2,
+  "maxhp": 1116
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "warlord",
+  "jobName": "ขุนศึก",
+  "lv": 60,
+  "map": 12,
+  "mapName": "เกาะผีเสื้อสมุทร",
+  "mobLv": 58,
+  "econ": {
+   "lootPm": 2129,
+   "biaPm": 0,
+   "potPm": 300,
+   "gearPh": {
+    "0": 30,
+    "1": 15
+   },
+   "cardsPh": 0,
+   "items": 11
+  },
+  "kpm": 22.8,
+  "expPm": 3908,
+  "deaths": 0,
+  "pots": 2,
+  "spPots": 6,
+  "skills": {
+   "goldshield": [
+    14,
+    9
+   ],
+   "earthsplit": [
+    12,
+    11
+   ],
+   "bladestorm": [
+    6,
+    7
+   ],
+   "charge": [
+    24,
+    14
+   ],
+   "tuskcharge": [
+    10,
+    13
+   ],
+   "waveslash": [
+    24,
+    12
+   ],
+   "warcry": [
+    4,
+    0
+   ],
+   "quake": [
+    11,
+    5
+   ],
+   "basic": [
+    0,
+    29
+   ]
+  },
+  "hpLow": 39,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 79,
+  "aoe": "aoeSelf,line",
+  "atk": 248,
+  "matk": 2,
+  "maxhp": 2799
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "bulwark",
+  "jobName": "ขุนพลปราการ",
+  "lv": 100,
+  "map": 13,
+  "mapName": "กรุงเก่าอโยธยา",
+  "mobLv": 97,
+  "econ": {
+   "lootPm": 10709,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 15,
+    "1": 15
+   },
+   "cardsPh": 0,
+   "items": 13
+  },
+  "kpm": 22,
+  "expPm": 4873,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "shieldbash": [
+    11,
+    0
+   ],
+   "judgement": [
+    6,
+    5
+   ],
+   "warking": [
+    3,
+    4
+   ],
+   "charge": [
+    23,
+    11
+   ],
+   "goldshield": [
+    14,
+    6
+   ],
+   "warbanner": [
+    6,
+    2
+   ],
+   "waveslash": [
+    27,
+    16
+   ],
+   "earthsplit": [
+    8,
+    6
+   ],
+   "tuskcharge": [
+    6,
+    6
+   ],
+   "bladestorm": [
+    4,
+    1
+   ],
+   "warcry": [
+    4,
+    0
+   ],
+   "quake": [
+    4,
+    1
+   ],
+   "basic": [
+    0,
+    39
+   ]
+  },
+  "hpLow": 57,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 75,
+  "aoe": "aoeSelf,line",
+  "atk": 296,
+  "matk": 2,
+  "maxhp": 5592
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "bulwark",
+  "jobName": "ขุนพลปราการ",
+  "lv": 140,
+  "map": 24,
+  "mapName": "ป่าเถ้าถ่าน",
+  "mobLv": 143,
+  "econ": {
+   "lootPm": 74764,
+   "biaPm": 0,
+   "potPm": 90,
+   "gearPh": {
+    "0": 45,
+    "1": 45
+   },
+   "cardsPh": 0,
+   "items": 13
+  },
+  "kpm": 19.8,
+  "expPm": 8480,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 1,
+  "skills": {
+   "judgement": [
+    15,
+    13
+   ],
+   "warking": [
+    7,
+    12
+   ],
+   "waveslash": [
+    15,
+    6
+   ],
+   "goldshield": [
+    14,
+    5
+   ],
+   "bladestorm": [
+    12,
+    9
+   ],
+   "quake": [
+    11,
+    2
+   ],
+   "earthsplit": [
+    16,
+    13
+   ],
+   "charge": [
+    17,
+    5
+   ],
+   "tuskcharge": [
+    11,
+    10
+   ],
+   "shieldbash": [
+    12,
+    0
+   ],
+   "warbanner": [
+    7,
+    3
+   ],
+   "warcry": [
+    3,
+    0
+   ],
+   "basic": [
+    0,
+    23
+   ]
+  },
+  "hpLow": 57,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 80,
+  "aoe": "aoeSelf,line",
+  "atk": 393,
+  "matk": 21,
+  "maxhp": 9173
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "bulwark",
+  "jobName": "ขุนพลปราการ",
+  "lv": 180,
+  "map": 47,
+  "mapName": "ทุ่งแสงเหนือ",
+  "mobLv": 182,
+  "econ": {
+   "lootPm": 30482,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 30,
+    "1": 15
+   },
+   "cardsPh": 0,
+   "items": 12
+  },
+  "kpm": 20,
+  "expPm": 11993,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "judgement": [
+    19,
+    13
+   ],
+   "earthsplit": [
+    19,
+    8
+   ],
+   "quake": [
+    16,
+    3
+   ],
+   "tuskcharge": [
+    18,
+    11
+   ],
+   "charge": [
+    20,
+    6
+   ],
+   "warking": [
+    8,
+    9
+   ],
+   "goldshield": [
+    14,
+    6
+   ],
+   "shieldbash": [
+    13,
+    0
+   ],
+   "waveslash": [
+    17,
+    7
+   ],
+   "bladestorm": [
+    15,
+    8
+   ],
+   "warbanner": [
+    7,
+    4
+   ],
+   "warcry": [
+    4,
+    0
+   ],
+   "basic": [
+    0,
+    26
+   ]
+  },
+  "hpLow": 75,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 71,
+  "aoe": "aoeSelf,line",
+  "atk": 463,
+  "matk": 21,
+  "maxhp": 12962
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "rune",
+  "jobName": "นักเวท",
+  "lv": 10,
+  "map": 1,
+  "mapName": "ป่าไผ่กระซิบ",
+  "mobLv": 9,
+  "econ": {
+   "lootPm": 493,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 45,
+    "1": 30,
+    "2": 30
+   },
+   "cardsPh": 0,
+   "items": 14
+  },
+  "kpm": 22.3,
+  "expPm": 995,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "barrier": [
+    9,
+    0
+   ],
+   "firebolt": [
+    19,
+    17
+   ],
+   "icebolt": [
+    18,
+    19
+   ],
+   "thunder": [
+    15,
+    22
+   ],
+   "basic": [
+    0,
+    42
+   ]
+  },
+  "hpLow": 90,
+  "boss": null,
+  "castPct": 16,
+  "sitPct": 0,
+  "movePct": 50,
+  "aoe": "aoeTarget,line",
+  "atk": 21,
+  "matk": 102,
+  "maxhp": 244
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "rune",
+  "jobName": "นักเวท",
+  "lv": 30,
+  "map": 3,
+  "mapName": "ริมน้ำเจ้าพระยา",
+  "mobLv": 30,
+  "econ": {
+   "lootPm": 2184,
+   "biaPm": 0,
+   "potPm": 30,
+   "gearPh": {
+    "0": 45,
+    "1": 45
+   },
+   "cardsPh": 0,
+   "items": 15
+  },
+  "kpm": 26.5,
+  "expPm": 2716,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 2,
+  "skills": {
+   "icebolt": [
+    33,
+    28
+   ],
+   "firebolt": [
+    31,
+    21
+   ],
+   "thunder": [
+    28,
+    34
+   ],
+   "barrier": [
+    8,
+    0
+   ],
+   "basic": [
+    0,
+    18
+   ]
+  },
+  "hpLow": 88,
+  "boss": null,
+  "castPct": 25,
+  "sitPct": 0,
+  "movePct": 43,
+  "aoe": "aoeTarget,line",
+  "atk": 34,
+  "matk": 189,
+  "maxhp": 699
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "astro",
+  "jobName": "มหาโหรา",
+  "lv": 60,
+  "map": 12,
+  "mapName": "เกาะผีเสื้อสมุทร",
+  "mobLv": 58,
+  "econ": {
+   "lootPm": 6859,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 75,
+    "1": 30
+   },
+   "cardsPh": 0,
+   "items": 17
+  },
+  "kpm": 27.5,
+  "expPm": 4702,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "firebolt": [
+    39,
+    20
+   ],
+   "starveil": [
+    6,
+    0
+   ],
+   "meteor": [
+    28,
+    13
+   ],
+   "gravity": [
+    15,
+    8
+   ],
+   "barrier": [
+    8,
+    0
+   ],
+   "icebolt": [
+    37,
+    15
+   ],
+   "thunder": [
+    37,
+    39
+   ],
+   "basic": [
+    0,
+    5
+   ],
+   "dot": [
+    0,
+    0
+   ]
+  },
+  "hpLow": 100,
+  "boss": null,
+  "castPct": 28,
+  "sitPct": 0,
+  "movePct": 49,
+  "aoe": "aoeTarget,line",
+  "atk": 59,
+  "matk": 384,
+  "maxhp": 1335
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "archsage",
+  "jobName": "จอมเวทจตุธาตุ",
+  "lv": 100,
+  "map": 13,
+  "mapName": "กรุงเก่าอโยธยา",
+  "mobLv": 97,
+  "econ": {
+   "lootPm": 23152,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 75,
+    "1": 75
+   },
+   "cardsPh": 0,
+   "items": 18
+  },
+  "kpm": 34.8,
+  "expPm": 6492,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "cataclysm": [
+    7,
+    11
+   ],
+   "barrier": [
+    8,
+    0
+   ],
+   "deluge": [
+    8,
+    14
+   ],
+   "icebolt": [
+    12,
+    7
+   ],
+   "gravity": [
+    10,
+    7
+   ],
+   "meteor": [
+    13,
+    9
+   ],
+   "thunder": [
+    12,
+    9
+   ],
+   "firebolt": [
+    9,
+    7
+   ],
+   "tempest": [
+    7,
+    18
+   ],
+   "earthswallow": [
+    6,
+    14
+   ],
+   "starveil": [
+    4,
+    0
+   ],
+   "basic": [
+    0,
+    5
+   ]
+  },
+  "hpLow": 98,
+  "boss": null,
+  "castPct": 12,
+  "sitPct": 0,
+  "movePct": 33,
+  "aoe": "aoeTarget,line",
+  "atk": 87,
+  "matk": 752,
+  "maxhp": 1751
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "archsage",
+  "jobName": "จอมเวทจตุธาตุ",
+  "lv": 140,
+  "map": 24,
+  "mapName": "ป่าเถ้าถ่าน",
+  "mobLv": 143,
+  "econ": {
+   "lootPm": 10980,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 45,
+    "1": 15
+   },
+   "cardsPh": 0,
+   "items": 10
+  },
+  "kpm": 25.3,
+  "expPm": 10954,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "starveil": [
+    5,
+    0
+   ],
+   "cataclysm": [
+    7,
+    14
+   ],
+   "gravity": [
+    12,
+    2
+   ],
+   "firebolt": [
+    14,
+    9
+   ],
+   "earthswallow": [
+    6,
+    16
+   ],
+   "barrier": [
+    8,
+    0
+   ],
+   "icebolt": [
+    14,
+    6
+   ],
+   "meteor": [
+    13,
+    11
+   ],
+   "thunder": [
+    14,
+    10
+   ],
+   "deluge": [
+    6,
+    11
+   ],
+   "tempest": [
+    5,
+    17
+   ],
+   "basic": [
+    0,
+    3
+   ]
+  },
+  "hpLow": 96,
+  "boss": null,
+  "castPct": 12,
+  "sitPct": 0,
+  "movePct": 40,
+  "aoe": "aoeTarget,line",
+  "atk": 128,
+  "matk": 1100,
+  "maxhp": 2741
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "archsage",
+  "jobName": "จอมเวทจตุธาตุ",
+  "lv": 180,
+  "map": 47,
+  "mapName": "ทุ่งแสงเหนือ",
+  "mobLv": 182,
+  "econ": {
+   "lootPm": 51105,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 45,
+    "1": 30
+   },
+   "cardsPh": 0,
+   "items": 10
+  },
+  "kpm": 25.3,
+  "expPm": 16396,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "cataclysm": [
+    7,
+    12
+   ],
+   "earthswallow": [
+    7,
+    21
+   ],
+   "starveil": [
+    5,
+    0
+   ],
+   "icebolt": [
+    15,
+    9
+   ],
+   "deluge": [
+    7,
+    12
+   ],
+   "barrier": [
+    8,
+    0
+   ],
+   "meteor": [
+    13,
+    7
+   ],
+   "thunder": [
+    15,
+    7
+   ],
+   "gravity": [
+    11,
+    3
+   ],
+   "firebolt": [
+    14,
+    7
+   ],
+   "tempest": [
+    7,
+    19
+   ],
+   "basic": [
+    0,
+    3
+   ],
+   "dot": [
+    0,
+    0
+   ]
+  },
+  "hpLow": 98,
+  "boss": null,
+  "castPct": 12,
+  "sitPct": 0,
+  "movePct": 30,
+  "aoe": "aoeTarget,line",
+  "atk": 151,
+  "matk": 1347,
+  "maxhp": 3707
+ }
+]

@@ -1,0 +1,80 @@
+[
+ {
+  "lv": 10,
+  "daily": 7000,
+  "dailyExp": 207,
+  "dailyCoin": 14,
+  "weekly": 30000,
+  "weeklyExp": 1148,
+  "login": 5000,
+  "kit": 2287,
+  "rf7": 18555,
+  "rf10": 130759,
+  "next": 573
+ },
+ {
+  "lv": 30,
+  "daily": 19000,
+  "dailyExp": 1479,
+  "dailyCoin": 14,
+  "weekly": 78000,
+  "weeklyExp": 8216,
+  "login": 11000,
+  "kit": 20210,
+  "rf7": 42084,
+  "rf10": 291312,
+  "next": 4108
+ },
+ {
+  "lv": 60,
+  "daily": 37000,
+  "dailyExp": 5145,
+  "dailyCoin": 14,
+  "weekly": 150000,
+  "weeklyExp": 28584,
+  "login": 20000,
+  "kit": 69935,
+  "rf7": 75836,
+  "rf10": 547023,
+  "next": 14292
+ },
+ {
+  "lv": 100,
+  "daily": 61000,
+  "dailyExp": 12900,
+  "dailyCoin": 14,
+  "weekly": 246000,
+  "weeklyExp": 71672,
+  "login": 32000,
+  "kit": 273660,
+  "rf7": 124576,
+  "rf10": 883883,
+  "next": 35835
+ },
+ {
+  "lv": 140,
+  "daily": 85000,
+  "dailyExp": 23637,
+  "dailyCoin": 14,
+  "weekly": 342000,
+  "weeklyExp": 131324,
+  "login": 44000,
+  "kit": 646910,
+  "rf7": 170407,
+  "rf10": 1215331,
+  "next": 65661
+ },
+ {
+  "lv": 180,
+  "daily": 109000,
+  "dailyExp": 37158,
+  "dailyCoin": 14,
+  "weekly": 438000,
+  "weeklyExp": 206436,
+  "login": 56000,
+  "kit": 978610,
+  "rf7": 218148,
+  "rf10": 1492516,
+  "next": 103218
+ }
+]
