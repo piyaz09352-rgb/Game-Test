@@ -75,3 +75,25 @@
   ${P} .skpick .skpk-i{ background:rgba(255,255,255,.06) !important; border-color:rgba(240,196,96,.35) !important; }
   ${P} .skpick .skpk-i.on{ background:rgba(240,196,96,.22) !important; border-color:#e0aa45 !important; }`;
   document.head.appendChild(st); }
+
+/* the cards and the windows get carved corners («ทำให้หมด»): a gold กนก piece in each corner — an L of gold along the
+   two edges ending in beads, a curl turning inward and a small diamond at the point — like the corner ornament of a Thai
+   lacquer box. On the four cards (hero, quest, minimap, target) all four corners; on windows and dialogs the two lower
+   corners on the cream (the indigo title bar keeps its line of gold). Nothing is clickable on them. */
+const H359_CORNER = (() => { const piece = `<path d="M2.4 19V7.2Q2.4 2.4 7.2 2.4H19" fill="none" stroke="#4a2a06" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M2.4 19V7.2Q2.4 2.4 7.2 2.4H19" fill="none" stroke="url(#c)" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M7.4 7.4q4.6 0 4.6 4.4 0 3-3.2 3" fill="none" stroke="#4a2a06" stroke-width="2.8" stroke-linecap="round"/><path d="M7.4 7.4q4.6 0 4.6 4.4 0 3-3.2 3" fill="none" stroke="url(#c)" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M2.4 .2l2.2 2.2-2.2 2.2L.2 2.4z" fill="#ffe7a3" stroke="#4a2a06" stroke-width=".7"/><circle cx="19.6" cy="2.4" r="1.6" fill="#ffe7a3" stroke="#4a2a06" stroke-width=".7"/><circle cx="2.4" cy="19.6" r="1.6" fill="#ffe7a3" stroke="#4a2a06" stroke-width=".7"/>`;
+  const defs = '<defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4cc"/><stop offset=".5" stop-color="#f0c058"/><stop offset="1" stop-color="#b47a1e"/></linearGradient></defs>';
+  const one = r => 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${defs}<g transform="rotate(${r} 12 12)">${piece}</g></svg>`) + '")';
+  return {tl:one(0), tr:one(90), br:one(180), bl:one(270)}; })();
+function h359Corners(){ for (const e of document.querySelectorAll('#charCard, #goalCard, #mapCard, #target, .win, #dialog, #confirm')){ if (e.querySelector(':scope > .h359c')) continue;
+    const c = document.createElement('i'); c.className = 'h359c'; c.setAttribute('aria-hidden', 'true'); e.appendChild(c); } }
+setInterval(() => { try { h359Corners(); } catch (e) {} }, 1000); setTimeout(() => { try { h359Corners(); } catch (e) {} }, 100);
+{ const C = H359_CORNER, P = 'html:is(#h359#h359#h359#h359, html) body', st = document.createElement('style'); st.textContent = `
+  ${P} .h359c{ position:absolute !important; inset:1px !important; pointer-events:none !important; z-index:5; display:block !important; border:0 !important; padding:0 !important; margin:0 !important;
+    background:${C.tl} top left / 18px 18px no-repeat, ${C.tr} top right / 18px 18px no-repeat, ${C.bl} bottom left / 18px 18px no-repeat, ${C.br} bottom right / 18px 18px no-repeat !important; filter:drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
+  ${P} :is(.win, #dialog, #confirm) > .h359c{ inset:3px !important; z-index:-1; background:${C.bl} bottom left / 26px 26px no-repeat, ${C.br} bottom right / 26px 26px no-repeat !important; filter:drop-shadow(0 1px 1px rgba(90,60,10,.35)); }
+  ${P} #charCard > .h359c{ inset:1px 1px 1px 30px !important; }   /* the portrait covers the left end */
+  ${P} #ui.ui.h6 #mapCard.folded > .h359c, ${P} [hidden] > .h359c{ display:none !important; }`;
+  document.head.appendChild(st); }
