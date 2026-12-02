@@ -22,7 +22,9 @@ function uzPass(){
     if (!e.offsetWidth) continue;
     // the size the design asked for (kept the first time this piece is raised, so a zoom change works from it)
     const base = e.dataset.uzf ? +e.dataset.uzf : parseFloat(getComputedStyle(e).fontSize);
-    const want = (e.matches(UZ_BADGE) ? 10 : 11) / z;
+    // (v356) the target frame is a small glance card in a fixed width: its own floor (9.5 px), or it grew and spilled out
+    const tg = e.closest('#target'), zz = tg ? z * (parseFloat(getComputedStyle(tg).zoom) || 1) : z;
+    const want = (tg ? 9.5 : e.matches(UZ_BADGE) ? 10 : 11) / zz;
     if (base < want - .05){ if (!e.dataset.uzf) e.dataset.uzf = String(base); const v = (Math.round(want * 10) / 10) + 'px'; if (e.style.getPropertyValue('font-size') !== v) e.style.setProperty('font-size', v, 'important'); }
     else if (e.dataset.uzf){ e.style.removeProperty('font-size'); delete e.dataset.uzf; }
   }
@@ -30,13 +32,20 @@ function uzPass(){
 window.addEventListener('resize', () => setTimeout(() => { try { uzPass(); } catch (e) {} }, 160));
 setInterval(() => { try { const ui = el('ui'); if (!ui || ui.classList.contains('on-title')) return; uzPass(); } catch (e) {} }, 1200);
 { const st = document.createElement('style'); st.textContent = `
+  /* (v356) the target frame: no «no status» line (nothing to say = nothing shown), the chips stay on one line */
+  html body #ui #target .msxrow:has(> .msx.none:only-child){display:none !important}
+  html body #ui #target #tMeta{flex-wrap:nowrap !important;overflow:hidden}
+  html body #ui.uzbig #target{zoom:.86}   /* laptop / PC: the card was a big block over the field */
+  html body #ui #target #tEm.eq{display:none !important}   /* weapon damage 100 %: nothing to say, the name gets the room */
+  html.hfit-s body #ui #target #tMeta .tfc:not(:first-child){display:none !important}   /* phone: the element only (size and race on bigger screens) */
+  html body #ui #target #tMeta .tfc{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @media (pointer:coarse){
     #ui .ibtn.fold, #ui #uiToggle, #ui #mmWorld, #ui #netChip, #ui #restChip{position:relative}
     html body #ui #chips > #netChip, html body #ui #chips > #restChip{top:auto !important;left:auto !important;right:auto !important;bottom:auto !important}
     #ui .ibtn.fold::before, #ui #uiToggle::before, #ui #mmWorld::before, #ui #netChip::before, #ui #restChip::before{content:"";position:absolute;inset:calc(-12px / var(--uzz, 1));border-radius:50%;background:transparent}
     #ui #netChip::before, #ui #restChip::before{inset:calc(-14px / var(--uzz, 1)) calc(-6px / var(--uzz, 1));border-radius:12px}
   }`; document.head.appendChild(st); }
-{ const _p = uzPass; uzPass = function(){ const r = _p.apply(this, arguments); try { el('ui').style.setProperty('--uzz', String(UZ.z || 1)); } catch (e) {} return r; }; }
+{ const _p = uzPass; uzPass = function(){ const r = _p.apply(this, arguments); try { el('ui').style.setProperty('--uzz', String(UZ.z || 1)); el('ui').classList.toggle('uzbig', UZ.z >= .95); } catch (e) {} return r; }; }
 // raise the text before the touch buttons are laid out, not a moment after: a row laid out with the small text and then
 // re-measured would move the potion buttons by a few px (tests/potsteady.test.js)
 if (typeof mlyLayout === 'function'){ const _ml = mlyLayout; mlyLayout = function(){ try { const ui = el('ui'); if (ui && !ui.classList.contains('on-title')) uzPass(); } catch (e) {} return _ml.apply(this, arguments); }; }

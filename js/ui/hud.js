@@ -126,7 +126,7 @@ function drawMini(){
     g.save(); g.translate(gx, gy); g.rotate(ang); g.scale(u, u); g.fillStyle = '#e3b04b'; g.strokeStyle = 'rgba(60,20,10,.9)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(6, 0); g.lineTo(-2, -5); g.lineTo(-2, 5); g.closePath(); g.fill(); g.stroke(); g.restore();
     if (!mp) continue; const town = !!mp.town || mp.id === 0, lv0 = mp.lv[0], gap = lv0 - S.lvl;
-    const txt = town ? L('เมือง', 'Town') : `Lv ${lv0}–${mp.lv[1]}`, col = town ? ['#e8f6ff', '#2a5a8a'] : gap <= 0 ? ['#eaffe8', '#2a7a3a'] : gap <= 8 ? ['#fff4c8', '#9a6a0a'] : ['#ffe2dc', '#b02a1a'];
+    const txt = town ? L('เมือง', 'Town') : /* (v356) ✓ / ⚠ besides the colour */ `${gap <= 0 ? '✓ ' : gap > 8 ? '⚠ ' : ''}Lv ${lv0}–${mp.lv[1]}`, col = town ? ['#e8f6ff', '#2a5a8a'] : gap <= 0 ? ['#eaffe8', '#2a7a3a'] : gap <= 8 ? ['#fff4c8', '#9a6a0a'] : ['#ffe2dc', '#b02a1a'];
     g.font = `800 ${Math.round(8.5 * u)}px Sarabun,"Noto Sans Thai",sans-serif`; g.textBaseline = 'middle'; const tw = g.measureText(txt).width + 6 * u, th = 11 * u;
     // (v229) the first free spot: beside the gate (inward), then shifted along the edge; never over another tag or your arrow
     const bx = gt.side === 'e' ? gx - 9 * u - tw : gt.side === 'w' ? gx + 9 * u : gx - tw / 2, by = gt.side === 's' ? gy - 9 * u - th : gt.side === 'n' ? gy + 9 * u : gy - th / 2;
@@ -167,7 +167,7 @@ function updTarget(){
     // (v101) EXP by level gap: shown only when it is not 100%, green above, red below
     const gx = typeof expGap === 'function' ? expGap(d.lvl) : 1;
     el('tMeta').innerHTML = `${escH(`${elemName(d.elem)} · ${L(SIZE_TH[d.size], SIZE_EN[d.size])} · ${L(RACE_TH[d.race], RACE_EN[d.race])}`)}${gx !== 1 ? ` · <span class="tgx ${gx > 1 ? 'up' : 'down'}">EXP ${gx > 1 ? '+' : '−'}${Math.round(Math.abs(gx - 1) * 100)}%</span>` : ''}`;
-    el('tEm').textContent = `WPN ${Math.round(em * 100)}%`; el('tEm').style.color = em > 1 ? '#9ff0c8' : em < 1 ? '#ff9a8f' : '#a39cb8';
+    el('tEm').textContent = `⚔${em > 1 ? '▲' : em < 1 ? '▼' : ''}${Math.round(em * 100)}%`; el('tEm').title = L('ดาเมจอาวุธต่อตัวนี้', 'Weapon damage vs this target');   // (v356) shorter (the name was cut) and ▲▼ besides the colour el('tEm').style.color = em > 1 ? '#9ff0c8' : em < 1 ? '#ff9a8f' : '#a39cb8';
     box.classList.toggle('boss', !!d.boss); box.title = MOB_LORE[m.type] ? L(...MOB_LORE[m.type]) : '';   // field note on hover
     el('tG').style.transition = 'none'; el('tG').style.width = (clamp(m.hp / m.maxhp, 0, 1) * 100) + '%'; void el('tG').offsetWidth; el('tG').style.transition = '';
   }
