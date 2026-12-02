@@ -148,6 +148,8 @@ async function playInPage(p, simMin){
       const lines = [...document.querySelectorAll('#goal [data-qgo]')].filter(e => /^(main|arc:|bounty:)/.test(e.dataset.qgo)); if (!lines.length) return;
       const ln = pick(lines), key = ln.dataset.qgo; S.guide = null; ln.dispatchEvent(new MouseEvent('click', {bubbles:true})); did('guide');
       if (!S.guide) return;   // nothing to lead to right now (the card says so)
+      // a player who walks the way by hand takes over from Auto (Auto never steps through a gate by itself: js/sys/botgate.js)
+      const auto0 = BOT.on; if (BOT.on){ BOT.on = false; if (typeof renderBotChip === 'function') renderBotChip(); }
       out.guides = (out.guides || 0) + 1; const G0 = qgGoal(), map0 = MAP_ID, deaths0 = out.deaths; let hops = 0, best = 1e9, prog = 0, got = false, why = '', tg = null;
       for (let s2 = 0; s2 < 150; s2++){
         if (P.dead){ why = 'died'; break; }
@@ -163,7 +165,7 @@ async function playInPage(p, simMin){
         const d = Math.hypot(P.x - tg.x, P.y - tg.y); if (d < best - 4){ best = d; prog = s2; } else if (s2 - prog > 30){ why = 'no-progress'; break; } }
       if (got) out.guideOk = (out.guideOk || 0) + 1;
       else { out.guideFail = (out.guideFail || 0) + 1; sysBug('guide-' + (why || 'slow'), 'ตามลูกศรนำทางเควสต์แล้วไปไม่ถึง', {line:key, why:why || 'timeout', from:map0, goalMap:G0 && G0.map, hops, at:MAP_ID, x:Math.round(P.x), y:Math.round(P.y), tgt:tg && !tg.here ? [Math.round(tg.x), Math.round(tg.y), (tg.label || '').slice(0, 40)] : null, lvl:S.lvl, died:out.deaths > deaths0}); }
-      S.guide = null; P.tx = null; P.ty = null; },
+      S.guide = null; P.tx = null; P.ty = null; if (auto0){ BOT.on = true; if (typeof renderBotChip === 'function') renderBotChip(); } },
     // (v352) the boss move book opens and reads
     book: async () => { if (typeof bbPane !== 'function') return; did('book'); try { BKW.tab = 'bm'; openWin('book'); await realWait(80); const pane = document.getElementById('pane-book');
         if (!pane || !(pane.querySelector('.bbpane') || pane.querySelector('.hint'))) sysBug('book-bm', 'แท็บท่าบอสในสมุดไม่แสดง', {}); closeWin('book'); } catch (e) { issue('book-error', {e:String(e).slice(0, 120)}); } },

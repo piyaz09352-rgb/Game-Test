@@ -92,3 +92,6 @@ function h357WarpTo(goal){   // the best land to warp to: the goal itself, else 
       const hop = qgNextHop(MAP_ID, G.map), mp = hop != null && MAPS[hop];
       if (mp && mp.lv && !mp.town && mp.lv[0] > S.lvl + 8) return {...t, danger:true, label:`⚠ ${L('อันตราย', 'Danger')} Lv ${mp.lv[0]}–${mp.lv[1]} · ${t.label}`};
     } catch (e) {} return t; }; }
+// guiding while Auto is on: Auto keeps hunting where it is and never walks through a gate by itself — say so once
+document.addEventListener('click', e => { if (!(e.target.closest && e.target.closest('#goal [data-qgo]'))) return;
+  setTimeout(() => { try { if (S.guide && typeof BOT !== 'undefined' && BOT.on) toast(L('Auto ยังล่าอยู่ที่เดิม · ปิด Auto แล้วเดินตามลูกศร (หรือใช้ «ออโต้เควสต์» ในหน้าต่างเควสต์)', 'Auto keeps hunting here · turn Auto off and follow the arrow (or use «Auto quest» in the Quest window)')); } catch (x) {} }, 900); });

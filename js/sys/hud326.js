@@ -183,8 +183,14 @@ new MutationObserver(list => { if (!document.body.classList.contains('h6w')) ret
     for (const n of r.addedNodes){ if (n.nodeType !== 1 || !n.isConnected || !n.closest || !n.closest(H6_WROOT) || n.closest('#charCard, #goalCard, #mapCard, #target, #h6Icons')) continue; try { h6Recolor(n); } catch (x) {} } } })
   .observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['hidden']});
 /* (v330) lite mode: the effect setting on low, or a phone with few cores / little memory */
+/* (v357) also when the frames say so: many cheap phones have eight cores and a slow GPU, so the hardware guess missed
+   them — the low graphics preset (set by hand, or by the automatic step-down in js/game/perf.js) or a touch screen that
+   stays under 38 FPS for 15 s turns the glass blur and the turning rims off too (it comes back after 60 s above 50 FPS) */
+const H6_LOW = {t:0, ok:0, on:false};
 function h6LiteCheck(){ const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3, coarse = matchMedia('(pointer:coarse)').matches;
-  const on = (typeof GFX !== 'undefined' && GFX.fx === 0) || (coarse && weak); if (document.body.classList.contains('h6lite') !== on) document.body.classList.toggle('h6lite', on); }
+  if (typeof PERF !== 'undefined' && coarse && !document.hidden && typeof PAUSED !== 'undefined' && !PAUSED){ if (PERF.fps < 38){ H6_LOW.t += 3; H6_LOW.ok = 0; } else if (PERF.fps > 50){ H6_LOW.ok += 3; H6_LOW.t = 0; }
+    if (H6_LOW.t >= 15) H6_LOW.on = true; if (H6_LOW.ok >= 60) H6_LOW.on = false; }
+  const on = (typeof GFX !== 'undefined' && (GFX.fx === 0 || GFX.preset === 'low')) || (coarse && weak) || H6_LOW.on; if (document.body.classList.contains('h6lite') !== on) document.body.classList.toggle('h6lite', on); }
 h6LiteCheck(); setInterval(h6LiteCheck, 3000);
 /* the coin shop placed its own button next to the minimap twice a second (js/sys/coinshop274.js cshPlace), undoing the orb's place
    (on PC it sat below the row); under the new HUD the HUD places it */
