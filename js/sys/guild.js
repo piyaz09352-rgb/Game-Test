@@ -14,9 +14,14 @@ const gName = () => (S.guild && S.guild.name) || '';
 async function guildCreate(name){
   name = clean(name, 16).trim(); if (name.length < 2) return L('ชื่อกิลด์ต้องยาว 2–16 ตัว', 'Guild names need 2–16 characters');
   if (S.guild) return L('คุณอยู่ในกิลด์แล้ว', 'You are already in a guild'); if (S.bia < GUILD_COST) return L('เงินไม่พอ (10,000 เบี้ย)', 'Not enough Bia (10,000)');
+  // (v357) a guild lives on the server: offline (or when the server says no) it took 10,000 Bia and made a guild only
+  // this device knew. Now it needs to be online, and a failed write gives the Bia back and founds nothing.
+  if (!NET.db || !NET.uid || !NET.on) return L('ต้องออนไลน์ก่อนจึงก่อตั้งกิลด์ได้', 'You need to be online to found a guild');
   const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  S.bia -= GUILD_COST; S.guild = {id, name, leader:true, at:Date.now()};
-  if (NET.db && NET.uid){ try { await NET.db.doc(`guilds/${id}`).set({name, leader:NET.uid, leaderName:netName(), notice:'', at:Date.now()}); } catch (e) {} guildJoinDb(); }
+  try { await NET.db.doc(`guilds/${id}`).set({name, leader:NET.uid, leaderName:netName(), notice:'', at:Date.now()}); }
+  catch (e) { return L('ก่อตั้งกิลด์ไม่สำเร็จ (เซิร์ฟเวอร์ไม่ตอบ) ไม่เสียเงิน ลองใหม่อีกครั้ง', 'The guild could not be founded (the server did not answer). No Bia was taken — try again'); }
+  if (S.guild || S.bia < GUILD_COST) return L('เงินไม่พอ (10,000 เบี้ย)', 'Not enough Bia (10,000)');   // (it could change while waiting)
+  S.bia -= GUILD_COST; S.guild = {id, name, leader:true, at:Date.now()}; guildJoinDb();
   bump('guild'); EV.emit('guild', id); SFX.play('quest'); banner(L(`ก่อตั้งกิลด์ ${name} แล้ว!`, `Guild ${name} founded!`)); log(L(`ก่อตั้งกิลด์ ${name}`, `Founded the guild ${name}`), 'g');
   dirty = true; save(); guildWatch(); NET.presT = 0; return '';
 }
