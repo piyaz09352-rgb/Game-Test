@@ -1,0 +1,1457 @@
+[
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "blade",
+  "jobName": "นักดาบ",
+  "lv": 10,
+  "map": 1,
+  "mapName": "ป่าไผ่กระซิบ",
+  "mobLv": 9,
+  "econ": {
+   "lootPm": 506,
+   "gearPm": 259,
+   "biaPm": 0,
+   "potPm": 36,
+   "gearPh": {
+    "0": 36,
+    "1": 24,
+    "2": 6
+   },
+   "cardsPh": 0,
+   "items": 22,
+   "top": [
+    [
+     "cs_z_fertile1_shoes~0yr6czvc",
+     1,
+     893,
+     "gear",
+     1
+    ],
+    [
+     "m_bamboomonkey",
+     22,
+     528,
+     "etc",
+     0
+    ],
+    [
+     "cs_z_fertile1_legs~0wogebs4",
+     1,
+     470,
+     "gear",
+     0
+    ],
+    [
+     "ore",
+     7,
+     420,
+     "mat",
+     0
+    ],
+    [
+     "m_termiteshroom",
+     9,
+     378,
+     "etc",
+     0
+    ],
+    [
+     "a_l1~10zkm93o",
+     1,
+     360,
+     "gear",
+     0
+    ]
+   ]
+  },
+  "kpm": 25.5,
+  "expPm": 1122,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 6,
+  "skills": {
+   "warcry": [
+    7,
+    0
+   ],
+   "waveslash": [
+    83,
+    9
+   ],
+   "charge": [
+    75,
+    22
+   ],
+   "quake": [
+    7,
+    3
+   ],
+   "basic": [
+    0,
+    66
+   ]
+  },
+  "hpLow": 93,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 85,
+  "aoe": "aoeSelf",
+  "atk": 107,
+  "matk": 2,
+  "maxhp": 474
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "blade",
+  "jobName": "นักดาบ",
+  "lv": 30,
+  "map": 3,
+  "mapName": "ริมน้ำเจ้าพระยา",
+  "mobLv": 30,
+  "econ": {
+   "lootPm": 1515,
+   "gearPm": 876,
+   "biaPm": 0,
+   "potPm": 240,
+   "gearPh": {
+    "0": 78,
+    "1": 18
+   },
+   "cardsPh": 0,
+   "items": 26,
+   "top": [
+    [
+     "w_xbow1~1oa3ejwh",
+     1,
+     3910,
+     "gear",
+     0
+    ],
+    [
+     "m_riverotter",
+     30,
+     2700,
+     "etc",
+     0
+    ],
+    [
+     "m_watermonitor",
+     15,
+     1410,
+     "etc",
+     0
+    ],
+    [
+     "a_l2~1999k4ki",
+     1,
+     1280,
+     "gear",
+     0
+    ],
+    [
+     "cs_z_fertile1_head~1fd72msm",
+     1,
+     893,
+     "gear",
+     1
+    ],
+    [
+     "cs_z_fertile1_armor~1fz9eih9",
+     1,
+     893,
+     "gear",
+     1
+    ]
+   ]
+  },
+  "kpm": 22.6,
+  "expPm": 2281,
+  "deaths": 0,
+  "pots": 5,
+  "spPots": 5,
+  "skills": {
+   "warcry": [
+    7,
+    0
+   ],
+   "waveslash": [
+    117,
+    24
+   ],
+   "quake": [
+    21,
+    6
+   ],
+   "charge": [
+    76,
+    23
+   ],
+   "basic": [
+    0,
+    46
+   ]
+  },
+  "hpLow": 35,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 71,
+  "aoe": "aoeSelf",
+  "atk": 164,
+  "matk": 2,
+  "maxhp": 1166
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "warlord",
+  "jobName": "ขุนศึก",
+  "lv": 60,
+  "map": 12,
+  "mapName": "เกาะผีเสื้อสมุทร",
+  "mobLv": 58,
+  "econ": {
+   "lootPm": 3659,
+   "gearPm": 2459,
+   "biaPm": 0,
+   "potPm": 318,
+   "gearPh": {
+    "0": 30,
+    "1": 54,
+    "2": 6
+   },
+   "cardsPh": 0,
+   "items": 25,
+   "top": [
+    [
+     "a_r3~27pb2sdu",
+     1,
+     6460,
+     "gear",
+     1
+    ],
+    [
+     "m_seawraith",
+     27,
+     4968,
+     "etc",
+     0
+    ],
+    [
+     "m_giantclam",
+     22,
+     3916,
+     "etc",
+     0
+    ],
+    [
+     "cs_z_fertile2_legs~2726gypp",
+     1,
+     3363,
+     "gear",
+     1
+    ],
+    [
+     "w_claw2~2bz4kjgq",
+     1,
+     3150,
+     "gear",
+     1
+    ],
+    [
+     "a_scale~24kg3j99",
+     1,
+     1710,
+     "gear",
+     1
+    ]
+   ]
+  },
+  "kpm": 23.9,
+  "expPm": 4193,
+  "deaths": 0,
+  "pots": 7,
+  "spPots": 4,
+  "skills": {
+   "warcry": [
+    9,
+    0
+   ],
+   "goldshield": [
+    35,
+    10
+   ],
+   "earthsplit": [
+    17,
+    8
+   ],
+   "charge": [
+    69,
+    17
+   ],
+   "waveslash": [
+    86,
+    19
+   ],
+   "bladestorm": [
+    13,
+    5
+   ],
+   "tuskcharge": [
+    13,
+    4
+   ],
+   "quake": [
+    21,
+    3
+   ],
+   "basic": [
+    0,
+    34
+   ]
+  },
+  "hpLow": 11,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 74,
+  "aoe": "aoeSelf,line",
+  "atk": 248,
+  "matk": 2,
+  "maxhp": 2827
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "bulwark",
+  "jobName": "ขุนพลปราการ",
+  "lv": 100,
+  "map": 13,
+  "mapName": "กรุงเก่าอโยธยา",
+  "mobLv": 97,
+  "econ": {
+   "lootPm": 22154,
+   "gearPm": 20391,
+   "biaPm": 0,
+   "potPm": 156,
+   "gearPh": {
+    "0": 102,
+    "1": 24,
+    "2": 12
+   },
+   "cardsPh": 0,
+   "items": 35,
+   "top": [
+    [
+     "w_gaxe3~2vjazes7",
+     1,
+     25346,
+     "gear",
+     1
+    ],
+    [
+     "w_kunai3~2h8wa5lj",
+     1,
+     24360,
+     "gear",
+     0
+    ],
+    [
+     "w_kunai3~2hapk0e9",
+     1,
+     24360,
+     "gear",
+     0
+    ],
+    [
+     "a_r5~2obsz709",
+     1,
+     15200,
+     "gear",
+     0
+    ],
+    [
+     "w_axe3~2gd2vpkk",
+     1,
+     11600,
+     "gear",
+     0
+    ],
+    [
+     "w_axe3~2vfjltyh",
+     1,
+     11600,
+     "gear",
+     0
+    ]
+   ]
+  },
+  "kpm": 27.4,
+  "expPm": 5289,
+  "deaths": 0,
+  "pots": 1,
+  "spPots": 0,
+  "skills": {
+   "shieldbash": [
+    21,
+    0
+   ],
+   "judgement": [
+    13,
+    5
+   ],
+   "warking": [
+    2,
+    2
+   ],
+   "tuskcharge": [
+    17,
+    5
+   ],
+   "warcry": [
+    10,
+    0
+   ],
+   "earthsplit": [
+    22,
+    7
+   ],
+   "charge": [
+    62,
+    10
+   ],
+   "goldshield": [
+    34,
+    10
+   ],
+   "warbanner": [
+    13,
+    4
+   ],
+   "waveslash": [
+    69,
+    14
+   ],
+   "bladestorm": [
+    18,
+    4
+   ],
+   "quake": [
+    19,
+    2
+   ],
+   "basic": [
+    0,
+    37
+   ]
+  },
+  "hpLow": 28,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 75,
+  "aoe": "aoeSelf,line",
+  "atk": 296,
+  "matk": 2,
+  "maxhp": 5640
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "bulwark",
+  "jobName": "ขุนพลปราการ",
+  "lv": 140,
+  "map": 24,
+  "mapName": "ป่าเถ้าถ่าน",
+  "mobLv": 143,
+  "econ": {
+   "lootPm": 48555,
+   "gearPm": 47326,
+   "biaPm": 0,
+   "potPm": 108,
+   "gearPh": {
+    "0": 48,
+    "1": 18,
+    "2": 6
+   },
+   "cardsPh": 0,
+   "items": 20,
+   "top": [
+    [
+     "a_l8~3eoh5ecn",
+     1,
+     212800,
+     "gear",
+     2
+    ],
+    [
+     "w_xbow6~3jk1l6yw",
+     1,
+     81328,
+     "gear",
+     0
+    ],
+    [
+     "w_axe6~3hl92k6t",
+     1,
+     35360,
+     "gear",
+     0
+    ],
+    [
+     "w_axe6~3ib48ige",
+     1,
+     35360,
+     "gear",
+     0
+    ],
+    [
+     "cs_z_volcanic2_legs~39zgerf8",
+     1,
+     32243,
+     "gear",
+     1
+    ],
+    [
+     "a_infernal~3n5rw4r2",
+     1,
+     18050,
+     "gear",
+     1
+    ]
+   ]
+  },
+  "kpm": 19.1,
+  "expPm": 8293,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 3,
+  "skills": {
+   "warking": [
+    18,
+    12
+   ],
+   "bladestorm": [
+    29,
+    6
+   ],
+   "quake": [
+    29,
+    2
+   ],
+   "warbanner": [
+    17,
+    3
+   ],
+   "tuskcharge": [
+    32,
+    12
+   ],
+   "judgement": [
+    34,
+    16
+   ],
+   "goldshield": [
+    35,
+    4
+   ],
+   "earthsplit": [
+    34,
+    8
+   ],
+   "waveslash": [
+    34,
+    7
+   ],
+   "charge": [
+    39,
+    5
+   ],
+   "shieldbash": [
+    32,
+    0
+   ],
+   "warcry": [
+    9,
+    0
+   ],
+   "basic": [
+    0,
+    25
+   ]
+  },
+  "hpLow": 74,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 79,
+  "aoe": "aoeSelf,line",
+  "atk": 393,
+  "matk": 21,
+  "maxhp": 9232
+ },
+ {
+  "line": "blade",
+  "lineName": "นักดาบ",
+  "job": "bulwark",
+  "jobName": "ขุนพลปราการ",
+  "lv": 180,
+  "map": 47,
+  "mapName": "ทุ่งแสงเหนือ",
+  "mobLv": 182,
+  "econ": {
+   "lootPm": 60031,
+   "gearPm": 58704,
+   "biaPm": 0,
+   "potPm": 624,
+   "gearPh": {
+    "0": 30,
+    "1": 24,
+    "2": 6
+   },
+   "cardsPh": 0,
+   "items": 25,
+   "top": [
+    [
+     "a_r9~414hglex",
+     1,
+     212800,
+     "gear",
+     1
+    ],
+    [
+     "w_gaxe7~496igmux",
+     1,
+     113839,
+     "gear",
+     1
+    ],
+    [
+     "w_gaxe7~3v71l7ks",
+     1,
+     59915,
+     "gear",
+     0
+    ],
+    [
+     "w_gaxe7~49rst1yp",
+     1,
+     59915,
+     "gear",
+     0
+    ],
+    [
+     "w_fist7~3sfgexw4",
+     1,
+     36470,
+     "gear",
+     2
+    ],
+    [
+     "w_gsword7~3qmogwm6",
+     1,
+     28460,
+     "gear",
+     1
+    ]
+   ]
+  },
+  "kpm": 16.3,
+  "expPm": 10326,
+  "deaths": 0,
+  "pots": 4,
+  "spPots": 0,
+  "skills": {
+   "tuskcharge": [
+    31,
+    12
+   ],
+   "quake": [
+    31,
+    2
+   ],
+   "waveslash": [
+    33,
+    7
+   ],
+   "warking": [
+    18,
+    13
+   ],
+   "charge": [
+    36,
+    5
+   ],
+   "earthsplit": [
+    36,
+    8
+   ],
+   "bladestorm": [
+    30,
+    7
+   ],
+   "goldshield": [
+    34,
+    8
+   ],
+   "judgement": [
+    35,
+    8
+   ],
+   "shieldbash": [
+    32,
+    0
+   ],
+   "warbanner": [
+    17,
+    3
+   ],
+   "warcry": [
+    9,
+    0
+   ],
+   "basic": [
+    0,
+    25
+   ]
+  },
+  "hpLow": 41,
+  "boss": null,
+  "castPct": 0,
+  "sitPct": 0,
+  "movePct": 76,
+  "aoe": "aoeSelf,line",
+  "atk": 463,
+  "matk": 21,
+  "maxhp": 13027
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "rune",
+  "jobName": "นักเวท",
+  "lv": 10,
+  "map": 1,
+  "mapName": "ป่าไผ่กระซิบ",
+  "mobLv": 9,
+  "econ": {
+   "lootPm": 426,
+   "gearPm": 199,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 30,
+    "1": 36,
+    "2": 6
+   },
+   "cardsPh": 0,
+   "items": 23,
+   "top": [
+    [
+     "cs_z_fertile1_head~4md8j8ry",
+     1,
+     893,
+     "gear",
+     1
+    ],
+    [
+     "m_bamboomonkey",
+     27,
+     648,
+     "etc",
+     0
+    ],
+    [
+     "m_junglefowl",
+     22,
+     572,
+     "etc",
+     0
+    ],
+    [
+     "w_kunai0~4hyco8oc",
+     1,
+     546,
+     "gear",
+     0
+    ],
+    [
+     "ore",
+     7,
+     420,
+     "mat",
+     0
+    ],
+    [
+     "m_termiteshroom",
+     3,
+     126,
+     "etc",
+     0
+    ]
+   ]
+  },
+  "kpm": 24.6,
+  "expPm": 984,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "barrier": [
+    22,
+    0
+   ],
+   "firebolt": [
+    46,
+    18
+   ],
+   "icebolt": [
+    46,
+    16
+   ],
+   "thunder": [
+    45,
+    29
+   ],
+   "basic": [
+    0,
+    38
+   ]
+  },
+  "hpLow": 90,
+  "boss": null,
+  "castPct": 17,
+  "sitPct": 0,
+  "movePct": 54,
+  "aoe": "aoeTarget,line",
+  "atk": 21,
+  "matk": 102,
+  "maxhp": 280
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "rune",
+  "jobName": "นักเวท",
+  "lv": 30,
+  "map": 3,
+  "mapName": "ริมน้ำเจ้าพระยา",
+  "mobLv": 30,
+  "econ": {
+   "lootPm": 1243,
+   "gearPm": 533,
+   "biaPm": 0,
+   "potPm": 78,
+   "gearPh": {
+    "0": 60,
+    "1": 12,
+    "2": 6
+   },
+   "cardsPh": 0,
+   "items": 24,
+   "top": [
+    [
+     "m_watermonitor",
+     27,
+     2538,
+     "etc",
+     0
+    ],
+    [
+     "m_riverotter",
+     28,
+     2520,
+     "etc",
+     0
+    ],
+    [
+     "w_axe1~51mr6e8c",
+     1,
+     1700,
+     "gear",
+     0
+    ],
+    [
+     "m_waterbug",
+     6,
+     588,
+     "etc",
+     0
+    ],
+    [
+     "sh_2~51vg65ra",
+     1,
+     581,
+     "gear",
+     1
+    ],
+    [
+     "w_claw1~4zyyuxu3",
+     1,
+     510,
+     "gear",
+     0
+    ]
+   ]
+  },
+  "kpm": 25.5,
+  "expPm": 2494,
+  "deaths": 0,
+  "pots": 1,
+  "spPots": 6,
+  "skills": {
+   "thunder": [
+    74,
+    33
+   ],
+   "firebolt": [
+    76,
+    26
+   ],
+   "icebolt": [
+    76,
+    27
+   ],
+   "barrier": [
+    21,
+    0
+   ],
+   "firstaid": [
+    1,
+    0
+   ],
+   "basic": [
+    0,
+    14
+   ],
+   "dot": [
+    0,
+    0
+   ]
+  },
+  "hpLow": 42,
+  "boss": null,
+  "castPct": 25,
+  "sitPct": 0,
+  "movePct": 49,
+  "aoe": "aoeTarget,line",
+  "atk": 34,
+  "matk": 189,
+  "maxhp": 723
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "astro",
+  "jobName": "มหาโหรา",
+  "lv": 60,
+  "map": 12,
+  "mapName": "เกาะผีเสื้อสมุทร",
+  "mobLv": 58,
+  "econ": {
+   "lootPm": 9332,
+   "gearPm": 8104,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 60,
+    "1": 36,
+    "2": 12
+   },
+   "cardsPh": 0,
+   "items": 27,
+   "top": [
+    [
+     "w_xbow2~5s76iuo7",
+     1,
+     24145,
+     "gear",
+     1
+    ],
+    [
+     "w_kunai2~5gyp85e9",
+     1,
+     11602,
+     "gear",
+     0
+    ],
+    [
+     "a_r3~5smj4xo8",
+     1,
+     6460,
+     "gear",
+     1
+    ],
+    [
+     "a_r3~5zvsutja",
+     1,
+     6460,
+     "gear",
+     1
+    ],
+    [
+     "w_gaxe1~5zaxbz7w",
+     1,
+     5474,
+     "gear",
+     2
+    ],
+    [
+     "m_giantclam",
+     25,
+     4450,
+     "etc",
+     0
+    ]
+   ]
+  },
+  "kpm": 25.1,
+  "expPm": 4443,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "starveil": [
+    13,
+    0
+   ],
+   "meteor": [
+    71,
+    15
+   ],
+   "gravity": [
+    38,
+    7
+   ],
+   "icebolt": [
+    93,
+    21
+   ],
+   "firebolt": [
+    94,
+    20
+   ],
+   "thunder": [
+    95,
+    30
+   ],
+   "barrier": [
+    20,
+    0
+   ],
+   "basic": [
+    0,
+    6
+   ],
+   "dot": [
+    0,
+    0
+   ]
+  },
+  "hpLow": 97,
+  "boss": null,
+  "castPct": 28,
+  "sitPct": 0,
+  "movePct": 46,
+  "aoe": "aoeTarget,line",
+  "atk": 59,
+  "matk": 384,
+  "maxhp": 1352
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "archsage",
+  "jobName": "จอมเวทจตุธาตุ",
+  "lv": 100,
+  "map": 13,
+  "mapName": "กรุงเก่าอโยธยา",
+  "mobLv": 97,
+  "econ": {
+   "lootPm": 19728,
+   "gearPm": 17706,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 48,
+    "1": 24,
+    "2": 12
+   },
+   "cardsPh": 0,
+   "items": 22,
+   "top": [
+    [
+     "w_xbow3~6ia8rbf3",
+     1,
+     74704,
+     "gear",
+     2
+    ],
+    [
+     "cs_z_arid2_legs~6br343tb",
+     1,
+     22820,
+     "gear",
+     2
+    ],
+    [
+     "cs_z_arid2_head~64qrzple",
+     1,
+     15485,
+     "gear",
+     1
+    ],
+    [
+     "cs_z_arid2_head~6fxxdupw",
+     1,
+     15485,
+     "gear",
+     1
+    ],
+    [
+     "w_gaxe3~6f9h6a61",
+     1,
+     13340,
+     "gear",
+     0
+    ],
+    [
+     "m_brassautomaton",
+     51,
+     11985,
+     "etc",
+     0
+    ]
+   ]
+  },
+  "kpm": 29.5,
+  "expPm": 5350,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "cataclysm": [
+    17,
+    12
+   ],
+   "deluge": [
+    16,
+    10
+   ],
+   "meteor": [
+    30,
+    9
+   ],
+   "tempest": [
+    16,
+    18
+   ],
+   "barrier": [
+    20,
+    0
+   ],
+   "earthswallow": [
+    15,
+    17
+   ],
+   "icebolt": [
+    29,
+    9
+   ],
+   "starveil": [
+    12,
+    0
+   ],
+   "gravity": [
+    25,
+    7
+   ],
+   "firebolt": [
+    31,
+    8
+   ],
+   "thunder": [
+    30,
+    6
+   ],
+   "basic": [
+    0,
+    3
+   ]
+  },
+  "hpLow": 91,
+  "boss": null,
+  "castPct": 12,
+  "sitPct": 0,
+  "movePct": 39,
+  "aoe": "aoeTarget,line",
+  "atk": 87,
+  "matk": 752,
+  "maxhp": 1764
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "archsage",
+  "jobName": "จอมเวทจตุธาตุ",
+  "lv": 140,
+  "map": 24,
+  "mapName": "ป่าเถ้าถ่าน",
+  "mobLv": 143,
+  "econ": {
+   "lootPm": 26779,
+   "gearPm": 25418,
+   "biaPm": 0,
+   "potPm": 0,
+   "gearPh": {
+    "0": 42,
+    "1": 6,
+    "2": 12
+   },
+   "cardsPh": 0,
+   "items": 18,
+   "top": [
+    [
+     "w_xbow6~719y88hn",
+     1,
+     81328,
+     "gear",
+     0
+    ],
+    [
+     "w_kunai5~6ru17zxe",
+     1,
+     50158,
+     "gear",
+     0
+    ],
+    [
+     "w_gsword6~6y2ikzt2",
+     1,
+     28465,
+     "gear",
+     2
+    ],
+    [
+     "a_infernal~71qwh5fo",
+     1,
+     26600,
+     "gear",
+     2
+    ],
+    [
+     "w_axe5~6zzug8go",
+     1,
+     23885,
+     "gear",
+     0
+    ],
+    [
+     "w_fist6~6o7xi3b5",
+     1,
+     16796,
+     "gear",
+     1
+    ]
+   ]
+  },
+  "kpm": 17.7,
+  "expPm": 7910,
+  "deaths": 0,
+  "pots": 0,
+  "spPots": 0,
+  "skills": {
+   "cataclysm": [
+    17,
+    12
+   ],
+   "earthswallow": [
+    13,
+    17
+   ],
+   "gravity": [
+    24,
+    3
+   ],
+   "icebolt": [
+    31,
+    11
+   ],
+   "meteor": [
+    29,
+    10
+   ],
+   "deluge": [
+    12,
+    16
+   ],
+   "barrier": [
+    19,
+    0
+   ],
+   "starveil": [
+    12,
+    0
+   ],
+   "firebolt": [
+    30,
+    11
+   ],
+   "thunder": [
+    30,
+    6
+   ],
+   "tempest": [
+    12,
+    11
+   ],
+   "basic": [
+    0,
+    3
+   ]
+  },
+  "hpLow": 85,
+  "boss": null,
+  "castPct": 11,
+  "sitPct": 0,
+  "movePct": 48,
+  "aoe": "aoeTarget,line",
+  "atk": 128,
+  "matk": 1100,
+  "maxhp": 2756
+ },
+ {
+  "line": "rune",
+  "lineName": "นักเวท",
+  "job": "archsage",
+  "jobName": "จอมเวทจตุธาตุ",
+  "lv": 180,
+  "map": 47,
+  "mapName": "ทุ่งแสงเหนือ",
+  "mobLv": 182,
+  "econ": {
+   "lootPm": 65467,
+   "gearPm": 63960,
+   "biaPm": 0,
+   "potPm": 624,
+   "gearPh": {
+    "0": 42,
+    "1": 6,
+    "2": 6
+   },
+   "cardsPh": 0,
+   "items": 21,
+   "top": [
+    [
+     "w_kunai7~764t7s29",
+     1,
+     306348,
+     "gear",
+     2
+    ],
+    [
+     "w_xbow7~7cqojgub",
+     1,
+     119830,
+     "gear",
+     0
+    ],
+    [
+     "a_l9~7j0mg8yu",
+     1,
+     112000,
+     "gear",
+     0
+    ],
+    [
+     "w_staff7~78oq2twq",
+     1,
+     24748,
+     "gear",
+     1
+    ],
+    [
+     "cs_z_frozen1_armor~79nqb410",
+     1,
+     21930,
+     "gear",
+     0
+    ],
+    [
+     "cs_z_frozen1_armor~7dzp6zok",
+     1,
+     21930,
+     "gear",
+     0
+    ]
+   ]
+  },
+  "kpm": 18.5,
+  "expPm": 11453,
+  "deaths": 1,
+  "pots": 4,
+  "spPots": 0,
+  "skills": {
+   "deluge": [
+    12,
+    13
+   ],
+   "barrier": [
+    20,
+    0
+   ],
+   "starveil": [
+    13,
+    0
+   ],
+   "meteor": [
+    32,
+    10
+   ],
+   "tempest": [
+    12,
+    12
+   ],
+   "cataclysm": [
+    17,
+    9
+   ],
+   "firebolt": [
+    35,
+    10
+   ],
+   "thunder": [
+    35,
+    9
+   ],
+   "icebolt": [
+    34,
+    13
+   ],
+   "earthswallow": [
+    10,
+    16
+   ],
+   "gravity": [
+    26,
+    4
+   ],
+   "basic": [
+    0,
+    4
+   ]
+  },
+  "hpLow": 0,
+  "boss": null,
+  "castPct": 11,
+  "sitPct": 0,
+  "movePct": 48,
+  "aoe": "aoeTarget,line",
+  "atk": 151,
+  "matk": 1347,
+  "maxhp": 3722
+ }
+]

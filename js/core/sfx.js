@@ -75,6 +75,9 @@ const SFX = (() => {
     pickup(t){ osc('triangle', 880, t, .1, .2, fxg); osc('triangle', 1320, t + .05, .15, .2, fxg); },
     potion(t){ for (let i = 0; i < 3; i++) osc('sine', 300 + i * 120, t + i * .06, .1, .2, fxg, {to:500 + i * 120, glide:.08}); },
     click(t){ osc('triangle', 1200, t, .04, .12, fxg); },
+    // (v361) a button pressed in a window or menu: a small brass "ting" — a bright strike, two inharmonic partials of a
+    // bell (×2.71, ×4.13) dying away quickly and a hiss of metal at the very start; quiet, so a busy menu never tires
+    ting(t){ osc('sine', 2093, t, .3, .085, fxg, {at:.002}); osc('sine', 5672, t, .15, .03, fxg, {at:.002}); osc('sine', 8644, t, .06, .016, fxg, {at:.001}); osc('triangle', 1046.5, t, .09, .03, fxg); noise(t, .014, .045, fxg, {f:9000, q:2.5}); },
     warp(t){ osc('sine', 200, t, .9, .2, fxg, {to:1600, glide:.8, at:.05}); noise(t, .8, .1, fxg, {f:800, to:5000, q:4, at:.2}); },
     roar(t){ osc('sawtooth', 90, t, .9, .4, fxg, {to:55, lp:400, at:.05}); noise(t, .9, .35, fxg, {f:300, q:.5, type:'lowpass', at:.05}); },
     boom(t){ osc('sine', 80, t, .6, .6, fxg, {to:35}); noise(t, .5, .5, fxg, {f:500, to:90, type:'lowpass'}); },

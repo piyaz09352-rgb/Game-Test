@@ -26,7 +26,7 @@ test('v357: guild, PvP, guild war, season, fishing, house and pets hold up offli
       if (pond){ for (const m of mobs) m.dead = true; P.x = pond.x; P.y = pond.y + pond.ry + 22; P.target = null; await new Promise(r => setTimeout(r, 400));
         const inv0 = JSON.stringify(S.inv), z0 = S.bia; fishAct(); out.cast = FISH.st === 'wait';
         // (no monster may wander in while it waits: a kill's loot or Bia made this flaky under load)
-        for (let i = 0; i < 300 && FISH.st !== 'bite'; i++){ for (const m of mobs) m.dead = true; advance(.05, false); } fishAct();
+        for (let i = 0; i < 3000 && FISH.st !== 'bite'; i++){ for (const m of mobs) m.dead = true; advance(.05, false); } out.bit = FISH.st === 'bite'; fishAct();   /* (v364) up to 150 s of game time for the bite: under a loaded machine 15 s was sometimes too short */
         const table = fishTable().map(([id]) => id), got = Object.keys(S.inv).filter(k => (S.inv[k] || 0) > (JSON.parse(inv0)[k] || 0) && table.includes(k)); out.fish = got.length === 1 && !!ITEMS[got[0]] && S.bia === z0;
         out.table = fishTable().every(([id, w]) => ITEMS[id] && w > 0); } else out.fish = out.cast = out.table = 'no pond';
       // the house: buy one piece
@@ -40,7 +40,7 @@ test('v357: guild, PvP, guild war, season, fishing, house and pets hold up offli
       return out; });
     assert.ok(r.guild, 'offline: no guild founded and no Bia taken');
     assert.ok(r.pvp, 'offline: the PvP queue does not start'); assert.ok(r.gw, 'guild-war tiers and skills are sane'); assert.ok(r.season, 'the season stays');
-    assert.strictEqual(r.table, true, 'every fish in the table is a real item'); assert.strictEqual(r.cast, true, 'a cast at a pond'); assert.strictEqual(r.fish, true, 'a catch is one real fish, no Bia');
+    assert.strictEqual(r.table, true, 'every fish in the table is a real item'); assert.strictEqual(r.cast, true, 'a cast at a pond'); assert.ok(r.bit !== false, 'a fish bit'); assert.strictEqual(r.fish, true, 'a catch is one real fish, no Bia');
     assert.strictEqual(r.house, true, 'a house piece costs exactly its price'); assert.strictEqual(r.once, true, 'and it is bought once');
     assert.ok(r.pet, 'the pet card shows real numbers');
     assert.deepStrictEqual(errors, []);

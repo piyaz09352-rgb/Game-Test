@@ -6,7 +6,8 @@
    potions, and says whether the class has an area skill to hunt groups with.
    Run:  CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/balance-report.js [seconds]   → docs/BALANCE.md (Thai)
          BOSS=1 … → each line alone against the map's boss → docs/BALANCE_BOSS.md · LINES=rune,occult limits the lines
-         · BOSSTYPE=agnilord fights that boss instead · LV=65,120 picks the levels */
+         · BOSSTYPE=agnilord fights that boss instead · LV=65,120 picks the levels
+         · ROWS_OUT=file writes the rows there only (tools/econ-report.js), leaving BALANCE.md as it is */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { openGame, enterWorld } = require('../tests/browser');
@@ -31,6 +32,7 @@ async function main(){
       rows.push(r); console.log(JSON.stringify(r));
     }
   } finally { await close(); }
+  if (process.env.ROWS_OUT){ fs.writeFileSync(process.env.ROWS_OUT, JSON.stringify(rows, null, 1)); return; }   // (v363) tools/econ-report.js: its own measurements, the class report untouched
   writeOut(rows, errors);
 }
 function writeOut(rows, errors){
@@ -112,6 +114,11 @@ async function simOne({ line, lv, sec, boss: bossMode, bossType, dungeon, aiPart
   const skUse = {}, skDmg = {}; let dmgAll = 0; const _ex = execSkill, _ad = applyDamage;
   execSkill = function(id){ skUse[id] = (skUse[id] || 0) + 1; return _ex.apply(this, arguments); };
   applyDamage = function(m, res, sk){ const hp0 = m && m.hp; const r = _ad.apply(this, arguments); const d = Math.max(0, (hp0 || 0) - Math.max(0, m.hp || 0)); if (d && !m.pvp){ dmgAll += d; const k = sk && sk.id ? sk.id : res && (res.poison || res.bleed) ? 'dot' : 'basic';   /* (v325) poison, burn, curse and bleed ticks apart from plain hits */ skDmg[k] = (skDmg[k] || 0) + d; } return r; };
+  // (v363) the economy: everything that drops for the player to pick up (Auto here does not walk to drops, the game has no
+  // auto-loot, so the ground is counted: what it would sell for at the market NPC, gear by rarity, cards), Bia that
+  // arrives directly, and what the potions drunk would cost to buy again
+  const got = {}; const _dl = dropLoot, bia0 = S.bia;
+  dropLoot = function(id){ if (id && ITEMS[id]) got[id] = (got[id] || 0) + 1; return _dl.apply(this, arguments); };
   EV.on('kill', onKill);
   const expNow = () => { let e = S.exp; for (let l = lv; l < S.lvl; l++) e += nextBase(l); return e; };
   exp0 = expNow();
@@ -129,10 +136,14 @@ async function simOne({ line, lv, sec, boss: bossMode, bossType, dungeon, aiPart
   }
   setBot(false);
   EV.h.kill = (EV.h.kill || []).filter(f => f !== onKill);
-  execSkill = _ex; applyDamage = _ad;
+  execSkill = _ex; applyDamage = _ad; dropLoot = _dl;
+  const econ = (() => { let sell = 0, cards = 0, gearSell = 0; const rar = {}; for (const id in got){ const it = ITEMS[id], n = got[id]; sell += (it.sell || 0) * n; if (it.kind === 'gear') gearSell += (it.sell || 0) * n; if (it.kind === 'card') cards += n; if (it.kind === 'gear' || it.slot){ const r = it.rar || 0; rar[r] = (rar[r] || 0) + n; } }
+    const potCost = ((ITEMS[potId] && ITEMS[potId].buy) || 0) * (300 - (S.inv[potId] || 0)) + ((ITEMS[spId] && ITEMS[spId].buy) || 0) * (ITEMS[spId] ? 300 - (S.inv[spId] || 0) : 0);
+    const min = sec / 60; return { lootPm: Math.round(sell / min), gearPm: Math.round(gearSell / min), biaPm: Math.round((S.bia - bia0) / min), potPm: Math.round(potCost / min), gearPh: Object.fromEntries(Object.entries(rar).map(([r, n]) => [r, +(n / min * 60).toFixed(1)])), cardsPh: +(cards / min * 60).toFixed(2), items: Object.keys(got).length, top: Object.entries(got).map(([id, n]) => [id, n, (ITEMS[id].sell || 0) * n, ITEMS[id].kind, ITEMS[id].rar || 0]).sort((a, b) => b[2] - a[2]).slice(0, 6) }; })();
   const types = new Set(); for (const id in S.skills){ const sk = SKILLS[id]; if (sk && skl(id)) types.add(sk.type); }
   const aoe = ['aoeSelf', 'aoeTarget', 'fieldDot', 'line', 'nova', 'cone'].filter(x => types.has(x));
   return { line, lineName: JOBS[line].name, job, jobName: JOBS[job].name, lv, map: mapId, mapName: MAPS[mapId].name, mobLv,
+    econ,
     kpm: +(kills / (sec / 60)).toFixed(1), expPm: Math.round((expNow() - exp0) / (sec / 60)), deaths, pots: 300 - (S.inv[potId] || 0), spPots: ITEMS[spId] ? 300 - (S.inv[spId] || 0) : 0,
     skills: Object.fromEntries(Object.keys({...skUse, ...skDmg}).map(k => [k, [skUse[k] || 0, dmgAll ? Math.round((skDmg[k] || 0) / dmgAll * 100) : 0]])),
     hpLow: Math.round(hpLowest * 100), boss: bossM ? {name: bossM.def.name, lvl: bossM.def.lvl, won: !!bossM.dead, hpLeft: bossM.dead ? 0 : Math.round(bossM.hp / bossM.maxhp * 100), sec: Math.round(t), dps: Math.round((bossM.maxhp - Math.max(0, bossM.hp)) / Math.max(1, t)), maxhp: bossM.maxhp} : null, castPct: Math.round(tm.cast / sec * 100), sitPct: Math.round(tm.sit / sec * 100), movePct: Math.round(tm.move / sec * 100), aoe: aoe.join(',') || '-', atk: DER.atk, matk: DER.matk, maxhp: DER.maxhp };

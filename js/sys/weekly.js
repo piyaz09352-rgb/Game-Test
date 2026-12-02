@@ -68,7 +68,9 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 WIN_RENDER.quest = () => renderQuestLog();
 { const _qt = questTracker; questTracker = function(){ let h = _qt(); try { const D = weeklyState(), n = D.tasks.filter(t => t.done).length, rdy = D.tasks.filter(t => t.done && !t.claimed).length;
     h += `${h ? '<br>' : ''}<span class="${n === 4 ? 'qok' : ''}">🎁 ${L('รายสัปดาห์', 'Weekly')} ${n}/4${rdy ? ` · ${L('รับรางวัลได้', 'claim')} (J)` : ''}</span>`; } catch (e) {} return h; }; }
-/* (v85) the quest window could stack its top sections twice (two renders in a row); keep one copy */
-window.addEventListener('DOMContentLoaded', () => { const _rq = renderQuestLog; renderQuestLog = function(){ _rq.apply(this, arguments); const pane = el('pane-quest'); if (!pane) return;
-  const top = []; for (const c of pane.children){ if (c.classList.contains('qhead')) break; top.push(c); }
-  const h = top.length / 2; if (top.length % 2 === 0 && h > 0 && top.slice(0, h).every((c, i) => c.className === top[i + h].className)) top.slice(h).forEach(c => c.remove()); }; });
+/* (v85) the quest window could stack its top sections twice (two renders in a row); keep one copy.
+   (v361) It went on growing: paneguard.js keeps a pane as it is when its base HTML has not changed, and every add-on
+   (the Aren tour, daily, weekly, journal) was then put in again on top of the old copies — 821 → 1517 elements after
+   four redraws; the halving check missed it once the guide cards joined the top. Now the quest pane is always drawn
+   from its base again, so each add-on appears exactly once. */
+window.addEventListener('DOMContentLoaded', () => { const _rq = renderQuestLog; renderQuestLog = function(){ const pane = el('pane-quest'); if (pane) pane.__pgLast = undefined; return _rq.apply(this, arguments); }; });

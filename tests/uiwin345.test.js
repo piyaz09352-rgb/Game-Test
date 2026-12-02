@@ -15,7 +15,7 @@ for (const [nm, w, h, ctx] of SIZES) test(`every window and tab at ${nm} ${w}×$
   const { page, errors, close } = await openGame({ width: w, height: h, ctx });
   try {
     await enterWorld(page, 'Win', 'win_user_' + nm);
-    await page.evaluate(() => { S.tut = { done: true, i: 99 }; S.lvl = 120; S.jlvl = 50; S.bia = 1e6;
+    await page.evaluate(() => { S.tut = { done: true, i: 99 }; S.lvl = 120; S.jlvl = 50; S.bia = 1e6; S.job = Object.keys(JOBS).find(k => JOBS[k].tier === 2) || S.job;   /* (v361) a 2nd Job with points to spend: the skill tiles show their + */
       for (const k of Object.keys(ITEMS).filter(k => !ITEMS[k].kind || ITEMS[k].kind !== 'key').slice(0, 140)) S.inv[k] = 2;   /* (v348) a full bag: the market's sell grid squeezed its rows only past one screen of slots */ derive();
       // the market and other online windows draw their full contents with a stand-in for the online database
       NET.db = NET.db || { collection: () => ({ orderBy: () => ({ limit: () => ({ onSnapshot: () => () => {} }) }), where: () => ({ limit: () => ({ get: async () => ({ docs: [] }) }) }), doc: () => ({ get: async () => ({ exists: false }), set: async () => {}, onSnapshot: () => () => {} }) }) };
@@ -39,7 +39,10 @@ for (const [nm, w, h, ctx] of SIZES) test(`every window and tab at ${nm} ${w}×$
               if (ix > 4 && iy > 4){ out.push(`${id}/${tab}: slots of different rows overlap in ${g.className}`); break; } } }
           for (const e of w.querySelectorAll('svg, img')){ const b = e.getBoundingClientRect(); if (!b.width) continue;
             if (b.width > 80 && b.height > 80 && e.closest('button, .bslot, .ic, .bico, .srow, .slot, li')) out.push(`${id}/${tab}: picture ${Math.round(b.width)}×${Math.round(b.height)} in ${(e.closest('[class]') || e).className.baseVal ?? (e.closest('[class]') || e).className}`); }
-          for (const e of w.querySelectorAll('.pane *')){ const b = e.getBoundingClientRect(); if (b.width > W.width + 4 && getComputedStyle(e).position !== 'fixed'){ out.push(`${id}/${tab}: ${String(e.className).slice(0, 30)} ${Math.round(b.width)} wider than the window ${Math.round(W.width)}`); break; } } };
+          for (const e of w.querySelectorAll('.pane *')){ const b = e.getBoundingClientRect(); if (b.width > W.width + 4 && getComputedStyle(e).position !== 'fixed'){ out.push(`${id}/${tab}: ${String(e.className).slice(0, 30)} ${Math.round(b.width)} wider than the window ${Math.round(W.width)}`); break; } }
+          // (v361, the owner: «มันใหญ่ไปเปล่า») a + on a skill tile must not cover the skill's picture
+          for (const p of w.querySelectorAll('.skn .btn.plus')){ const ic = p.closest('.skn').querySelector('.ski'); if (!ic || !p.offsetWidth) continue; const a = p.getBoundingClientRect(), c = ic.getBoundingClientRect();
+            const ix = Math.max(0, Math.min(a.right, c.right) - Math.max(a.left, c.left)), iy = Math.max(0, Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top)); if (ix * iy > .25 * c.width * c.height){ out.push(`${id}/${tab}: the + covers ${Math.round(ix * iy / (c.width * c.height) * 100)}% of a skill picture`); break; } } };
         check('-');
         for (const t of [...w.querySelectorAll('[data-tab],[data-mktab],.wktab')].slice(0, 8)){ try { t.click(); } catch (e) {} await new Promise(r => setTimeout(r, 120)); check(t.textContent.trim().slice(0, 12)); }
         return out; }, id);

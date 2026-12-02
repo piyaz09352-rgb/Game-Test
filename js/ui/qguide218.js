@@ -73,7 +73,7 @@ function qgArcHTML(){
     const on = g && g.kind === 'arc' && g.id === arc.id;
     return `<div class="qgarc${fin ? ' fin' : ''}"><div class="qgt"><b>${L(arc.title[0], arc.title[1])}</b><small>${L('กับ', 'with')} ${L(arc.comp.name, arc.comp.en)}</small></div>
       <div class="qgbar"><i style="width:${Math.round(done / all * 100)}%"></i><span>${done}/${all}</span></div><p>${line}</p>
-      <small class="qgrw">${L('รางวัลจบสาย', 'Road reward')}: «${L(arc.titleName[0], arc.titleName[1])}» · ${msPieceName(arc.mount)}</small>
+      <small class="qgrw">${L('รางวัลจบสาย', 'Road reward')}: «${L(arc.titleName[0], arc.titleName[1])}»${arc.mount ? ` · ${msPieceName(arc.mount)}` : ''}</small>
       ${fin ? '' : `<button class="btn sm${on ? '' : ' gold'}" data-qguide="${on ? '' : 'arc:' + arc.id}">${on ? L('ยกเลิกนำทาง', 'Stop guiding') : L('นำทาง', 'Guide me')}</button>`}</div>`; }).join('');
   const onMain = g && g.kind === 'main';
   return `<div class="sec">${L('เนื้อเรื่องเสริมตามแผนที่', 'Map stories')}</div><div class="qgarcs">${cards}</div>
