@@ -7,6 +7,7 @@
   CHANGELOG.unshift(...NEW, ...OLD.map(([v, t]) => [v, [t, EN[v] || t]])); }
 if (typeof WN !== 'undefined'){ WN.ver = 'v365'; WN.items = [
   ['อาวุธทุกสายวาดใหม่จากอาวุธจริง (ดาบไทย กริชปัตตานี ขวานอีสาน ไม้เท้ากังสดาล หน้าไม้ สนับมือคาดเชือก กรงเล็บ ดาวกระจาย…) แต่ละขั้นรูปร่างของตัวเอง', 'Every weapon line redrawn from real weapons (Thai dha, Pattani kris, Isan axe, ringed staff, crossbow, rope-wrapped fists, tiger claws, shuriken…), each tier its own shape'],
+  ['ท่าโจมตีใหม่ตามอาวุธ 15 แบบ ศึกษาจากของจริง: กริชแทง ดาบสองมือจับสองมือ ธนูง้างถึงคาง มวยไทยการ์ดสูง ขวานฟันเฉียง…', 'New attack moves for 15 weapon types, studied from real technique: the kris stabs, greatswords in both hands, the bow drawn to the jaw, a Muay Thai guard, the axe chopped at a slant…'],
   ['อาวุธที่ถืออยู่ในเกมเป็นรูปร่างเดียวกับในกระเป๋าทุกขั้น (ทั้งในมือและสะพายหลัง)', 'The weapon in the hero\'s hand (and on the back) is the same shape as its bag icon, every tier'],
   ['ไอเทมไม่หน้าเหมือนกันแล้ว: อาวุธ/ชุดแต่ละขั้นมีของประจำขั้นติดตัว (เปลวไฟ วัชระ ปีกเทพ จักร มงกุฎ…) · หน้าไม้กับขวานทองวาดใหม่', 'No more look-alike items: each gear tier wears its own ornament (flame, vajra, deva wings, chakra, crown…) · crossbows and gold axes redrawn'],
   ['วัตถุดิบมอน: แต่ละประเภทมีหลายรูปร่าง และมีรูปมอนตัวที่ดรอปที่มุม', 'Monster materials: several shapes per kind, with the portrait of the monster that dropped it'],

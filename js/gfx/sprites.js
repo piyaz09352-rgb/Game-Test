@@ -861,6 +861,137 @@ function axeChop1(P, f){
   P.legL = [0, -.15, .3, .52, .22][f]; P.legR = -P.legL * .7; P.bob = [0, .35, -.1, -1.3, -.6][f];
   return P;
 }
+/* (v365, the owner: «ท่าอาวุธแต่ละประเภท มันผิดและไม่เป็นธรรมชาติ … ศึกษาหน่อย») every weapon type strikes the way it is really
+   used, three blows each (the combo; the first is also the plain attack). From research (docs/UPDATES.md v365):
+   · every blow: ready → wind-up (anticipation) → strike (contact) → follow-through → back to ready; a short recovery;
+   · ดาบ (dha): a diagonal cut down from beside the head, a rising cut back up, a lunging thrust; the long two-hand dha
+     the same with both hands on the long hilt; มีด short and quick; มีดคู่ the two blades alternate, cross, thrust together;
+   · กริช: a stabbing weapon (the pistol grip lets the palm drive the point) — stab, rising stab, lunge; never a slash;
+   · ขวาน: raised beside the head and brought down at a slant; two hands meet at the bottom of the haft at the strike (the
+     upper hand slides down the haft); ไม้เท้ายาว: hands a shoulder-width apart, the back hand drives the thrust;
+   · ธนู: the bow arm straight at the target, the string drawn to the jaw (anchor), the release with the hand going on back,
+     the bow arm held after; หน้าไม้: the stock at the shoulder and cheek, the kick of the shot;
+   · มวยไทย: hands high at the face, the jab with the lead hand, the cross driven by the hips, the free hand guarding the chin;
+   · ดาวกระจาย: the overhand throw (cocked by the ear, whipped forward, released), a backhand throw, two at once.
+   Each frame: h = the weapon hand (right; mirrored when the left holds it), w = where the weapon points, o = the other hand,
+   two = the other hand on the grip that far behind, w2 = the second blade; body: l lean, t twist, s sway, b bob, g legs,
+   hd head, m mouth, th thrown, dr draw, ar arrow. Coordinates in the torso: x to the left, y up (shoulders at 19.4), z forward. */
+const WP_GUARD = [3.6, 15.5, 6];
+const wp = (h, w, o, b = {}) => ({h, w, o, ...b});
+const WPOSE = (() => {
+  const R1 = wp([-6, 14, 6], [.1, .75, .65], WP_GUARD), R1b = {...R1, t:.08, l:.03, g:[.15, -.1], b:-.2};
+  const sw = [
+    [R1, wp([-8.5, 24, 1], [.35, .55, -.75], [4, 17, 6], {t:-.35, l:-.08, b:.3, g:[-.1, .08], s:.4}), wp([-3, 18, 8.5], [.45, -.1, .9], [5, 14, 3], {t:.15, l:.15, g:[.45, -.3], b:-.4, m:1, s:-.2}),
+      wp([2, 11, 7], [.55, -.75, .35], [6, 15, 0], {t:.45, l:.25, g:[.55, -.38], b:-1.1, s:-.6}), R1b],
+    [wp([1, 12, 7], [.5, -.7, .5], WP_GUARD, {t:.3, g:[.3, -.2], b:-.5}), wp([4, 11, 4], [.7, -.55, -.45], [5, 16, 6], {t:.45, l:.08, b:-.8, g:[.35, -.25], s:.4}),
+      wp([-2, 16, 9], [-.4, .45, .8], [5, 15, 3], {t:-.05, l:.12, b:-.6, g:[.45, -.3], m:1}), wp([-8, 23, 4], [-.35, .85, .4], [5, 15, 4], {t:-.4, l:-.05, b:0, g:[.35, -.25], s:.5}), R1b],
+    [R1, wp([-6, 16, 0], [0, .05, 1], [3, 17, 6], {t:-.4, l:-.05, b:-.8, g:[.2, -.2], s:.4}), wp([-3, 17, 9.5], [.05, 0, 1], [6, 15, -2], {t:.3, l:.4, b:-1.7, g:[.85, -.7], m:1, s:-.9}),
+      wp([-3, 17, 9.3], [.05, 0, 1], [6, 15, -2], {t:.28, l:.38, b:-1.5, g:[.8, -.7], s:-.8}), R1b]];
+  // the long two-hand dha: both hands on the hilt (3.1 apart along it)
+  const G0 = {h:[-2, 14, 7], w:[.05, .6, .8], two:3.1}, Gb = {...G0, b:-.3, l:.04};
+  const gs = [
+    [G0, {h:[-7, 24, 0], w:[.3, .6, -.75], two:3.1, t:-.3, l:-.12, b:.3, s:.4}, {h:[-1.5, 17, 8.5], w:[.35, -.15, .92], two:3.1, l:.2, t:.15, g:[.5, -.35], b:-.6, m:1},
+      {h:[1.5, 10, 6.5], w:[.4, -.85, .35], two:3.1, l:.32, t:.35, b:-1.5, g:[.6, -.42], s:-.5}, Gb],
+    [G0, {h:[-7.5, 16, 1.5], w:[-.85, .1, -.5], two:3.1, t:-.5, b:-.4, g:[.3, -.2], s:.6}, {h:[-1, 16, 9], w:[.15, .05, 1], two:3.1, t:.1, l:.12, g:[.45, -.32], b:-.7, m:1},
+      {h:[5, 16, 4], w:[.95, 0, .2], two:3.1, t:.55, l:.1, b:-.6, g:[.4, -.3], s:-.7}, Gb],
+    [G0, {h:[-4, 25, -1], w:[.05, .55, -.85], two:3.1, l:-.15, b:.3, s:.2}, {h:[-1, 19, 8], w:[0, .1, 1], two:3.1, l:.1, b:-.2, m:1},
+      {h:[0, 11, 7.5], w:[.05, -.75, .65], two:3.1, l:.38, b:-1.8, g:[.6, -.45], s:-.3}, Gb]];
+  const D0 = wp([-5, 14, 6], [.15, .35, .92], [3, 16.5, 6]), Db = {...D0, b:-.2};
+  const dg = [
+    [D0, wp([-8, 21, 2], [.2, .6, -.75], [3, 17, 6], {t:-.4, b:.1, s:.5}), wp([-2, 15, 9], [.75, -.1, .65], [4, 14, 3], {t:.25, l:.2, g:[.5, -.3], b:-.8, m:1}),
+      wp([3, 12, 6], [.7, -.5, -.2], [5, 15, 0], {t:.45, l:.18, g:[.45, -.3], b:-.7, s:-.6}), Db],
+    [D0, wp([3, 15, 5], [.7, .2, -.6], [5, 17, 3], {t:.4, b:-.6, g:[.35, -.3], s:.4}), wp([-2, 16, 9], [-.8, .1, .6], [4, 15, 4], {t:-.1, l:.14, b:-1, g:[.4, -.3]}),
+      wp([-8, 15, 4], [-.9, 0, -.2], [4, 15, 4], {t:-.45, l:.08, b:-.8, g:[.3, -.25], s:-.6}), Db],
+    [D0, wp([-6, 12, 0], [0, .1, 1], [3, 17, 7], {t:-.35, b:-1.4, l:.2, g:[.4, -.35]}), wp([-3, 13, 9.5], [0, -.05, 1], [6, 15, -1], {t:.3, l:.45, b:-2.4, g:[.8, -.68], m:1, s:-.8}),
+      wp([-3, 13, 9.3], [0, -.05, 1], [6, 15, -1], {t:.28, l:.42, b:-2.2, g:[.78, -.66], s:-.7}), Db]];
+  const T0 = {h:[-5, 14, 6], w:[.1, .5, .85], o:[5, 14, 6], w2:[-.1, .5, .85]}, Tb = {...T0, b:-.2};
+  const td = [
+    [T0, {h:[-8, 21, 1], w:[.2, .6, -.75], o:[5, 14, 6], w2:[-.1, .4, .9], t:-.35, s:.4}, {h:[-1, 15, 9], w:[.75, -.15, .6], o:[5, 15, 4], w2:[-.1, .5, .85], t:.2, l:.15, g:[.45, -.3], b:-.6, m:1},
+      {h:[3, 12, 5], w:[.7, -.5, -.2], o:[1, 15, 9], w2:[-.75, -.15, .6], t:-.1, l:.2, g:[.5, -.32], b:-.8}, Tb],
+    [T0, {h:[-7, 22, 2], w:[.3, .6, -.7], o:[7, 22, 2], w2:[-.3, .6, -.7], l:-.08, b:.2}, {h:[1, 15, 8], w:[.6, -.3, .75], o:[-1, 15, 8], w2:[-.6, -.3, .75], l:.3, b:-1, g:[.55, -.4], m:1},
+      {h:[5, 11, 4], w:[.7, -.7, -.1], o:[-5, 11, 4], w2:[-.7, -.7, -.1], l:.36, b:-1.6, g:[.6, -.42]}, Tb],
+    [T0, {h:[-6, 15, 0], w:[0, 0, 1], o:[6, 15, 0], w2:[0, 0, 1], b:-1, l:-.04}, {h:[-3, 16, 9.5], w:[.05, 0, 1], o:[3, 16, 9.5], w2:[-.05, 0, 1], l:.4, b:-1.8, g:[.85, -.7], m:1},
+      {h:[-3, 16, 9.3], w:[.05, 0, 1], o:[3, 16, 9.3], w2:[-.05, 0, 1], l:.38, b:-1.6, g:[.82, -.68]}, Tb]];
+  // the kris stabs: the point leads, the palm behind it
+  const K0 = wp([-5, 14, 6], [.1, .2, .97], [3, 17.5, 6.5]), Kb = {...K0, b:-.2};
+  const kr = [
+    [K0, wp([-6, 15, 1], [0, .15, 1], [3, 18, 7], {t:-.3, b:-.6, g:[.2, -.15]}), wp([-3, 16, 9.5], [.05, .05, 1], [4, 17, 5], {t:.25, l:.25, g:[.55, -.4], b:-.9, m:1, s:-.5}),
+      wp([-4, 16, 7.5], [.05, .05, 1], [3, 18, 6], {t:.15, l:.15, g:[.45, -.3], b:-.7}), Kb],
+    [K0, wp([-5, 10, 2], [0, .5, .85], [3, 17, 7], {t:-.2, l:.15, b:-1.2, g:[.35, -.3]}), wp([-3, 17, 9], [0, .6, .8], [4, 16, 4], {t:.2, l:.05, b:-.3, g:[.45, -.35], m:1}),
+      wp([-3, 19, 8], [0, .65, .75], [4, 16, 4], {t:.22, l:0, b:-.1, g:[.42, -.32]}), Kb],
+    [K0, wp([-7, 15, -1], [0, 0, 1], [4, 17, 8], {t:-.45, b:-.9, g:[.25, -.2], s:.5}), wp([-2.5, 15, 9.6], [.05, -.05, 1], [5, 15, -1], {t:.35, l:.42, b:-2, g:[.9, -.72], m:1, s:-.9}),
+      wp([-2.5, 15, 9.4], [.05, -.05, 1], [5, 15, -1], {t:.33, l:.4, b:-1.8, g:[.88, -.7], s:-.8}), Kb]];
+  const N0 = wp([-5, 14, 6], [.1, .3, .95], [3, 16.5, 6]), Nb = {...N0, b:-.2};
+  const kn = [kr[0], dg[0], [N0, wp([-7.5, 24, -1], [0, .9, -.3], [4, 19, 8], {t:-.35, l:-.06, b:.2, s:.4}), wp([-2, 18, 9], [0, 0, 1], [4, 16, 4], {t:.3, l:.15, g:[.45, -.3], b:-.6, th:1, m:1}),
+      wp([2, 12, 6], [.3, -.7, .6], [5, 15, 2], {t:.4, l:.15, g:[.42, -.3], b:-.5, th:1}), Nb]];
+  // the axe: raised beside the head, down at a slant; the merchant's third blow in both hands, the hands meeting at the strike
+  const A0 = wp([-5, 13, 6], [.05, .85, .5], WP_GUARD), Ab = {...A0, b:-.2};
+  const ax = [
+    [A0, wp([-8, 24, 0], [.25, .45, -.85], [4, 17, 6], {t:-.4, b:.3, l:-.08, s:.5}), wp([-2, 18, 8.5], [.35, .3, .88], [5, 14, 3], {t:.1, l:.15, g:[.4, -.28], b:-.4, m:1}),
+      wp([1, 11, 7.5], [.3, -.6, .75], [6, 14, 0], {t:.35, l:.3, b:-1.3, g:[.55, -.38], s:-.6}), Ab],
+    [A0, wp([-8, 16, 1], [-.9, .2, -.3], [4, 16, 6], {t:-.55, b:-.4, g:[.35, -.25], s:.6}), wp([-1, 16, 9], [.2, .25, .95], [5, 15, 3], {t:.1, l:.14, g:[.45, -.32], b:-.7, m:1}),
+      wp([5, 16, 4], [.9, .2, .3], [5, 15, 0], {t:.6, l:.12, b:-.6, g:[.42, -.3], s:-.8}), Ab],
+    [A0, {h:[-3, 25, -1], w:[.05, .5, -.86], two:4.5, l:-.15, b:.2}, {h:[-1, 19, 8], w:[0, .3, .95], two:3, l:.1, b:-.2}, {h:[0, 10, 7.5], w:[0, -.5, .86], two:1.6, l:.42, b:-2.2, g:[.52, -.5], m:1}, Ab]];
+  const X0 = {h:[-2, 13, 7], w:[.05, .8, .6], two:3.5}, Xb = {...X0, b:-.3};
+  const gx = [
+    [X0, {h:[-6, 24, 0], w:[.3, .5, -.8], two:4.5, t:-.3, l:-.12, b:.3, s:.4}, {h:[-1.5, 17, 8.5], w:[.3, .25, .92], two:3, l:.18, t:.12, g:[.45, -.32], b:-.6, m:1},
+      {h:[1, 10, 6.5], w:[.3, -.6, .75], two:1.8, l:.35, t:.3, b:-1.6, g:[.58, -.42], s:-.5}, Xb],
+    [X0, {h:[-7.5, 15, 1.5], w:[-.9, .25, -.35], two:3.5, t:-.5, b:-.4, s:.6}, {h:[-1, 15, 9], w:[.2, .25, .95], two:3, t:.1, l:.12, g:[.45, -.32], b:-.7, m:1},
+      {h:[5, 15, 4], w:[.92, .2, .3], two:3, t:.55, b:-.6, g:[.4, -.3], s:-.7}, Xb],
+    [X0, {h:[-2, 25, -1], w:[0, .5, -.86], two:5, l:-.18, b:.3}, {h:[-1, 19, 7], w:[0, .4, .9], two:3, l:.05}, {h:[0, 9.5, 7.5], w:[0, -.55, .84], two:1.5, l:.45, b:-2.4, g:[.55, -.5], m:1}, Xb]];
+  // a short rod: it levels at the foe to cast, the free palm pushes, it comes down from over the head
+  const S0 = wp([-6, 14, 6], [.12, .78, .6], [3, 15, 6]), Sb = {...S0, b:-.2};
+  const st = [
+    [S0, wp([-7, 18, 3], [.1, .92, .3], [3, 16, 6], {t:-.2, l:-.04}), wp([-4, 18, 9], [0, .15, 1], [4, 15, 4], {t:.15, l:.12, g:[.35, -.25], b:-.4}), wp([-4, 18, 9], [0, .18, .98], [4, 15, 4], {t:.14, l:.1, g:[.32, -.24], b:-.4}), Sb],
+    [S0, wp([-7, 15, 5], [.12, .8, .58], [3, 16, 2], {t:.25, b:-.3}), wp([-7, 15, 5], [.12, .8, .58], [2, 18, 9.5], {t:-.3, l:.14, g:[.2, -.4], b:-.6, m:1}), wp([-7, 15, 5], [.12, .8, .58], [2, 18, 9.3], {t:-.28, l:.12, g:[.2, -.38], b:-.5}), Sb],
+    [S0, wp([-6, 25, 0], [.1, .6, -.8], [4, 18, 6], {l:-.12, b:.2}), wp([-3, 19, 8], [0, .3, .95], [4, 16, 4], {l:.08}), wp([-2, 13, 9], [0, -.35, .94], [5, 15, 2], {l:.3, b:-1.4, g:[.45, -.35], m:1}), Sb]];
+  // the long staff (bo): hands a shoulder-width apart, the back hand drives
+  const L0 = {h:[-3, 14, 7], w:[0, .35, .94], two:5.5}, Lb = {...L0, b:-.2};
+  const ls = [
+    [L0, {h:[-5, 15, 2], w:[0, .2, .98], two:5.5, l:-.05, t:-.25}, {h:[-2, 16, 9.5], w:[0, .12, .99], two:5.5, l:.35, g:[.75, -.6], b:-1.3, t:.15, m:1}, {h:[-2, 16, 9.3], w:[0, .12, .99], two:5.5, l:.33, g:[.72, -.58], b:-1.2, t:.14}, Lb],
+    [L0, {h:[-6, 24, 1], w:[.4, .55, -.7], two:5, t:-.3, b:.2}, {h:[-1, 18, 8], w:[.35, .05, .93], two:5, l:.15, t:.15, g:[.4, -.3], b:-.5, m:1}, {h:[2, 11, 6], w:[.45, -.7, .55], two:5, l:.3, t:.35, b:-1, g:[.5, -.35]}, Lb],
+    [L0, {h:[-7, 12, 2], w:[-.8, -.3, -.5], two:5, t:-.5, b:-1}, {h:[-1, 11, 9], w:[.1, -.4, .9], two:5, b:-1.6, l:.25, g:[.5, -.4], m:1}, {h:[5, 11, 4], w:[.85, -.35, .35], two:5, t:.55, b:-1.4, g:[.45, -.35]}, Lb]];
+  // the bow: the left hand holds it out at the target, the right draws to the jaw, lets go, and goes on back
+  const B0 = {h:[-3, 15.5, 6], o:[4, 16.5, 7.5], w:null}, Bb = {...B0, b:-.2};
+  const bshot = (t = 0, l = 0, b = 0, hy = 0) => [B0, {h:[-1, 20 + hy, 6.5], o:[5, 20 + hy, 9.4], dr:.5, ar:1, t:t - .1, l, b}, {h:[-3.5, 21.5 + hy, 3], o:[5, 20.2 + hy, 9.6], dr:1, ar:1, t:t - .2, l, b, hd:-.04},
+    {h:[-7, 22 + hy, -1.5], o:[5, 20.2 + hy, 9.6], dr:0, t:t - .15, l, b}, Bb];
+  const bw = [bshot(), bshot(.4, .02, -.3), bshot(-.05, -.14, -1, .8)];
+  // the crossbow: stock at the shoulder, the cheek on it, the front hand under the bow; the shot kicks it up
+  const C0 = {h:[-1.5, 17.5, 5], o:[2, 17.5, 9.5], w:null}, Cb = {...C0, b:-.2};
+  const xs = (b = 0, l = 0) => [C0, {h:[-1, 19, 5], o:[2, 19, 9.6], hd:.05, b, l}, {h:[-1, 20.5, 4], o:[2.2, 21, 9], hd:.02, l:l - .12, b:b + .3, th:1}, {h:[-1, 19.5, 4.5], o:[2.1, 20, 9.3], l:l - .06, b, th:1}, Cb];
+  const xb = [xs(), xs(-.4, .04), xs(-1, .1)];
+  // muay thai: hands high at the face, the lead (left) jabs, the rear (right) crosses with the hips
+  const F0 = {h:[-3, 17.5, 8], o:[3, 17.5, 9], w:null, g:[.32, -.24], b:-.7, l:.06}, Fj = {...F0, o:[2.5, 18.5, 10.5], t:-.3, l:.14}, Fc = {...F0, h:[-1, 18.5, 10.5], t:.5, l:.18, g:[.4, -.5], m:1};
+  const ft = [[F0, Fj, F0, Fc, F0],
+    [F0, {...F0, t:.2, l:-.06, g:[.5, -.25], b:-.7}, {...F0, h:[-7, 12, -2], t:.55, l:-.14, g:[1.05, -.25], b:-1, m:1}, {...F0, h:[-7, 12, -1], t:.6, l:-.12, g:[.95, -.25], b:-.9}, F0],
+    [F0, {...F0, h:[-5, 16, 5], t:-.3, l:.1, b:-1}, {...F0, h:[-3, 23, 11], t:.5, l:.22, b:-.3, m:1}, {...F0, h:[-3, 23, 10.8], t:.52, l:.2, b:-.4}, F0]];
+  // bagh nakh: the claws rake down from high, one hand then the other, then both
+  const W0 = {h:[-4, 17, 7], o:[4, 18, 7.5], w:null, b:-.6, l:.12, g:[.35, -.25]};
+  const cl = [[W0, {...W0, h:[-6, 25, 3], t:-.3, b:-.2}, {...W0, h:[-2, 17, 9.5], t:.2, l:.25, m:1}, {...W0, h:[2, 10, 6], t:.4, l:.3, b:-1.2}, W0],
+    [W0, {...W0, o:[6, 25, 3], t:.3, b:-.2}, {...W0, o:[2, 17, 9.5], t:-.2, l:.25, m:1}, {...W0, o:[-2, 10, 6], t:-.4, l:.3, b:-1.2}, W0],
+    [W0, {...W0, h:[-6, 24, 2], o:[6, 24, 2], b:-.2, l:-.05}, {...W0, h:[-2, 16, 9.5], o:[2, 16, 9.5], l:.35, b:-1.4, g:[.6, -.45], m:1}, {...W0, h:[-2, 11, 7], o:[2, 11, 7], l:.4, b:-1.8, g:[.6, -.45]}, W0]];
+  // throwing stars: overhand by the ear, a backhand from across the body, two at once
+  const H0 = wp([-5, 15, 5], [0, .3, .95], [3, 16, 6]), Hb = {...H0, b:-.2};
+  const sh = [
+    [H0, wp([-7.5, 24, -1], [0, .5, .85], [4, 19, 8.5], {t:-.4, l:-.06, b:.2, s:.4}), wp([-3, 19, 9.5], [0, 0, 1], [4, 16, 4], {t:.3, l:.15, g:[.42, -.28], b:-.6, th:1, m:1}),
+      wp([2, 13, 7], [.3, -.6, .7], [5, 15, 2], {t:.38, l:.14, g:[.4, -.28], b:-.5, th:1}), Hb],
+    [H0, wp([4, 17, 3], [.6, .2, .7], [5, 15, 5], {t:.45, b:-.5, s:.4}), wp([-3, 17, 9.5], [0, 0, 1], [4, 15, 4], {t:-.1, l:.12, b:-.8, th:1}), wp([-8, 16, 4], [-.7, 0, .7], [4, 15, 4], {t:-.45, b:-.7, th:1, s:-.6}), Hb],
+    [H0, {h:[-7, 16, 0], w:[0, .2, .98], o:[7, 16, 0], t:-.1, b:-1.4, l:.2, g:[.5, -.4]}, {h:[-2, 16, 9.5], w:[0, 0, 1], o:[2, 16, 9.5], l:.36, b:-2.2, g:[.7, -.6], th:1, m:1}, {h:[-1, 14, 9], w:[0, -.2, .98], o:[1, 14, 9], l:.32, b:-2, g:[.65, -.58], th:1}, Hb]];
+  return {sw, gs, dg, td, kr, kn, ax, gx, st, ls, bw, xb, ft, cl, sh,
+    ready:{sw:R1, gs:G0, dg:D0, td:T0, kr:K0, kn:N0, ax:A0, gx:X0, st:S0, ls:L0, bw:B0, xb:C0, ft:F0, cl:W0, sh:H0}}; })();
+const WP_KIND = {sword:'sw', bsword:'sw', collar:'sw', gsword:'gs', dagger:'dg', tdagger:'td', ndagger:'kr', kunai:'kn', axe:'ax', maxe:'ax', gaxe:'gx', mgaxe:'gx',
+  staff:'st', estaff:'st', hstaff:'st', sstaff:'st', hexrod:'st', lstaff:'ls', bow:'bw', wbow:'bw', xbow:'xb', fist:'ft', kfist:'ft', glove:'ft', claw:'cl', catclaw:'cl', shuriken:'sh', moonstar:'sh'};
+/* which set a hero uses: the worn weapon's line, or the class's own weapon when none is worn */
+function wposeOf(cfg){ if (cfg.w365) return WP_KIND[cfg.w365.k] || null; const w = cfg.weapon;
+  if (w === 'sword') return cfg.spear || cfg.mace ? null : cfg.axe ? (cfg.twoHand ? 'gx' : 'ax') : cfg.twoHand ? 'gs' : 'sw';
+  if (w === 'dagger') return cfg.katana ? null : cfg.claw ? 'cl' : cfg.offWeapon ? 'td' : 'dg';
+  if (w === 'staff') return cfg.twoHand ? 'ls' : 'st'; if (w === 'bow') return cfg.xbow ? 'xb' : 'bw';
+  if (w === 'fist') return cfg.fistClaw || cfg.w365f && /claw/.test(cfg.w365f.k) ? 'cl' : 'ft'; if (w === 'shuriken') return cfg.kunai ? 'kn' : 'sh'; return null; }
+function wposeApply(P, k){ if (!k) return P;
+  P.ik = {h:k.h, w:k.w, o:k.o, two:k.two, w2:k.w2}; P.wRoll = 0; P.gripUp = false;
+  P.lean = k.l || 0; P.twist = k.t || 0; P.sway = k.s || 0; P.bob = k.b || 0; P.legL = k.g ? k.g[0] : .2; P.legR = k.g ? k.g[1] : -.15; P.liftL = P.liftR = 0;
+  if (k.hd != null) P.head = k.hd; if (k.m != null) P.mouth = k.m; P.thrown = !!k.th; P.draw = k.dr || 0; P.arrow = !!k.ar;
+  return P; }
 function humanPose(act, f, n, weapon, wk = {}){
   const P = {bob:0, legL:0, legR:0, liftL:0, liftR:0, armL:.1, armR:.1, outL:.16, outR:.16, elbL:.28, elbR:.28, lean:0, twist:0, hipX:0, fall:0, wpn:1.7,
     eyes:'open', sit:false, spin:0, draw:0, glow:0, ring:-1, mouth:0, kneel:0, head:0, sway:0, aura:-1, sparks:-1, lasso:null, ride:null, tuck:0, roll:0, noWeapon:false, breath:0};
@@ -1289,6 +1420,10 @@ function drawHuman(cx, cfg, P){
     cap(cx, el, hand, 2.1, 1.9, M[cfg.forearm || cfg.skinM || 'skin'], cfg.wrap ? {tex:(n, lo, q, t) => (t > .42 && t < .9 ? {m:M[cfg.wrap]} : undefined)} : {});
     G(); ell(cx, hand, cfg.handWrap ? 2.4 : 2.2, cfg.handWrap ? 2.4 : 2.2, M[cfg.handWrap || cfg.skinM || 'skin'], {});
     handShape(hand, nrm([hand[0] - el[0], hand[1] - el[1], hand[2] - el[2]]), side);
+    { const fd = nrm([hand[0] - el[0], hand[1] - el[1], hand[2] - el[2]]);
+      if (cfg.glove){ G(); ell(cx, add(hand, mul(fd, .4)), 3.5, 3.2, M[cfg.glove], {tex:n => (n[1] > .55 ? {dt:-1} : undefined)}); G(); cap(cx, add(hand, mul(fd, -1.6)), add(hand, mul(fd, -.6)), 2.4, 2.4, M[cfg.gloveCuff], {}); }
+      if (cfg.w365f && typeof WPN365 !== 'undefined'){ const sd2 = nrm(Math.abs(fd[1]) > .9 ? [1, 0, 0] : [-fd[1], fd[0], 0]), k = cfg.w365f.k, s = k === 'claw' ? .56 : k === 'catclaw' ? .48 : k === 'fist' ? .36 : .42;
+        w365Draw(cx, WPN365.parts(k, cfg.w365f.t), w365Frame(add(hand, mul(fd, k === 'claw' ? 1.2 : k === 'fist' ? .9 : -.2)), fd, mul(sd2, side), s), s, G, {th:.42, solid:1.1}); } }
     return {hand, dir:nrm([hand[0] - el[0], hand[1] - el[1], hand[2] - el[2]])};
   };
   const wRot = v => (P.wRoll ? rotZ(v, P.wLeft ? -P.wRoll : P.wRoll) : v);   // (v210) a weapon cocked out to the side (a wind-up beside the head)
@@ -1296,7 +1431,20 @@ function drawHuman(cx, cfg, P){
     return add(el, upper(rotX(rotZ([0, -3.8, 0], side * out * .6), -(pitch + elb)))); };
   const grip2 = !P.noWeapon && !ride && !cfg.sheathed && (cfg.twoHand || cfg.katana) && (cfg.weapon === 'sword' || cfg.weapon === 'staff' || cfg.weapon === 'dagger') && !(cfg.weapon === 'staff' && P.ring >= 0);
   let AR, AL;
-  if (grip2){
+  // (v365) a pose from WPOSE: where the weapon hand goes and where the weapon points (in the torso's frame, the right hand;
+  // mirrored for the left), the other hand on the grip behind it (two) or at its own place (o); the arms reach there
+  // a hand never goes inside the big chibi head: a target there moves out to the head's side or front (a guard at the face
+  // or a bow drawn to the cheek sit just outside it, where they can be seen)
+  const outHead = v => { const d = [v[0], v[1] - 28.4, v[2] - .4], L = Math.hypot(...d), R0 = 12; if (L >= R0 || v[1] < 17) return v; const k = R0 / (L || 1); return [d[0] * k, Math.max(17, d[1] * k + 28.4), d[2] * k + .4]; };
+  if (P.ik){ const I = P.ik, mr = P.wLeft ? -1 : 1, T = v => { const u = outHead(v); return lean([hipC[0] + u[0] * mr, u[1] + B, u[2]]); }, Dv = v => nrm(upper([v[0] * mr, v[1], v[2]])), sm = P.wLeft ? 1 : -1;
+    let main = T(I.h); const wd = I.w ? Dv(I.w) : null; let off = I.two && wd ? add(main, mul(wd, -I.two)) : I.o ? T(I.o) : null;
+    // both hands on one grip: the grip comes in toward the middle of the chest until both arms reach it (short chibi arms)
+    if (I.two && wd){ const shM = lean([hipC[0] + sm * 6.0 * (cfg.slim || 1), 19.4 + B, 0]), shO = lean([hipC[0] - sm * 6.0 * (cfg.slim || 1), 19.4 + B, 0]), mid = T([0, 16, 6]), m0 = main;
+      for (const k of [0, .12, .24, .36, .5, .65, .8, 1]){ main = lerp3(m0, mid, k); off = add(main, mul(wd, -I.two)); if (Math.hypot(...add(off, mul(shO, -1))) <= 9.4 && Math.hypot(...add(main, mul(shM, -1))) <= 9.4) break; } }
+    const A1 = armTo(sm, main), A2 = off ? armTo(-sm, off) : (P.wLeft ? arm(-1, P.armR, P.outR, P.elbR) : arm(1, P.armL, P.outL, P.elbL));
+    if (P.wLeft){ AL = A1; AR = A2; } else { AR = A1; AL = A2; }
+    P.wdirIK = wd; P.wdirIK2 = I.w2 ? Dv(I.w2) : null; }
+  else if (grip2){
     const wa = P.wLeft ? P.armL + P.elbL * .7 : P.armR + P.elbR * .7, wd = nrm(upper(wRot(rotX([0, -1, 0], -(wa + P.wpn - .1)))));
     // the weapon hand keeps its pose but is drawn in toward the front of the body, so the other hand can close on the
     // hilt just below it: both hands on the grip, like a real two-handed hold
@@ -1650,12 +1798,12 @@ function drawHuman(cx, cfg, P){
   // weapon follows the forearm
   if (!P.noWeapon && !stow){
     const wa = P.wLeft ? P.armL + P.elbL * .7 : P.armR + P.elbR * .7;
-    P.wdir = nrm(upper(wRot(rotX([0, -1, 0], -(wa + P.wpn - .1)))));
+    P.wdir = P.wdirIK || nrm(upper(wRot(rotX([0, -1, 0], -(wa + P.wpn - .1)))));
     drawWeapon(cx, cfg.weapon, P, P.wLeft ? handL : handR, P.wLeft ? handR : handL, () => (cx.gid = gid++), cfg);
   }
   // a second one-handed weapon in the free hand
   if (cfg.offWeapon && !P.noWeapon && !stow && !cfg.twoHand){ const wa2 = P.wLeft ? P.armR + P.elbR * .7 : P.armL + P.elbL * .7, wd0 = P.wdir;
-    P.wdir = nrm(upper(rotX([0, -1, 0], -(wa2 + P.wpn * .6 - .1)))); drawWeapon(cx, cfg.weapon, P, P.wLeft ? handR : handL, P.wLeft ? handL : handR, () => (cx.gid = gid++), {...cfg, wTier:cfg.offTier ?? cfg.wTier, w365:cfg.w365off || cfg.w365}); P.wdir = wd0; }
+    P.wdir = P.wdirIK2 || nrm(upper(rotX([0, -1, 0], -(wa2 + P.wpn * .6 - .1)))); drawWeapon(cx, cfg.weapon, P, P.wLeft ? handR : handL, P.wLeft ? handL : handR, () => (cx.gid = gid++), {...cfg, wTier:cfg.offTier ?? cfg.wTier, w365:cfg.w365off || cfg.w365}); P.wdir = wd0; }
   // a shield on the free hand (only beside a one-handed weapon): rim behind, face in front, a boss in the middle
   if (cfg.shield && !P.noWeapon && !stow && !cfg.twoHand){ const sh = cfg.shield, side = P.wLeft ? -1 : 1, c = add(P.wLeft ? handR : handL, [side * 2.0, 1.6, 1.6]), big = sh[3] || 1;
     G(); ell(cx, c, 5.3 * big, 6.3 * big, M[sh[0]], {rz:1.2, dz:-.6});
@@ -1987,7 +2135,12 @@ function w365Melee(cx, w, P, hR, G, cfg){ const ww = cfg.w365, ps = WPN365.parts
   if (w === 'staff' && P.ring >= 0) dir = nrm([0, 1, .25]);
   const len = ((w === 'sword' ? 17 : w === 'staff' ? 20 : 9.5) + wtc * (w === 'sword' ? .7 : w === 'staff' ? .5 : .3)) * (w === 'sword' ? (two ? 1.45 : .88) : w === 'staff' ? (two ? .86 : .5) : 1) * WPN_BIG * (w === 'dagger' ? 1.15 : 1);
   const axe = /axe$/.test(ww.k), reach = axe ? len * AXE_K[two ? 1 : 0] * (two ? .8 : .7) + 3 : w === 'staff' ? (two && !(P.ring >= 0) ? (len + 6) * .56 : len) + 2 : w === 'dagger' ? len * 1.15 + 1 : ww.k === 'kunai' ? (9.5 + wtc * .3) * WPN_BIG + 1 : len + 1;
-  const ym = w365Ymin(ps), s = reach / Math.max(4, -ym), O = add(hR, mul(dir, .2)), wv = w365Across(cx, O, dir), map = w365Frame(O, dir, wv, s);
+  const ym = w365Ymin(ps), s = reach / Math.max(4, -ym), O = add(hR, mul(dir, .2)), wv = w365Across(cx, O, dir), map0 = w365Frame(O, dir, wv, s);
+  // (v365) behind the hand a grip is about two hands long at this size (a real dha's hilt is a third of the sword, which at a
+  // chibi's scale was longer than the arm); the blade or head keeps its true size, the icon keeps the true proportions
+  let yM = 0; for (const p of ps){ if (p.pts) for (const q of p.pts) yM = Math.max(yM, q[1]); if (p.a) yM = Math.max(yM, p.a[1] + p.r0, p.b[1] + p.r1); if (p.c && p.k !== 'svg') yM = Math.max(yM, p.c[1] + (p.ry || p.rx || p.r || 0)); }
+  const HL = {sword:5, bsword:5.4, collar:4.6, gsword:7.6, dagger:3.6, tdagger:3.4, ndagger:3.4, kunai:3.6, axe:5.5, maxe:5.5, gaxe:8, mgaxe:8}[ww.k], hk = HL && yM * s > HL ? HL / (yM * s) : 1;
+  const map = hk < 1 ? (x, y) => map0(x, y > 0 ? y * hk : y) : map0;
   (cx.wsegs || (cx.wsegs = [])).push(w === 'staff' || axe ? [proj(cx, map(0, ym * .78)), proj(cx, map(0, ym))] : [proj(cx, map(0, -1.4)), proj(cx, map(0, ym))]);
   w365Draw(cx, ps, map, s, G, {th:.32, solid:.62}); return true; }
 function w365Bow(cx, c, up, out, P, pull, G, cfg, drawString){ const ww = cfg.w365, ps = WPN365.parts(ww.k, ww.t), s = 10 * WPN_BIG / 17 * (ww.k === 'wbow' ? 1.1 : 1);
@@ -2616,6 +2769,12 @@ function renderFrame(kind, key, act, dir, f, K = kOf(kind, key)){
     else if (act === 'attack' && cfg.axe && cfg.weapon === 'sword') P = axeChop1(P, f);
     else if (act === 'attack' && cfg.spear && cfg.weapon === 'sword') P = spearThrust(P, f);
     else if (act === 'attack' && cfg.mace && cfg.weapon === 'sword') P = maceSmash(P, f);   // (v210) a hand axe chops down at a slant
+    // (v365) each weapon type's own blows (WPOSE): the plain attack is the first, the combo's blows 1–3; the bow line's skill/
+    // combo flags (glow, sparks) stay as the class set them
+    { const wk5 = wposeOf(cfg), set = wk5 && WPOSE[wk5], cm = /^c_[a-z]+([123])$/.exec(act), bi = act === 'attack' ? 0 : cm ? +cm[1] - 1 : -1;
+      if (set && bi >= 0 && set[bi] && set[bi][f]) P = wposeApply(P, set[bi][f]);
+      else if (set && act === 'idle' && (wk5 === 'gs' || wk5 === 'gx' || wk5 === 'ls' || wk5 === 'xb' || wk5 === 'ft' || wk5 === 'cl')){ const r = WPOSE.ready[wk5], br = Math.sin(f / A.n * Math.PI * 2);
+        const k = {...r, h:[r.h[0], r.h[1] + br * .25 - .6, r.h[2] - .8], o:r.o ? [r.o[0], r.o[1] + br * .25 - .6, r.o[2] - .8] : undefined, b:P.bob, g:[.15, -.1], l:.02}; P = wposeApply(P, k); P.breath = br * .25; } }
     if (ONE_HAND.includes(cfg.weapon) && !cfg.twoHand && DAGGER_LEFT.includes(dir)) P = mirrorArms(P);   // one-handed weapons are carried in the hand the camera can see
     drawHuman(cx, cfg, P);
     const img = finish(F, K);

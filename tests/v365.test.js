@@ -19,7 +19,8 @@ test('v365: every weapon line has its design, the bag shows it and the hero hold
       for (const k of WPN365.KINDS) for (const t of [0, 4, 8, 12]){ const id = `w_${k}${t}`, key = SPR.heroKey(JOB[k], {weapon:id}), c = SPR.CHARS[key];
         const fistLine = /^(fist|kfist|claw|catclaw)$/.test(k), ok = k === 'glove' ? /^w5/.test(c.glove || '') && c.w365 && c.w365.t === t : c.w365 && c.w365.k === k && c.w365.t === t && (!fistLine || c.w365f);
         if (!ok) out.heroOff.push(id);
-        try { const sh = SPR.sheet('char', key); SPR.ensure(sh, 'attack', 1); SPR.ensure(sh, 'idle', 0); } catch (e){ out.drawErr.push(id + ': ' + e.message); } }
+        try { const sh = SPR.sheet('char', key); SPR.ensure(sh, 'attack', 1); SPR.ensure(sh, 'idle', 0);
+          const ch = jobChain(JOB[k]); for (const a of (CB329.lines[ch[1] || ch[0]] || [])) if (t === 8) SPR.ensure(sh, a, 2); } catch (e){ out.drawErr.push(id + ': ' + e.message); } }   // (v365) each weapon type's three blows
       // stowed on the back (out of combat) draws too
       try { const key = SPR.heroKey('ranger', {weapon:'w_xbow6'}, {sex:'m', hair:0, sh:1}); const sh = SPR.sheet('char', key); SPR.ensure(sh, 'idle', 1); } catch (e){ out.drawErr.push('stowed: ' + e.message); }
       return out; }, {JOB});
