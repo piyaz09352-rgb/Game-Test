@@ -152,10 +152,12 @@ async function playInPage(p, simMin){
       for (let s2 = 0; s2 < 150; s2++){
         if (P.dead){ why = 'died'; break; }
         if (!S.guide || !qgGoal()){ got = true; break; }   // the goal ended (done, handed in)
-        tg = qgTarget(); if (!tg){ why = 'no-target'; break; }
+        tg = qgTarget(); if (!tg){ why = 'no-target'; break; } if (tg.danger) out.guideDanger = (out.guideDanger || 0) + 1;
         if (tg.here){ why = 'only-a-sign'; break; }   // on the goal's map with nothing to point at
         const G = qgGoal(), mapB = MAP_ID; P.target = null; P.pending = null;
-        if (G.map !== MAP_ID){ P.tx = tg.x; P.ty = tg.y; run(1); if (typeof LD !== 'undefined' && LD.busy) await loadingWait(); await realWait(5);
+        if (G.map !== MAP_ID && tg.warp != null){ out.guideWarps = (out.guideWarps || 0) + 1;   // (v357) the shortcut: walk to the warper, then warp like a player
+          if (Math.hypot(P.x - tg.x, P.y - tg.y - 20) < 110){ warpTo(tg.warp); await loadingWait(); hops++; best = 1e9; prog = s2; continue; } P.tx = tg.x; P.ty = tg.y + 20; run(1); }
+        else if (G.map !== MAP_ID){ P.tx = tg.x; P.ty = tg.y; run(1); if (typeof LD !== 'undefined' && LD.busy) await loadingWait(); await realWait(5);
           if (MAP_ID !== mapB){ hops++; best = 1e9; prog = s2; if (hops > 14){ why = 'too-many-maps'; break; } continue; } }
         else { const d = Math.hypot(P.x - tg.x, P.y - tg.y); if (d < (G.hunt ? 260 : 90)){ got = true; break; } P.tx = tg.x; P.ty = tg.y + 10; run(1); }
         const d = Math.hypot(P.x - tg.x, P.y - tg.y); if (d < best - 4){ best = d; prog = s2; } else if (s2 - prog > 30){ why = 'no-progress'; break; } }
@@ -366,7 +368,7 @@ function report(rows, mins){
   for (const k of [...new Set(ok.map(r => r.kind))]){ const a = ok.filter(r => r.kind === k), d1 = a.reduce((s, r) => s + (r.dodges || 0), 0), d2 = a.reduce((s, r) => s + (r.dodgeMiss || 0), 0); if (d1 + d2) L.push(`  - ${k}: หลบ ${d1} · พลาด ${d2} (${Math.round(d1 / (d1 + d2) * 100)}%)`); }
   const ch = ok.reduce((a, r) => a + (r.challenges || 0), 0), cc = ok.reduce((a, r) => a + (r.challengeClears || 0), 0); if (ch) L.push('', '## ดันเจียนขั้นท้าทาย', '', `- ลง ${ch} รอบ · ผ่าน ${cc} (บอทลงคนเดียวไม่มีปาร์ตี้ 4 นาที — ไม่ผ่านเป็นเรื่องปกติ ตรวจเฉพาะว่าระบบทำงานถูก)`);
   // (v357) the quest guide
-  { const gs = ok.reduce((a, r) => a + (r.guides || 0), 0), gk = ok.reduce((a, r) => a + (r.guideOk || 0), 0); if (gs){ L.push('', '## นำทางเควสต์ (แตะบรรทัดเควสต์บนการ์ด)', '', `- บอทแตะนำทาง ${gs} ครั้ง · ไปถึง ${gk} (${Math.round(gk / gs * 100)}%)`);
+  { const gs = ok.reduce((a, r) => a + (r.guides || 0), 0), gk = ok.reduce((a, r) => a + (r.guideOk || 0), 0); if (gs){ L.push('', '## นำทางเควสต์ (แตะบรรทัดเควสต์บนการ์ด)', '', `- บอทแตะนำทาง ${gs} ครั้ง · ไปถึง ${gk} (${Math.round(gk / gs * 100)}%) · ใช้ทางลัดวาร์ป ${ok.reduce((a, r) => a + (r.guideWarps ? 1 : 0), 0)} บอท · เจอป้ายเตือนแมพอันตราย ${ok.reduce((a, r) => a + (r.guideDanger ? 1 : 0), 0)} บอท`);
       const fails = ok.flatMap(r => (r.sys || []).filter(x => /^guide-/.test(x.k)).map(x => ({...x, bot:r.id}))); for (const f of fails.slice(0, 20)) L.push(`  - บอท #${f.bot} ${f.k}: ${JSON.stringify(f.d || f).slice(0, 220)}`); } }
   return L.join('\n') + '\n';
 }

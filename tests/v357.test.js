@@ -44,3 +44,24 @@ test('v357: hidden empty slots, glowing when a skill waits; tutorial strip; gold
     assert.deepStrictEqual(errors, []);
   } finally { await close(); }
 });
+
+test('v357: the quest guide warns before a land far above the hero, and offers the warp when the way is long', { skip, timeout: 180000 }, async () => {
+  const { page, errors, close } = await openGame({ width: 1366, height: 768 });
+  try {
+    await enterWorld(page, 'Gq', 'v357_guide');
+    const r = await page.evaluate(async () => { S.tut = { done: true, i: 99 }; const out = {}, q = qState();
+      // the warp: a chapter 4+ lands away whose land the hero has seen, with the fare in the purse
+      const far = QUESTS.find(x => x.map !== 0 && h357Hops(0, x.map) >= 4); q.active = far.id; q.prog = {}; S.visited = { 0: 1, [far.map]: 1 }; S.bia = 1e6; S.lvl = 12; S.guide = { kind: 'main' };
+      const t1 = qgTarget(), k = NPCS.find(n => n.id === 'boatman' || n.id === 'warp'); out.warp = !!t1 && t1.warp === far.map && !!k && Math.hypot(t1.x - k.x, t1.y + 20 - k.y) < 2;
+      S.bia = 0; const t0 = qgTarget(); out.noFare = !!t0 && !t0.warp;   // no fare: the gates
+      // the warning: on a map whose next land toward the goal is far above a Lv 1 hero
+      let pair = null; for (const a of MAPS){ if (!a.links || a.town || a.id === 0) continue; for (const d in a.links){ const b = MAPS[a.links[d]]; if (b && !b.town && b.lv && b.lv[0] >= 30 && QUESTS.some(x => x.map === b.id)){ pair = [a.id, b.id]; break; } } if (pair) break; }
+      loadMap(pair[0]); await new Promise(r => setTimeout(r, 1500)); q.active = QUESTS.find(x => x.map === pair[1]).id; S.visited = {}; S.lvl = 1; S.bia = 0;
+      const t2 = qgTarget(); out.danger = !!t2 && t2.danger && /⚠/.test(t2.label) && t2.label.includes(String(MAPS[pair[1]].lv[0]));
+      S.lvl = MAPS[pair[1]].lv[0]; const t3 = qgTarget(); out.calm = !!t3 && !t3.danger;
+      return out; });
+    assert.ok(r.warp, 'a long way and a seen land: the arrow leads to the warper'); assert.ok(r.noFare, 'no fare: the gates as before');
+    assert.ok(r.danger, 'a gate into a land far above: the arrow warns with its levels'); assert.ok(r.calm, 'at the right level: no warning');
+    assert.deepStrictEqual(errors, []);
+  } finally { await close(); }
+});

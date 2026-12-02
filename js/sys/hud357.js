@@ -71,3 +71,24 @@ if (typeof renderSettings === 'function'){ const _rs = renderSettings;
       row.insertAdjacentHTML('afterend', `<label class="set"><span><b>${L('ขนาดตัวอักษร', 'Text size')}</b><small>${L('ขยายเฉพาะตัวหนังสือ (การ์ด ปุ่ม หน้าต่าง) สนามยังกว้างเท่าเดิม', 'Bigger lettering only (cards, buttons, windows) — the field stays as wide')}</small></span>
         <select id="set-textSize" data-set="textSize">${o(1, L('ปกติ', 'Normal'))}${o(1.18, L('ใหญ่', 'Large'))}${o(1.36, L('ใหญ่มาก', 'Very large'))}</select></label>`); } catch (e) {} return r; }; }
 if (typeof applySettings === 'function'){ const _as = applySettings; applySettings = function(){ const r = _as.apply(this, arguments); setTimeout(() => { try { uzPass(); if (typeof layoutHud === 'function') layoutHud(); } catch (e) {} }, 120); return r; }; }
+
+/* 5. The quest guide (js/ui/qguide218.js, js/ui/qnav356.js) — two more things a player needs on the way:
+      · a warning before a gate into a land far above the hero's level (the next map's monsters start 9+ levels higher):
+        «⚠ อันตราย Lv 45–60» on the arrow — nothing is made easier, the danger is only said out loud;
+      · a shortcut: when the way is 3 maps or more and the hero has been to the goal's land (or a land next to it) and
+        can pay the fare, the arrow leads to the shrine keeper (ตาพุ่ม in Aren) and says where to warp. */
+function h357Hops(from, to){ if (from === to) return 0; const d = {[from]:0}, q = [from];
+  while (q.length){ const a = q.shift(); for (const k in (MAPS[a] && MAPS[a].links) || {}){ const b = MAPS[a].links[k]; if (b in d) continue; d[b] = d[a] + 1; if (b === to) return d[b]; q.push(b); } } return 99; }
+function h357WarpTo(goal){   // the best land to warp to: the goal itself, else a visited land next to it
+  if (!S.visited) return null; const ok = id => S.visited[id] && id !== MAP_ID && (S.bia || 0) >= warpFee(id);
+  if (ok(goal)) return goal; let best = null, bh = 9; for (const k in MAPS[goal].links || {}){ const id = MAPS[goal].links[k]; if (ok(id) && h357Hops(id, goal) < bh){ bh = 1; best = id; } } return best; }
+{ const _t = qgTarget;
+  qgTarget = function(){ const t = _t.apply(this, arguments); if (!t || t.here) return t;
+    try { const G = qgGoal(); if (!G || G.map === MAP_ID || (typeof DG !== 'undefined' && DG.active)) return t;
+      // the shortcut first
+      if (h357Hops(MAP_ID, G.map) >= 3){ const w = h357WarpTo(G.map), keeper = w != null && NPCS.find(n => n.id === 'warp' || n.id === 'boatman');
+        if (keeper) return {x:keeper.x, y:keeper.y - 20, warp:w, label:L(`วาร์ปไป${MAPS[w].name} (${warpFee(w).toLocaleString()} เบี้ย) · คุยกับ${MAP_ID === 0 ? 'ตาพุ่ม' : 'ผู้เฝ้าศาล'}`, `Warp to ${MAPS[w].en} (${warpFee(w).toLocaleString()}) · talk to the ${MAP_ID === 0 ? 'warper' : 'shrine keeper'}`)}; }
+      // the next gate: a warning when the land behind it is far above the hero
+      const hop = qgNextHop(MAP_ID, G.map), mp = hop != null && MAPS[hop];
+      if (mp && mp.lv && !mp.town && mp.lv[0] > S.lvl + 8) return {...t, danger:true, label:`⚠ ${L('อันตราย', 'Danger')} Lv ${mp.lv[0]}–${mp.lv[1]} · ${t.label}`};
+    } catch (e) {} return t; }; }
