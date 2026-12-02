@@ -167,7 +167,7 @@ function updTarget(){
     // (v101) EXP by level gap: shown only when it is not 100%, green above, red below
     const gx = typeof expGap === 'function' ? expGap(d.lvl) : 1;
     el('tMeta').innerHTML = `${escH(`${elemName(d.elem)} · ${L(SIZE_TH[d.size], SIZE_EN[d.size])} · ${L(RACE_TH[d.race], RACE_EN[d.race])}`)}${gx !== 1 ? ` · <span class="tgx ${gx > 1 ? 'up' : 'down'}">EXP ${gx > 1 ? '+' : '−'}${Math.round(Math.abs(gx - 1) * 100)}%</span>` : ''}`;
-    el('tEm').textContent = `WPN ${Math.round(em * 100)}%`; el('tEm').style.color = em > 1 ? '#9ff0c8' : em < 1 ? '#ff9a8f' : '#a39cb8';
+    el('tEm').textContent = `⚔${em > 1 ? '▲' : em < 1 ? '▼' : ''}${Math.round(em * 100)}%`; el('tEm').title = L('ดาเมจอาวุธต่อตัวนี้', 'Weapon damage vs this target');   // (v356) shorter (the name was cut) and ▲▼ besides the colour el('tEm').style.color = em > 1 ? '#9ff0c8' : em < 1 ? '#ff9a8f' : '#a39cb8';
     box.classList.toggle('boss', !!d.boss); box.title = MOB_LORE[m.type] ? L(...MOB_LORE[m.type]) : '';   // field note on hover
     el('tG').style.transition = 'none'; el('tG').style.width = (clamp(m.hp / m.maxhp, 0, 1) * 100) + '%'; void el('tG').offsetWidth; el('tG').style.transition = '';
   }
