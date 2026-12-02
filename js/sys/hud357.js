@@ -95,3 +95,19 @@ function h357WarpTo(goal){   // the best land to warp to: the goal itself, else 
 // guiding while Auto is on: Auto keeps hunting where it is and never walks through a gate by itself — say so once
 document.addEventListener('click', e => { if (!(e.target.closest && e.target.closest('#goal [data-qgo]'))) return;
   setTimeout(() => { try { if (S.guide && typeof BOT !== 'undefined' && BOT.on) toast(L('Auto ยังล่าอยู่ที่เดิม · ปิด Auto แล้วเดินตามลูกศร (หรือใช้ «ออโต้เควสต์» ในหน้าต่างเควสต์)', 'Auto keeps hunting here · turn Auto off and follow the arrow (or use «Auto quest» in the Quest window)')); } catch (x) {} }, 900); });
+/* 6. The shop orb (the coin shop's own button, #cshBtn, standing in the first tile's place) did not match its three
+      neighbours: 3 px of old padding made it 48 px instead of 42, so it stood taller, its name sat lower than theirs, and
+      the coin count fell onto the name. Now the same orb as the others — 42 px, the gold ring, the gold glyph — the name
+      on the same line, and the count a small pill on its top-right corner (where the others wear their red dot). */
+{ const st = document.createElement('style'); st.textContent = `
+  html:is(#h357#h357#h357, html) body #ui#ui.ui.h6 #cshBtn#cshBtn{ gap:3px !important; width:50px !important; }
+  html:is(#h357#h357#h357, html) body #ui#ui.ui.h6 #cshBtn#cshBtn > i{ box-sizing:border-box !important; width:42px !important; height:42px !important; padding:0 !important; margin:0 !important; top:auto !important;
+    font-size:21px !important; color:#ffe08a !important; -webkit-text-fill-color:#ffe08a !important; text-shadow:0 0 4px rgba(240,190,80,.55) !important;
+    background:radial-gradient(circle at 50% 30%, rgba(60,50,120,.9), rgba(14,10,34,.9)) padding-box, linear-gradient(135deg, #fff1c2, #e0aa45 45%, #b9822a 70%, #ffe7a3) border-box !important;
+    border:2px solid transparent !important; box-shadow:0 0 12px rgba(240,190,80,.55), 0 4px 10px rgba(0,0,0,.45) !important; }
+  html:is(#h357#h357#h357, html) body #ui#ui.ui.h6 #cshBtn#cshBtn > i::after, html:is(#h357#h357#h357, html) body #ui#ui.ui.h6 #cshBtn#cshBtn > i::before{ display:none !important; }   /* the old coin-shop halo (a faint 54 px circle) */
+  html:is(#h357#h357#h357, html) body #ui#ui.ui.h6 #cshBtn#cshBtn > span{ margin:0 !important; padding:0 !important; color:#fff !important; -webkit-text-fill-color:#fff !important; opacity:1 !important; font:800 11px/1.1 system-ui, sans-serif !important; text-shadow:0 0 6px rgba(240,190,80,.55), 0 1px 2px rgba(0,0,0,.95) !important; }
+  html:is(#h357#h357#h357, html) body #ui#ui.ui.h6 #cshBtn#cshBtn > b{ position:absolute !important; top:-4px !important; right:-6px !important; left:auto !important; bottom:auto !important; transform:none !important;
+    min-width:0 !important; height:15px !important; padding:0 5px !important; border-radius:8px !important; font:800 10px/15px system-ui, sans-serif !important;
+    color:#3e2204 !important; -webkit-text-fill-color:#3e2204 !important; background:linear-gradient(180deg, #fff0bd, #f5c955 52%, #d99a2b) !important; border:1px solid #fff6dc !important; box-shadow:0 0 6px rgba(240,190,80,.8) !important; }`;
+  document.head.appendChild(st); }
