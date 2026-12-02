@@ -97,3 +97,19 @@ setInterval(() => { try { h359Corners(); } catch (e) {} }, 1000); setTimeout(() 
   ${P} #charCard > .h359c{ inset:1px 1px 1px 30px !important; }   /* the portrait covers the left end */
   ${P} #ui.ui.h6 #mapCard.folded > .h359c, ${P} [hidden] > .h359c{ display:none !important; }`;
   document.head.appendChild(st); }
+
+/* the bag («แล้วในกระเป๋าละ»): the equipment ring sat in a lavender-and-sky glow (the v328 palette) with pastel rings;
+   the bag's tiles were flat cream. Now the ring glows warm gold, each worn-piece badge wears a carved gold rim (its slot
+   colour stays as the inner ring, its rarity as before), the bag tiles are small carved boxes — a gold edge, a light top
+   lip, a soft shade inside — empty ones quieter, and the category list has fine gold rules between its rows. */
+{ const B = 'html:is(#h359#h359#h359#h359, html) body.h6w #ui#ui#ui', st = document.createElement('style'); st.textContent = `
+  ${B} .eqdoll2.e6, ${B} .eqdoll2.e6 > .eqstage{ background:radial-gradient(circle at 50% 46%, rgba(255,255,255,.96) 0, rgba(255,248,228,.9) 20%, rgba(246,214,140,.42) 42%, rgba(236,196,110,.14) 62%, rgba(250,240,220,0) 76%) !important; }
+  ${B} #pane-equip .eqdoll2.e6 .eqsl, ${B} .eqdoll2.e6 .eqsl{ box-shadow:0 0 0 2px #fff6dc, 0 0 0 4.5px #c8922e, 0 0 0 5.5px rgba(90,54,6,.85), 0 6px 12px rgba(70,40,10,.32) !important; }
+  ${B} .eqdoll2.e6 .eqsl .eqbox{ background:radial-gradient(circle at 38% 30%, #fffdf6, #fbefd2 60%, #f0dcae) !important; }
+  ${B} .bslot{ border:1px solid #c8922e !important; background:radial-gradient(circle at 50% 30%, #fffdf7, #fbecc8 72%, #f3d9a4) !important;
+    box-shadow:inset 0 1px 0 #fff, inset 0 -3px 6px rgba(150,100,40,.16), 0 2px 4px rgba(120,80,30,.2) !important; }
+  ${B} .bslot.empty{ border:1px solid rgba(214,180,112,.7) !important; background-color:#fbf3e0 !important; box-shadow:inset 0 2px 5px rgba(150,100,40,.14), inset 0 -1px 0 rgba(255,255,255,.8) !important; opacity:.85; }
+  ${B} .bslot:not(.empty):hover{ box-shadow:inset 0 1px 0 #fff, inset 0 -3px 6px rgba(150,100,40,.16), 0 0 0 2px rgba(240,190,80,.7), 0 3px 8px rgba(120,80,30,.3) !important; }
+  ${B} #pane-equip .eqdoll2.e6::before{ background:conic-gradient(from -90deg, #ffe7a3, #d9a43a, #fff4cf, #b9822a, #f0c058, #fff4cf, #b9822a, #ffe7a3) border-box !important; opacity:.8 !important; }   /* the ring joining the badges: gold (was a rainbow of the slot colours) */
+  ${B} .bagtab:not(.on) + .bagtab:not(.on){ border-top:1px solid rgba(200,156,72,.28) !important; }`;
+  document.head.appendChild(st); }
