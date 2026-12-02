@@ -97,3 +97,46 @@ setInterval(() => { try { h359Corners(); } catch (e) {} }, 1000); setTimeout(() 
   ${P} #charCard > .h359c{ inset:1px 1px 1px 30px !important; }   /* the portrait covers the left end */
   ${P} #ui.ui.h6 #mapCard.folded > .h359c, ${P} [hidden] > .h359c{ display:none !important; }`;
   document.head.appendChild(st); }
+
+/* the bag («แล้วในกระเป๋าละ»): the equipment ring sat in a lavender-and-sky glow (the v328 palette) with pastel rings;
+   the bag's tiles were flat cream. Now the ring glows warm gold, each worn-piece badge wears a carved gold rim (its slot
+   colour stays as the inner ring, its rarity as before), the bag tiles are small carved boxes — a gold edge, a light top
+   lip, a soft shade inside — empty ones quieter, and the category list has fine gold rules between its rows. */
+{ const B = 'html:is(#h359#h359#h359#h359, html) body.h6w #ui#ui#ui', st = document.createElement('style'); st.textContent = `
+  ${B} .eqdoll2.e6, ${B} .eqdoll2.e6 > .eqstage{ background:radial-gradient(circle at 50% 46%, rgba(255,255,255,.96) 0, rgba(255,248,228,.9) 20%, rgba(246,214,140,.42) 42%, rgba(236,196,110,.14) 62%, rgba(250,240,220,0) 76%) !important; }
+  ${B} #pane-equip .eqdoll2.e6 .eqsl, ${B} .eqdoll2.e6 .eqsl{ box-shadow:0 0 0 2px #fff6dc, 0 0 0 4.5px #c8922e, 0 0 0 5.5px rgba(90,54,6,.85), 0 6px 12px rgba(70,40,10,.32) !important; }
+  ${B} .eqdoll2.e6 .eqsl .eqbox{ background:radial-gradient(circle at 38% 30%, #fffdf6, #fbefd2 60%, #f0dcae) !important; }
+  ${B} .bslot{ border:1px solid #c8922e !important; background:radial-gradient(circle at 50% 30%, #fffdf7, #fbecc8 72%, #f3d9a4) !important;
+    box-shadow:inset 0 1px 0 #fff, inset 0 -3px 6px rgba(150,100,40,.16), 0 2px 4px rgba(120,80,30,.2) !important; }
+  ${B} .bslot.empty{ border:1px solid rgba(214,180,112,.7) !important; background-color:#fbf3e0 !important; box-shadow:inset 0 2px 5px rgba(150,100,40,.14), inset 0 -1px 0 rgba(255,255,255,.8) !important; opacity:.85; }
+  ${B} .bslot:not(.empty):hover{ box-shadow:inset 0 1px 0 #fff, inset 0 -3px 6px rgba(150,100,40,.16), 0 0 0 2px rgba(240,190,80,.7), 0 3px 8px rgba(120,80,30,.3) !important; }
+  ${B} #pane-equip .eqdoll2.e6::before{ background:conic-gradient(from -90deg, #ffe7a3, #d9a43a, #fff4cf, #b9822a, #f0c058, #fff4cf, #b9822a, #ffe7a3) border-box !important; opacity:.8 !important; }   /* the ring joining the badges: gold (was a rainbow of the slot colours) */
+  ${B} .bagtab:not(.on) + .bagtab:not(.on){ border-top:1px solid rgba(200,156,72,.28) !important; }`;
+  document.head.appendChild(st); }
+
+/* the equipment side, again («ด้านซ้ายยังดูธรรมดาโล่งไป»): the ring stood on a pale cream field with nothing in it.
+   Now it is an altar — a deep indigo stage, a gold mandala drawn behind the ring (three circles, a crown of sixteen lotus
+   petals, eight rays and beads), the hero standing in a warm pool of gold light, a gold double line round the panel with
+   the carved corners. Empty places are indigo with a gold dashed edge (not pale washed-out pastels); the worn pieces keep
+   their colour and rarity rims and now shine against the dark. */
+const H359_MANDALA = (() => { const c = 100, p = [];
+  const pt = (r, a) => [(c + r * Math.cos(a)).toFixed(1), (c + r * Math.sin(a)).toFixed(1)];
+  for (let k = 0; k < 16; k++){ const a = -Math.PI / 2 + k * Math.PI / 8, w = Math.PI / 20; const [x1, y1] = pt(58, a - w), [x2, y2] = pt(76, a), [x3, y3] = pt(58, a + w), [qx, qy] = pt(70, a - w * .8), [rx, ry] = pt(70, a + w * .8);
+    p.push(`<path d="M${x1} ${y1}Q${qx} ${qy} ${x2} ${y2}Q${rx} ${ry} ${x3} ${y3}" fill="none" stroke="#f0c058" stroke-width="1.1"/>`); }
+  for (let k = 0; k < 8; k++){ const a = -Math.PI / 2 + k * Math.PI / 4 + Math.PI / 8, [x1, y1] = pt(34, a), [x2, y2] = pt(54, a), [bx, by] = pt(86, a);
+    p.push(`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#f0c058" stroke-width=".8" stroke-dasharray="2 2"/><circle cx="${bx}" cy="${by}" r="1.6" fill="#f0c058"/>`); }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="92" stroke="#f0c058" stroke-width="1.2"/><circle cx="100" cy="100" r="80" stroke="#f0c058" stroke-width=".7" stroke-dasharray="1 3"/><circle cx="100" cy="100" r="56" stroke="#f0c058" stroke-width="1"/><circle cx="100" cy="100" r="30" stroke="#f0c058" stroke-width=".7"/>${p.join('')}</svg>`;
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'; })();
+{ const B = 'html:is(#h359#h359#h359#h359, html) body.h6w #ui#ui#ui #pane-equip', st = document.createElement('style'); st.textContent = `
+  ${B} .eqdoll2.e6{ background:${H359_MANDALA} center / 92% 92% no-repeat, radial-gradient(circle at 50% 50%, rgba(255,214,120,.42) 0, rgba(255,190,90,.16) 16%, rgba(60,44,128,0) 34%),
+      radial-gradient(ellipse at 50% 45%, #3a2d80 0, #241a5a 45%, #140f38 100%) !important;
+    border:2px solid transparent !important; border-radius:18px !important; box-shadow:inset 0 0 0 1px rgba(255,226,150,.5), inset 0 0 40px rgba(0,0,0,.45), 0 4px 14px rgba(40,24,8,.35) !important; }
+  ${B} .eqdoll2.e6::after{ border:1.5px solid rgba(240,196,96,.55) !important; inset:6px !important; border-radius:13px !important; }
+  ${B} .eqdoll2.e6 > .eqstage{ background:radial-gradient(circle at 50% 62%, rgba(255,214,120,.55) 0, rgba(255,190,90,.18) 22%, rgba(0,0,0,0) 42%) !important; }
+  ${B} .eqdoll2.e6::before{ opacity:.95 !important; }
+  ${B} .eqdoll2.e6 .eqsl:not(.full){ filter:none !important; opacity:1 !important; background:radial-gradient(circle at 40% 30%, #4a3c96, #1e1650 70%) !important;
+    box-shadow:0 0 0 2px rgba(240,196,96,.75), 0 0 10px rgba(240,190,80,.25), 0 4px 10px rgba(0,0,0,.45) !important; }
+  ${B} .eqdoll2.e6 .eqsl:not(.full) .eqbox{ opacity:1 !important; background:transparent !important; box-shadow:inset 0 0 0 1.5px rgba(240,196,96,.55) !important; border:1px dashed rgba(240,196,96,.6) !important; }
+  ${B} .eqdoll2.e6 .eqsl:not(.full) .eqbox *{ color:#f0c058 !important; stroke:#f0c058 !important; fill:none; opacity:.85; }`;
+  document.head.appendChild(st); }
+{ const _hc = h359Corners; h359Corners = function(){ _hc.apply(this, arguments); for (const e of document.querySelectorAll('#pane-equip .eqdoll2.e6')){ if (e.querySelector(':scope > .h359c')) continue; const c = document.createElement('i'); c.className = 'h359c'; c.setAttribute('aria-hidden', 'true'); e.appendChild(c); } }; }
