@@ -251,3 +251,7 @@ for (const k in IA_CACHE) delete IA_CACHE[k];
 /* the bag's small kind badge (gearrar270.js, lower left) sat on the monster's portrait: a material shows its kind by
    its own shape now, so on a material the portrait takes that corner */
 { const st = document.createElement('style'); st.textContent = `html body .bslot.grx:has(svg[data-iid^="m_"]) > .grbadge{display:none !important}`; document.head.appendChild(st); }
+/* (v364, the owner: «ไม่เอาพื้นหลัง») no tile behind the item: the dark lacquer square, its glow and the frame lines (and the
+   rarity frame drawn over them) are taken out — the bag slot, the hotbar and the shop row are the frame. The rarity gems stay. */
+{ const TILE = /<rect x="(?:1\.5|3\.6|4)" y="(?:1\.5|3\.6|4)" width="(?:37|32\.8|32)" height="(?:37|32\.8|32)"[^>]*\/>/g, _art = itemArt;
+  itemArt = function(){ return String(_art.apply(this, arguments)).replace(TILE, ''); }; }
