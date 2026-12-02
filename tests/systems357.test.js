@@ -25,8 +25,9 @@ test('v357: guild, PvP, guild war, season, fishing, house and pets hold up offli
       let pond = null; for (const id of [1, 71, 2, 3, 4, 5]){ loadMap(id); await new Promise(r => setTimeout(r, 1200)); const w = (WATERS || []).find(x => x.k === 'pond' && (!x.kind || x.kind === 'water')); if (w){ pond = w; break; } }
       if (pond){ for (const m of mobs) m.dead = true; P.x = pond.x; P.y = pond.y + pond.ry + 22; P.target = null; await new Promise(r => setTimeout(r, 400));
         const inv0 = JSON.stringify(S.inv), z0 = S.bia; fishAct(); out.cast = FISH.st === 'wait';
-        for (let i = 0; i < 300 && FISH.st !== 'bite'; i++) advance(.05, false); fishAct();
-        const got = Object.keys(S.inv).filter(k => (S.inv[k] || 0) > (JSON.parse(inv0)[k] || 0)); out.fish = got.length === 1 && fishTable().some(([id]) => id === got[0]) && !!ITEMS[got[0]] && S.bia === z0;
+        // (no monster may wander in while it waits: a kill's loot or Bia made this flaky under load)
+        for (let i = 0; i < 300 && FISH.st !== 'bite'; i++){ for (const m of mobs) m.dead = true; advance(.05, false); } fishAct();
+        const table = fishTable().map(([id]) => id), got = Object.keys(S.inv).filter(k => (S.inv[k] || 0) > (JSON.parse(inv0)[k] || 0) && table.includes(k)); out.fish = got.length === 1 && !!ITEMS[got[0]] && S.bia === z0;
         out.table = fishTable().every(([id, w]) => ITEMS[id] && w > 0); } else out.fish = out.cast = out.table = 'no pond';
       // the house: buy one piece
       openWin('house'); await new Promise(r => setTimeout(r, 500)); const btn = [...document.querySelectorAll('[data-hbuy]')].find(b => !b.disabled);
