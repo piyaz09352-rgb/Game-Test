@@ -49,8 +49,8 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (!b.classList.contains('c357') && !e.target.closest('[data-tutmore]')) return;   // open: only the ▴ closes it
   S.tut.open357 = b.classList.contains('c357') ? S.tut.i : -1; tutShow(); });
 { const st = document.createElement('style'); st.textContent = `
-  html body #ui .tutbox .tutmore{pointer-events:auto;margin-left:auto;min-height:26px;padding:0 10px;border-radius:13px;border:1px solid rgba(255,214,110,.6);background:rgba(255,214,110,.16);color:#ffe7a3;font:700 12px/1 Sarabun,sans-serif;cursor:pointer}
-  html body #ui .tutbox.c357{cursor:pointer;padding:6px 12px !important;gap:4px !important;max-height:none !important;width:min(460px,52%) !important;bottom:12% !important}
+  html body #ui .tutbox .tutmore{pointer-events:auto;margin-left:auto;min-height:26px;padding:0 12px;border-radius:13px;border:1px solid #b07a1e !important;background:linear-gradient(180deg, #fff0bd, #f5c955 52%, #d99a2b) !important;color:#3e2204 !important;-webkit-text-fill-color:#3e2204 !important;font:800 12px/1 Sarabun,sans-serif;cursor:pointer;text-shadow:none !important}
+  html body #ui .tutbox.c357{cursor:pointer;padding:6px 12px !important;gap:4px !important;max-height:none !important;width:min(460px,52%) !important;bottom:23% !important}   /* clear of the bottom row of small buttons */
   html body #ui .tutbox.c357 p{margin:0 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
   html body #ui .tutbox.c357 .tutdots, html body #ui .tutbox.c357 .tutx{display:none !important}
   html body #ui .tutbox.c357 .btn{min-height:30px !important;padding:3px 14px !important;align-self:flex-end}`;

@@ -23,6 +23,8 @@ test('v357: hidden empty slots, glowing when a skill waits; tutorial strip; gold
       S.hot[0] = id; renderMoba(); await new Promise(r => setTimeout(r, 200)); out.placed = !!document.querySelector('#mobaAct .mo.sk[data-id]') && [...document.querySelectorAll('#mobaAct .mo.sk.empty')].every(b => b.classList.contains('h357hide'));
       // the tutorial: a strip on a phone, a tap opens it
       S.tut = { i: 0, done: false }; tutShow(); await new Promise(r => setTimeout(r, 200)); const tb = el('tutBox'); out.strip = tb.classList.contains('c357');
+      { const t = tb.getBoundingClientRect(), hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;   // the strip leaves the buttons free
+        out.stripFree = ![...document.querySelectorAll('#ui .mo, #ui .mu, #joy, #chatBtn')].some(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && hit(t, e.getBoundingClientRect())); }
       tb.querySelector('p').dispatchEvent(new MouseEvent('click', { bubbles: true })); await new Promise(r => setTimeout(r, 200)); out.opened = !el('tutBox').classList.contains('c357');
       S.tut = { done: true, i: 99 }; tutShow();
       // the orbs: one gold ring for all
@@ -37,7 +39,7 @@ test('v357: hidden empty slots, glowing when a skill waits; tutorial strip; gold
     assert.ok(r.allHidden, 'a new hero sees no empty skill slots (their places kept)');
     assert.ok(r.glow, 'a learned skill not on the bar: the empty slots glow');
     assert.ok(r.placed, 'once it is on the bar, the empty slots go again');
-    assert.ok(r.strip && r.opened, 'the tutorial is a strip on a phone and a tap opens it');
+    assert.ok(r.strip && r.opened, 'the tutorial is a strip on a phone and a tap opens it'); assert.ok(r.stripFree, 'the strip covers no button');
     assert.ok(r.orbs, 'the orbs share the gold ring');
     assert.ok(r.row, 'Settings has Text size'); assert.ok(r.selPx >= 10.5, `a dropdown reads on a phone (${r.selPx.toFixed(1)} px)`);
     assert.ok(r.bigger, 'Very large text makes the HP numbers bigger');
