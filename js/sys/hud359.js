@@ -1,0 +1,51 @@
+/* VAYRATHEN — js/sys/hud359.js — (v359) the rest of the play screen in carved Thai gold
+   The owner liked the four orbs in their lotus frames («แจ๋วๆดูดีขึ้นมาหน่อย») and asked for the rest («UI อื่นๆละ»).
+   Every round control that still wore the v326 violet-cyan glow now matches them (js/sys/hud357.js, part 7):
+   · the portrait: the lotus frame round the hero's face (the turning dashed ring goes), a gold rim, a warm glow;
+   · the attack button: the lotus frame, a domed indigo face, the weapon in raised gold, a slow gold breath;
+   · the joystick: its own gold yantra back (v326 had turned it violet), a gold rim, a gold knob with a ruby;
+   · the small buttons along the bottom (loot, ride, Auto…), the potions, the skills and the chat button: a fine
+     gold ring on an indigo dome, so the row reads as one set; their pictures keep their own colours;
+   · the EXP bar and the status chips: a gold hairline.
+   Colours that carry meaning stay: HP red, SP blue, EXP gold, a skill's element, the cooldown shade, the A badge. */
+'use strict';
+{ const G = 'html:is(#h359#h359#h359#h359, html) body #ui#ui.ui.h6', RIM = 'linear-gradient(135deg, #fff1c2, #e0aa45 45%, #b9822a 70%, #ffe7a3)';
+  const DOME = 'radial-gradient(circle at 50% 28%, rgba(120,104,210,.95) 0, rgba(52,40,120,.96) 40%, rgba(16,11,40,.98) 80%)';
+  const FRAME = typeof H357_FRAME !== 'undefined' ? H357_FRAME : 'none';
+  const st = document.createElement('style'); st.id = 'hud359'; st.textContent = `
+  /* the portrait */
+  ${G} #charCard#charCard .portrait{ background:${DOME} padding-box, ${RIM} border-box !important; border:3px solid transparent !important; animation:none !important;
+    box-shadow:0 0 14px rgba(240,190,80,.45), 0 4px 10px rgba(0,0,0,.5) !important; }
+  ${G} #charCard#charCard .portrait::before{ box-shadow:0 0 0 2px #5a3606, 0 0 0 4px #f0c058, 0 0 12px rgba(245,181,46,.6) !important; }   /* (an old rule drew an 8 px violet ring here) */
+  ${G} #charCard#charCard .portrait::after{ content:'' !important; display:block !important; position:absolute !important; -webkit-mask:none !important; mask:none !important; inset:-8px !important; border:0 !important; border-radius:0 !important; animation:none !important; background:${FRAME} center / 100% 100% no-repeat !important; filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)); z-index:1; }
+  ${G} #charCard#charCard .portrait .lvb, ${G} #charCard#charCard .portrait .h6job{ z-index:3; }
+  /* the attack button */
+  ${G} .mo.atk{ background:${DOME} padding-box, ${RIM} border-box !important; border:3px solid transparent !important; animation:none !important;
+    box-shadow:inset 0 -8px 12px rgba(0,0,0,.45), inset 0 4px 8px rgba(255,255,255,.16), 0 0 18px rgba(240,190,80,.5), 0 4px 12px rgba(0,0,0,.5) !important; }
+  ${G} .mo.atk::before{ inset:-13px !important; background:${FRAME} center / 100% 100% no-repeat !important; animation:none !important; filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)) !important; z-index:1 !important; }
+  ${G} .mo.atk:not([data-hunt])::after{ background:radial-gradient(circle, rgba(255,200,90,0) 56%, rgba(255,200,90,.42) 68%, rgba(255,200,90,0) 76%) !important; }
+  ${G} .mo.atk svg{ color:#ffe08a !important; stroke:#ffe08a !important; filter:drop-shadow(0 1.5px 0 #4a2a06) drop-shadow(0 0 6px rgba(255,200,90,.65)) !important; }
+  ${G} .mo.atk .talkbadge{ z-index:3; }
+  /* the joystick: its gold yantra again */
+  ${G}.moba #joy{ background:radial-gradient(circle, rgba(24,18,56,.35) 55%, rgba(24,18,56,.6)) padding-box, ${RIM} border-box !important; box-shadow:0 0 16px rgba(240,190,80,.35), inset 0 0 16px rgba(0,0,0,.35) !important; }
+  ${G}.moba #joy > .halo{ background:radial-gradient(circle, rgba(255,206,110,0) 50%, rgba(255,206,110,.3) 62%, rgba(255,206,110,0) 72%) !important; }
+  ${G}.moba #joy > .ring{ border:1px solid rgba(255,226,150,.5) !important; box-shadow:0 0 0 1px rgba(200,150,60,.5), inset 0 0 12px rgba(240,190,80,.25) !important; }
+  ${G}.moba #joy > .yantra, ${G}.moba #joy > .arrow{ filter:none !important; opacity:.55 !important; }
+  ${G}.moba #joyKnob{ background:radial-gradient(circle at 50% 50%, #ff8a98 0 9%, #c81e36 15%, rgba(0,0,0,0) 17%), radial-gradient(circle at 36% 28%, #fffbe4, #ffd877 30%, #d0901e 64%, #7a4a0c) !important;
+    border:2px solid #5a3606 !important; box-shadow:0 0 0 2px rgba(255,226,150,.55), 0 0 14px rgba(255,200,90,.6), 0 4px 8px rgba(0,0,0,.5) !important; }
+  /* the small round buttons, the potions, the skills, the chat */
+  ${G} #mobaUtil .mu, ${G} #mobaPot .mo, ${G} #mobaAct .mo.sk[data-id]{ border:2px solid transparent !important; background-clip:padding-box, border-box !important; background-origin:padding-box, border-box !important;
+    box-shadow:0 0 8px rgba(240,190,80,.35), 0 3px 6px rgba(0,0,0,.45) !important; }
+  ${G} #mobaUtil .mu{ background-image:${DOME}, ${RIM} !important; }
+  ${G} #mobaPot .mo{ background-image:${DOME}, ${RIM} !important; }
+  ${G} #mobaAct .mo.sk[data-id]{ outline:2px solid rgba(240,196,96,.85) !important; outline-offset:-1px; }
+  ${G} #chatBtn.chatbtn{ background:linear-gradient(rgba(16,12,40,.82), rgba(16,12,40,.82)) padding-box, ${RIM} border-box !important; box-shadow:0 0 8px rgba(240,190,80,.3), 0 3px 6px rgba(0,0,0,.4) !important; }
+  ${G} #chatBtn.chatbtn svg{ color:#ffe08a !important; stroke:#ffe08a !important; filter:drop-shadow(0 1px 0 #4a2a06) !important; }
+  /* the PC hotbar: the small round keys (ride, catch, Auto, setup, sit), the potions and the skills the same way */
+  html:is(#h359#h359#h359#h359, html) body #ui#ui.ui.h6pc #hotbar > .hk.h6ut, html:is(#h359#h359#h359#h359, html) body #ui#ui.ui.h6pc #hotbar > .hk.h6pot{ border:2px solid transparent !important;
+    background:${DOME} padding-box, ${RIM} border-box !important; box-shadow:0 0 8px rgba(240,190,80,.35), 0 3px 6px rgba(0,0,0,.45) !important; }
+  html:is(#h359#h359#h359#h359, html) body #ui#ui.ui.h6pc #hotbar > .hk.h6sk:not(.empty){ outline:2px solid rgba(240,196,96,.85) !important; outline-offset:-1px; }
+  /* EXP bar and the chips */
+  ${G} #h6Exp{ border-color:rgba(240,196,96,.6) !important; }
+  ${G} #chips > *{ border-color:rgba(240,196,96,.55) !important; }`;
+  document.head.appendChild(st); }

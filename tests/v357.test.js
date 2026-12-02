@@ -71,3 +71,21 @@ test('v357: the quest guide warns before a land far above the hero, and offers t
     assert.deepStrictEqual(errors, []);
   } finally { await close(); }
 });
+
+test('v359: the play screen in carved Thai gold — portrait and attack button framed, gold joystick, no violet glow left', { skip, timeout: 180000 }, async () => {
+  const { page, errors, close } = await openGame({ width: 844, height: 390, ctx: { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } });
+  try {
+    await enterWorld(page, 'Gd', 'v359_gold');
+    const r = await page.evaluate(async () => { await new Promise(r => setTimeout(r, 1200)); const out = {}, cs = (e, w) => e && getComputedStyle(e, w);
+      const hsl = c => { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; };
+      const violet = s => (String(s).match(/rgba?\([^)]+\)/g) || []).map(m => m.match(/[\d.]+/g).map(Number)).some(c => !(c.length > 3 && c[3] < .3) && (([h, sat, l]) => h >= 250 && h <= 300 && sat > .45 && l > .35 && l < .85)(hsl(c)));
+      const pa = cs(document.querySelector('#charCard .portrait'), '::after'), ab = cs(document.querySelector('#ui .mo.atk'), '::before');
+      out.portrait = pa.display !== 'none' && /svg/.test(pa.backgroundImage); out.atk = /svg/.test(ab.backgroundImage);
+      const k = cs(el('joyKnob')); out.joy = !violet(k.backgroundImage) && !violet(cs(el('joy')).backgroundImage);
+      const pb = cs(document.querySelector('#charCard .portrait'), '::before'); out.noViolet = !violet(pb.boxShadow) && !violet(cs(document.querySelector('#ui .mo.atk')).boxShadow) && !violet(cs(document.querySelector('#ui .mo.atk')).backgroundImage);
+      return out; });
+    assert.ok(r.portrait, 'the portrait wears the lotus frame'); assert.ok(r.atk, 'the attack button wears the lotus frame');
+    assert.ok(r.joy, 'the joystick is gold again'); assert.ok(r.noViolet, 'no violet ring or glow left on the portrait and the attack button');
+    assert.deepStrictEqual(errors, []);
+  } finally { await close(); }
+});
