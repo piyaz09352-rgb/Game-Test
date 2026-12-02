@@ -68,6 +68,12 @@
   ${P} #pane-skill .sktree .skn.lock .sknb{ opacity:1 !important; filter:none !important; background:radial-gradient(circle at 40% 30%, #3e3290, #1e1650 75%) !important; border:1.5px dashed rgba(240,196,96,.6) !important; box-shadow:0 0 0 2px rgba(28,20,72,.9), 0 4px 10px rgba(0,0,0,.45) !important; }
   ${P} #pane-skill .sktree .skn.lock{ opacity:1 !important; filter:none !important; }   /* the dark tile itself says «locked»; see-through, the mandala ran across it */
   ${P} #pane-skill .sktree .skn.lock .sknb .ski{ opacity:.6; filter:grayscale(.6); }
+  /* the + on a skill tile: on a phone or tablet the tap-size rule (tapsize.js) made it a 52 px square that covered half
+     the skill's picture («มันใหญ่ไปเปล่า»). Now it is a small gold coin on the tile's corner; an invisible ring round it
+     keeps the tap area as large as before. */
+  ${P} #pane-skill #skTree .skn .btn.plus{ min-width:0 !important; min-height:0 !important; width:28px !important; height:28px !important; padding:0 !important; border-radius:50% !important;
+    top:-9px !important; right:-9px !important; font:800 17px/26px var(--thai, sans-serif) !important; overflow:visible !important; }
+  ${P} #pane-skill #skTree .skn .btn.plus::after{ content:'' !important; position:absolute !important; inset:-12px !important; border-radius:50%; background:none !important; border:0 !important; box-shadow:none !important; display:block !important; }
   ${P} #pane-skill .skdetail{ ${CARVE} border-color:#c8922e !important; border-radius:12px !important; }
   ${P} #pane-skill .skdetail > .ski{ box-shadow:0 0 0 2px #fff6dc, 0 0 0 3.5px #c8922e, 0 3px 6px rgba(70,40,10,.3) !important; }
 
