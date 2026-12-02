@@ -307,7 +307,7 @@
 "js/sys/jobfx.js":{"v":126,"sha":"ac13b74234494a83"},
 "js/sys/tutfold.js":{"v":127,"sha":"1e510ee1ed4ec762"},
 "js/sys/changelog.js":{"v":127,"sha":"0509d4ccdd277a38"},
-"js/sys/changelog272.js":{"v":414,"sha":"d2752240f88604ef"},
+"js/sys/changelog272.js":{"v":415,"sha":"0875629e1ef4871b"},
 "js/sys/bossnature.js":{"v":279,"sha":"dab626b53dac17e4"},
 "js/sys/inspect.js":{"v":125,"sha":"7bfd122f80df54a5"},
 "js/sys/petnet.js":{"v":136,"sha":"3f84ce0bd40d9a52"},
@@ -496,4 +496,5 @@
 "js/sys/gold361.js":{"v":3,"sha":"81003a753a3f36d6"},
 "js/sys/ting361.js":{"v":1,"sha":"d56be5c19a589e3f"},
 "js/sys/gold362.js":{"v":1,"sha":"b53cadcb42015dc6"},
-"js/sys/wboss363.js":{"v":1,"sha":"55ce91f370099f01"}}
+"js/sys/wboss363.js":{"v":1,"sha":"55ce91f370099f01"},
+"js/sys/itemart364.js":{"v":1,"sha":"c1dde8ae2385c1a4"}}
