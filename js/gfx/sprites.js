@@ -178,6 +178,8 @@ mat('sun',['#ffffff','#fff2a8','#ffcc48','#d68c12'], {emissive:true});
 mat('bronzeM',['#ffe6bc','#d9a05a','#a5682e','#5e3614']);
 mat('jadeM',['#e4fff6','#86dcc6','#3f9e8a','#155c50']);
 mat('goldM',['#fff6c8','#f0c860','#c08a2c','#7a5018']);
+// (v365) the weapon materials of js/gfx/wpn365.js: the bag icon and the weapon in the hand share one palette
+if (typeof WPN365 !== 'undefined') for (const k in WPN365.R) mat('w5' + k, WPN365.R[k], /^gem/.test(k) ? {emissive:true} : {});
 
 /* ---------- raster core ---------- */
 function Frame(w, h){ const n = w * h; this.w = w; this.h = h; this.m = new Int16Array(n).fill(-1); this.t = new Uint8Array(n); this.d = new Float32Array(n).fill(-1e9); this.g = new Int16Array(n).fill(-1); }
@@ -1255,6 +1257,9 @@ function drawHuman(cx, cfg, P){
     G(); ell(cx, hand, cfg.handWrap ? 2.4 : 2.2, cfg.handWrap ? 2.4 : 2.2, M[cfg.handWrap || cfg.skinM || 'skin'], cfg.handWrap ? {tex:n => (Math.sin(n[1] * 9 + n[0] * 3) > .5 ? {dt:1} : undefined)} : {});
     handShape(hand, nrm(fa), side);
     if (cfg.glove){ G(); ell(cx, add(hand, mul(nrm(fa), .4)), 3.5, 3.2, M[cfg.glove], {tex:n => (n[1] > .55 ? {dt:-1} : undefined)}); G(); cap(cx, add(hand, mul(nrm(fa), -1.6)), add(hand, mul(nrm(fa), -.6)), 2.4, 2.4, M[cfg.gloveCuff], {}); }
+    if (cfg.w365f && typeof WPN365 !== 'undefined'){ const d = nrm(fa), sd = nrm(Math.abs(d[1]) > .9 ? [1, 0, 0] : [-d[1], d[0], 0]), k = cfg.w365f.k, s = k === 'claw' ? .56 : k === 'catclaw' ? .48 : k === 'fist' ? .36 : .42;
+      // (v365) the fist weapon of the bag worn on each fist: knuckles forward along the forearm, its flat across the hand
+      w365Draw(cx, WPN365.parts(k, cfg.w365f.t), w365Frame(add(hand, mul(d, k === 'claw' ? 1.2 : k === 'fist' ? .9 : -.2)), d, mul(sd, side), s), s, G, {th:.42, solid:1.1}); }
     if (cfg.fistClaw){
       // tiger-claw gauntlets (กรงเล็บคู่): a metal glove over the fist and forearm, Thai gold trim from tier 3,
       // and three curved claws out of the knuckles that hook like a tiger's, longer at higher tiers
@@ -1589,10 +1594,12 @@ function drawHuman(cx, cfg, P){
       if (w === 'bow'){
         const BW = 10 * WPN_BIG * 1.06, bw = wt, ax = nrm(upper([.62, 1, 0])), out = upper([0, 0, -1]), c = back(2.2, 14.6, zb);
         const limbM = M[['wood', 'wood', 'lacquer', 'charcoal', 'teal', 'gold'][bw] || 'wood'], pts = [];
-        for (let i = 0; i <= 18; i++){ const yy = BW - i / 18 * BW * 2, k = yy / BW; pts.push(add(add(c, mul(ax, yy)), mul(out, 2.6 * (1 - k * k) - .9 * Math.abs(k) ** 3))); }   // a recurve: belly out, tips back
-        G(); for (let i = 0; i < pts.length - 1; i++) cap(cx, pts[i], pts[i + 1], 1.2 + (i > 7 && i < 11 ? .35 : 0), 1.2, i < 2 || i > pts.length - 4 ? M.steel : (i > 7 && i < 11 ? M.leather : limbM), {});
+        // (v365) the bow on the back is the one in the bag (js/gfx/wpn365.js); a crossbow hangs as a crossbow
+        const w5 = cfg.w365 && typeof WPN365 !== 'undefined' ? (cfg.w365.k === 'xbow' ? (w365Draw(cx, WPN365.parts('xbow', cfg.w365.t), w365Frame(c, mul(ax, -1), out, .7), .7, G, {th:.5, solid:.7}), 'x') : w365Bow(cx, c, ax, mul(out, -1), P2, null, G, cfg, false)) : null;
+        if (!w5){ for (let i = 0; i <= 18; i++){ const yy = BW - i / 18 * BW * 2, k = yy / BW; pts.push(add(add(c, mul(ax, yy)), mul(out, 2.6 * (1 - k * k) - .9 * Math.abs(k) ** 3))); }   // a recurve: belly out, tips back
+          G(); for (let i = 0; i < pts.length - 1; i++) cap(cx, pts[i], pts[i + 1], 1.2 + (i > 7 && i < 11 ? .35 : 0), 1.2, i < 2 || i > pts.length - 4 ? M.steel : (i > 7 && i < 11 ? M.leather : limbM), {}); }
         // the string: from the top nock over the left shoulder, across the chest, under the right arm to the bottom nock
-        const top = pts[0], bot = pts[pts.length - 1], sp = [top, back(7.4, 22.2, -1.4)];
+        const top = w5 && w5 !== 'x' ? w5[0] : pts[0] || c, bot = w5 && w5 !== 'x' ? w5[1] : pts[pts.length - 1] || c, sp = [top, back(7.4, 22.2, -1.4)];
         for (let i = 0; i <= 6; i++){ const k = i / 6; sp.push(chest(6.2 - 12.6 * k, 20.6 - 11 * k, 1)); }
         sp.push(back(-7.4, 9, -1.2), bot);
         G(); for (let i = 0; i < sp.length - 1; i++) line(cx, sp[i], sp[i + 1], M.white, {t:1});
@@ -1648,7 +1655,7 @@ function drawHuman(cx, cfg, P){
   }
   // a second one-handed weapon in the free hand
   if (cfg.offWeapon && !P.noWeapon && !stow && !cfg.twoHand){ const wa2 = P.wLeft ? P.armR + P.elbR * .7 : P.armL + P.elbL * .7, wd0 = P.wdir;
-    P.wdir = nrm(upper(rotX([0, -1, 0], -(wa2 + P.wpn * .6 - .1)))); drawWeapon(cx, cfg.weapon, P, P.wLeft ? handR : handL, P.wLeft ? handL : handR, () => (cx.gid = gid++), {...cfg, wTier:cfg.offTier ?? cfg.wTier}); P.wdir = wd0; }
+    P.wdir = nrm(upper(rotX([0, -1, 0], -(wa2 + P.wpn * .6 - .1)))); drawWeapon(cx, cfg.weapon, P, P.wLeft ? handR : handL, P.wLeft ? handL : handR, () => (cx.gid = gid++), {...cfg, wTier:cfg.offTier ?? cfg.wTier, w365:cfg.w365off || cfg.w365}); P.wdir = wd0; }
   // a shield on the free hand (only beside a one-handed weapon): rim behind, face in front, a boss in the middle
   if (cfg.shield && !P.noWeapon && !stow && !cfg.twoHand){ const sh = cfg.shield, side = P.wLeft ? -1 : 1, c = add(P.wLeft ? handR : handL, [side * 2.0, 1.6, 1.6]), big = sh[3] || 1;
     G(); ell(cx, c, 5.3 * big, 6.3 * big, M[sh[0]], {rz:1.2, dz:-.6});
@@ -1944,10 +1951,75 @@ function hairTex(n, cfg){
   if (y > .55 && Math.sin(a * 3 + 1) > .3 && z > -.2) return {dt:-1};
 }
 /* (v101) held weapons drawn bigger (length × WPN_BIG, sword blades a little wider) so the weapon reads at game zoom */
+/* (v365) weapons from js/gfx/wpn365.js: the same parts the bag icon is drawn from, laid into the world.
+   map(x, y) turns a local point (the weapon's axis is y, its tip toward −y; x across its flat) into the world; s is the
+   size of one local unit. Flat parts (blades, axe heads, a skull) are filled by short bars across them, a little thicker
+   for solid pieces; round parts are capsules; balls are ellipsoids; rings are loops of capsules. */
+function w365Draw(cx, ps, map, s, G, o = {}){
+  const th = o.th || .3, M5 = n => M['w5' + n] ?? M.steel;
+  for (const p of ps){ if (p.k === 'svg') continue; G();
+    if (p.k === 'poly'){ const pts = p.pts, n = pts.length; let y0 = 1e9, y1 = -1e9; for (const q of pts){ y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+      const step = Math.max(.12, .5 / s), m = M5(p.m), T = p.flat ? th * .6 : p.blade || p.bow ? th : (o.solid || th * 1.6);
+      for (let y = y0 + step * .5; y < y1; y += step){ const xs = [];
+        for (let i = 0; i < n; i++){ const a = pts[i], b = pts[(i + 1) % n]; if ((a[1] <= y) !== (b[1] <= y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
+        xs.sort((u, v) => u - v);
+        for (let i = 0; i + 1 < xs.length; i += 2){ const xa = xs[i], xb = xs[i + 1];
+          if (p.blade && !p.sym && xb - xa > .9){ const xm = xb - (xb - xa) * .3; cap(cx, map(xa, y), map(xm, y), T, T, m, {tex:() => ({t:1})}); cap(cx, map(xm, y), map(xb, y), T, T, m, {tex:() => ({t:0})}); }
+          else if (p.blade && xb - xa > 1.2){ const w3 = (xb - xa) / 3; cap(cx, map(xa, y), map(xa + w3, y), T, T, m, {tex:() => ({t:0})}); cap(cx, map(xa + w3, y), map(xb - w3, y), T, T, m, {tex:() => ({t:1})}); cap(cx, map(xb - w3, y), map(xb, y), T, T, m, {tex:() => ({t:0})}); }
+          else cap(cx, map(xa, y), map(xb, y), T, T, m, {}); } } }
+    else if (p.k === 'rod'){ const m = M5(p.m), wrap = p.wrap === 'cord' ? (n, lo, q, t) => (Math.abs(Math.sin(t * 22 + n[0] * 2)) < .3 ? {dt:1} : undefined) : p.wrap === 'scale' ? (n, lo, q, t) => (Math.sin(t * 30) > .6 ? {dt:1} : undefined) : null;
+      cap(cx, map(...p.a), map(...p.b), Math.max(.3, p.r0 * s), Math.max(.3, p.r1 * s), m, wrap ? {tex:wrap} : {}); }
+    else if (p.k === 'ball') ell(cx, map(...p.c), Math.max(.35, p.r * s), Math.max(.35, p.ry * s), M5(p.m), {});
+    else if (p.k === 'ring'){ const m = M5(p.m), N = 12; for (let i = 0; i < N; i++){ const a = i / N * 6.283, b = (i + 1) / N * 6.283;
+        cap(cx, map(p.c[0] + Math.cos(a) * p.rx, p.c[1] + Math.sin(a) * p.ry), map(p.c[0] + Math.cos(b) * p.rx, p.c[1] + Math.sin(b) * p.ry), Math.max(.25, p.w * s * .5), Math.max(.25, p.w * s * .5), m, {}); } }
+    else if (p.k === 'line'){ if (p.string || p.hi){ if (p.hi || !o.noString) for (let i = 0; i + 1 < p.pts.length; i++) line(cx, map(...p.pts[i]), map(...p.pts[i + 1]), p.hi ? M.white : M.w5hemp ?? M.white, {t:p.hi ? 0 : 1}); continue; }
+      for (let i = 0; i + 1 < p.pts.length; i++) cap(cx, map(...p.pts[i]), map(...p.pts[i + 1]), Math.max(.25, p.w * s * .5), Math.max(.25, p.w * s * .5), M5(p.m), {}); } } }
+const w365Frame = (O, ax, wv, s) => (x, y) => [O[0] - ax[0] * y * s + wv[0] * x * s, O[1] - ax[1] * y * s + wv[1] * x * s, O[2] - ax[2] * y * s + wv[2] * x * s];
+const w365Ymin = ps => { let y = 0; for (const p of ps){ if (p.pts) for (const q of p.pts) y = Math.min(y, q[1]); if (p.a) y = Math.min(y, p.a[1] - p.r0, p.b[1] - p.r1); if (p.c && p.k !== 'svg') y = Math.min(y, p.c[1] - (p.ry || p.rx || p.r || 0)); } return y; };
+/* the flat of a blade turned to the camera: of the two directions across the weapon, the one the camera sees most of,
+   its sign kept so the edge faces forward and down */
+function w365Across(cx, O, dir){ const cands = [[0, dir[2], -dir[1]], [dir[1], -dir[0], 0], [-dir[2], 0, dir[0]]].filter(v => Math.hypot(...v) > .2).map(nrm);
+  const p0 = proj(cx, O), pd = proj(cx, add(O, dir)); let best = cands[0], ba = -1;
+  for (const v of cands){ const pv = proj(cx, add(O, v)), ar = Math.abs((pd.x - p0.x) * (pv.y - p0.y) - (pd.y - p0.y) * (pv.x - p0.x)); if (ar > ba + .05){ ba = ar; best = v; } }
+  return best[2] - best[1] * .3 < 0 ? mul(best, -1) : best; }
+function w365Melee(cx, w, P, hR, G, cfg){ const ww = cfg.w365, ps = WPN365.parts(ww.k, ww.t), wt = cfg.wTier ?? -1, wtc = Math.max(0, Math.min(5, wt)), two = !!cfg.twoHand;
+  let dir = P.wdir || rotX(rotX([0, -1, 0], P.armR + P.wpn), P.lean); dir = nrm(dir);
+  if (w === 'staff' && P.ring >= 0) dir = nrm([0, 1, .25]);
+  const len = ((w === 'sword' ? 17 : w === 'staff' ? 20 : 9.5) + wtc * (w === 'sword' ? .7 : w === 'staff' ? .5 : .3)) * (w === 'sword' ? (two ? 1.45 : .88) : w === 'staff' ? (two ? .86 : .5) : 1) * WPN_BIG * (w === 'dagger' ? 1.15 : 1);
+  const axe = /axe$/.test(ww.k), reach = axe ? len * AXE_K[two ? 1 : 0] * (two ? .8 : .7) + 3 : w === 'staff' ? (two && !(P.ring >= 0) ? (len + 6) * .56 : len) + 2 : w === 'dagger' ? len * 1.15 + 1 : ww.k === 'kunai' ? (9.5 + wtc * .3) * WPN_BIG + 1 : len + 1;
+  const ym = w365Ymin(ps), s = reach / Math.max(4, -ym), O = add(hR, mul(dir, .2)), wv = w365Across(cx, O, dir), map = w365Frame(O, dir, wv, s);
+  (cx.wsegs || (cx.wsegs = [])).push(w === 'staff' || axe ? [proj(cx, map(0, ym * .78)), proj(cx, map(0, ym))] : [proj(cx, map(0, -1.4)), proj(cx, map(0, ym))]);
+  w365Draw(cx, ps, map, s, G, {th:.32, solid:.62}); return true; }
+function w365Bow(cx, c, up, out, P, pull, G, cfg, drawString){ const ww = cfg.w365, ps = WPN365.parts(ww.k, ww.t), s = 10 * WPN_BIG / 17 * (ww.k === 'wbow' ? 1.1 : 1);
+  const map = (x, y) => add(add(c, mul(up, -y * s)), mul(out, x * s)), str = ps.find(p => p.string);
+  w365Draw(cx, ps, map, s, G, {th:.42, solid:.6, noString:1});
+  if (!str) return; const tp = map(...str.pts[0]), bt = map(...str.pts[str.pts.length - 1]); G();
+  if (!drawString){ line(cx, tp, bt, M.white, {t:1}); return [tp, bt]; }
+  let mid = add(c, mul(out, str.pts[0][0] * s));
+  if (P.draw > 0 && pull) mid = [(pull[0] + c[0]) / 2, (pull[1] + c[1]) / 2, pull[2]];
+  line(cx, tp, mid, M.white, {t:1}); line(cx, mid, bt, M.white, {t:1});
+  if (P.arrow){ G(); line(cx, mid, add(c, mul(out, 6.5)), M.wood, {t:1}); dot(cx, add(c, mul(out, 7)), M.steel, 1); }
+  (cx.wsegs || (cx.wsegs = [])).push([proj(cx, tp), proj(cx, bt)]); return [tp, bt]; }
 const WPN_BIG = 1.7;   // (v336) weapons read at game size beside the big-headed heroes (1.3 left them as specks)
 const AXE_K = [.98, .9];   // (v336) bigger again: at .55/.5 the merchant's axe was a speck of gold at the hand   // (v210) smaller again: the war axe stood nearly as tall as the character
 function drawWeapon(cx, w, P, hR, hL, G, cfg = {}){
   if (!w || w === 'fist') return;
+  if (cfg.w365 && typeof WPN365 !== 'undefined'){ const k = cfg.w365.k, t = cfg.w365.t;
+    if (w === 'bow' && k === 'xbow'){ G(); let f = add(hL, mul(hR, -1)); if (Math.hypot(...f) < 2) f = [0, 0, 1]; f = nrm(f);
+      const side = nrm(Math.abs(f[1]) > .9 ? [1, 0, 0] : [f[2], 0, -f[0]]), s = .76, map = w365Frame(add(hR, mul(f, 3.5 * s)), f, side, s), ps = WPN365.parts('xbow', t);
+      w365Draw(cx, P.thrown ? ps.filter(p => !(p.k === 'line' && p.m === 'wood')) : ps, map, s, G, {th:.5, solid:.7});
+      (cx.wsegs || (cx.wsegs = [])).push([proj(cx, map(0, 11)), proj(cx, map(0, -11))]); return; }
+    if (w === 'bow'){ G(); w365Bow(cx, add(hL, [0, 0, .6]), [0, 1, 0], [0, 0, 1], P, hR, G, cfg, true); return; }
+    if (w === 'shuriken' && !cfg.kunai){ if (P.thrown) return;
+      const st = cfg.wTier ?? -1; let dir0 = P.wdir || rotX(rotX([0, -1, 0], P.armR + P.wpn), P.lean); dir0 = nrm(dir0);
+      const R = (4 + Math.max(0, st) * .16) * WPN_BIG, c = add(hR, mul(dir0, R * .55)), sp = .4 + (P.spinStar || 0), AX = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], p0 = proj(cx, c); let best = null, ba = -1;
+      for (const [i, j] of [[0, 1], [0, 2], [1, 2]]){ const pa = proj(cx, add(c, AX[i])), pb = proj(cx, add(c, AX[j])), ar = Math.abs((pa.x - p0.x) * (pb.y - p0.y) - (pa.y - p0.y) * (pb.x - p0.x)); if (ar > ba){ ba = ar; best = [AX[i], AX[j]]; } }
+      const u = nrm(add(best[0], mul(best[1], .25))), v = nrm(add(best[1], mul(best[0], -.25))), cs = Math.cos(sp), sn = Math.sin(sp), s = R / 8.6;
+      const map = (x, y) => { const X = x * cs - y * sn, Y = x * sn + y * cs; return add(add(c, mul(u, X * s)), mul(v, Y * s)); };
+      w365Draw(cx, WPN365.parts(k, t), map, s, G, {th:.36});
+      (cx.wsegs || (cx.wsegs = [])).push([proj(cx, add(c, mul(u, -R))), proj(cx, add(c, mul(u, R)))]); return; }
+    if (w === 'shuriken' && P.thrown) return;
+    if (w === 'sword' || w === 'dagger' || w === 'staff' || w === 'shuriken'){ G(); w365Melee(cx, w, P, hR, G, cfg); return; } }
   if (w === 'bow' && cfg.xbow){
     // (v336) หน้าไม้: a wooden stock held at the shoulder, a short steel-tipped prod across its front, the string drawn back
     // to the nut, a bolt in the groove and a trigger under the grip (it was drawn as a plain bow)
@@ -2378,6 +2450,13 @@ function heroKey(job, gear = {}, look = null){
   if (/^w_xbow\d+$/.test(wb)) cfg.xbow = true;
   { const sm = /^w_(bsword|collar|estaff|hstaff|sstaff|hexrod|moonstar|maxe|mgaxe|wbow|ndagger|kfist)\d+$/.exec(wb); cfg.sig = sm ? sm[1] : null; }
   if (wi && wi.st && wi.st.wtype === 'shuriken' && wi.st.hands === '1h') cfg.kunai = true;
+  // (v365) the weapon in the hand is drawn from the same design as its bag icon (js/gfx/wpn365.js), every tier its own
+  if (typeof WPN365 !== 'undefined'){ const wk = WPN365.of(wb);
+    if (wk && wi && wi.st && wi.st.wtype === base.weapon){ cfg.w365 = wk;
+      if (base.weapon === 'fist'){ cfg.fistClaw = null; cfg.glove = null;
+        if (wk.k === 'glove'){ cfg.glove = 'w5' + WPN365.GLV[wk.t]; cfg.gloveCuff = wk.t >= 10 ? 'w5gold' : 'w5cream'; }
+        else { cfg.w365f = wk; if (wk.k === 'fist') cfg.handWrap = 'w5hemp'; } } }
+    const ow = WPN365.of(ids[4] && typeof ITEMS !== 'undefined' && ITEMS[ids[4]] ? String(ITEMS[ids[4]].base || ids[4]) : ''); if (ow && cfg.offWeapon) cfg.w365off = ow; }
   CHARS[key] = cfg; CHAR_ACTIONS[key] = CHAR_ACTIONS[job];
   return key;
 }

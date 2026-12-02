@@ -11,3 +11,4 @@ updates/*-test.zip
 # Firebase emulator logs (tools/rules-test)
 *-debug.log
 docs/firstplay/
+tools/art/*.html

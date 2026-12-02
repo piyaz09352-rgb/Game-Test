@@ -20,7 +20,8 @@
 "css/hud330-pc.css":{"v":1,"sha":"d6e3a743fafaa2ac"},
 "css/hud330-touch.css":{"v":2,"sha":"3a21d0504e7e502a"},
 "css/hud343.css":{"v":3,"sha":"e7a0e4635657a14b"},
-"js/gfx/sprites.js":{"v":369,"sha":"95a102790e5e1156"},
+"js/gfx/wpn365.js":{"v":1,"sha":"add47eea770eb9e8"},
+"js/gfx/sprites.js":{"v":370,"sha":"1a0c287a19e54344"},
 "js/gfx/beasts.js":{"v":342,"sha":"5ad645f874732d60"},
 "js/gfx/variety.js":{"v":158,"sha":"01104208cb4ff965"},
 "js/gfx/dinos.js":{"v":157,"sha":"5cab6a9cad5e57bf"},
@@ -307,7 +308,7 @@
 "js/sys/jobfx.js":{"v":126,"sha":"ac13b74234494a83"},
 "js/sys/tutfold.js":{"v":127,"sha":"1e510ee1ed4ec762"},
 "js/sys/changelog.js":{"v":127,"sha":"0509d4ccdd277a38"},
-"js/sys/changelog272.js":{"v":415,"sha":"0875629e1ef4871b"},
+"js/sys/changelog272.js":{"v":416,"sha":"3ffe96dc09729c28"},
 "js/sys/bossnature.js":{"v":279,"sha":"dab626b53dac17e4"},
 "js/sys/inspect.js":{"v":125,"sha":"7bfd122f80df54a5"},
 "js/sys/petnet.js":{"v":136,"sha":"3f84ce0bd40d9a52"},
@@ -497,4 +498,5 @@
 "js/sys/ting361.js":{"v":1,"sha":"d56be5c19a589e3f"},
 "js/sys/gold362.js":{"v":1,"sha":"b53cadcb42015dc6"},
 "js/sys/wboss363.js":{"v":1,"sha":"55ce91f370099f01"},
-"js/sys/itemart364.js":{"v":2,"sha":"4b064b73d94f5b78"}}
+"js/sys/itemart364.js":{"v":3,"sha":"f065155f22b909ea"},
+"js/sys/wpn365art.js":{"v":1,"sha":"f7c9a7a0b4d6fcd0"}}
