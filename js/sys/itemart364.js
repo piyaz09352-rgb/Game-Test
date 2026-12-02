@@ -40,6 +40,8 @@ const IA364 = (() => {
     holy:'<path d="M10 1l2.4 6.6L19 10l-6.6 2.4L10 19l-2.4-6.6L1 10l6.6-2.4z" fill="@"/>',
     shadow:'<path d="M13.5 2.5a8 8 0 100 15 6.4 6.4 0 010-15z" fill="@"/>',
     poison:'<circle cx="10" cy="8.4" r="6" fill="@"/><rect x="6.6" y="12" width="6.8" height="5" rx="1.4" fill="@"/><circle cx="7.6" cy="8.4" r="1.6" fill="#1c120e"/><circle cx="12.4" cy="8.4" r="1.6" fill="#1c120e"/>',
+    snow:'<g stroke="@" stroke-width="1.8" stroke-linecap="round"><path d="M10 2v16M3 6l14 8M3 14l14-8"/></g>',
+    dune:'<path d="M1 15c3-4 6-5 9-3 3-5 7-6 9-3v6H1z" fill="@"/><circle cx="14" cy="5" r="2.6" fill="@"/>',
     // dishes
     meat:'<path d="M3 11c0-5 5-8 9-7s6 5 4 9-8 6-11 3c-1.4-1.4-2-3-2-5z" fill="@"/><circle cx="9" cy="10" r="2.2" fill="#fff" fill-opacity=".7"/>',
     fowl:'<path d="M11 3c4 0 6 3 5 6s-4 4-6 3l-4 4-2-2 4-4c-1-2-1-7 3-7z" fill="@"/><circle cx="4" cy="16" r="1.8" fill="@"/>',
@@ -185,7 +187,7 @@ const IA364V = (() => {
     chakra:c => `${Array.from({length:8}, (_, i) => `<path d="M0 -6l1.4 2h-2.8z" fill="${Gd}" ${ol} transform="rotate(${i * 45})"/>`).join('')}<circle r="4.2" fill="${Gd}" ${ol}/><circle r="2.4" fill="none" stroke="${Dk}" stroke-width=".8"/><path d="M0 -4v8M-4 0h8" stroke="${Dk}" stroke-width=".6"/>`,
     crown:c => `<rect x="-1.2" y="-5" width="2.4" height="10" rx=".6" fill="${Gd}" ${ol}/><circle r="1.6" fill="#c4222a" ${ol}/>`,
     gem:c => `<path d="M0 -6l2.4 2-1 4 1 4L0 6l-2.4-2 1-4-1-4z" fill="#bfe8ff" ${ol} style="filter:drop-shadow(0 0 1.6px #7ad8ff)"/>`,
-    wrap:c => `<rect x="-1" y="-3.4" width="2" height="6.8" fill="#8a5a34" ${ol}/>`, ribbon:c => '', coin:c => '', straw:c => '', horn:c => '', weave:c => '', iron:c => '', snow:c => '', dune:c => '', sash:c => ''};
+    wrap:c => `<rect x="-1" y="-3.4" width="2" height="6.8" fill="#8a5a34" ${ol}/>`, ribbon:c => `<path d="M-2 0c-1-3-4-3-4-1 0 2 3 2 4 1zM-2 0c-1 3-4 3-4 1 0-2 3-2 4-1z" fill="#c4222a" ${ol}/>`, coin:c => '', straw:c => '', horn:c => '', weave:c => '', iron:c => '', snow:c => '', dune:c => '', sash:c => ''};
   const POMMEL = {   // at the butt of the grip (x = 0), the grip toward +x
     naga:`<path d="M0 0c-3-1-5 0-5 2 2 0 3 1 3 2 1-1 2-3 2-4z" fill="#2fb08a" ${ol}/>`, crown:`<path d="M1 -3.4l-4-1 1 2.4-2 2 2 2-1 2.4 4-1z" fill="${Gd}" ${ol}/><circle cx="-3.6" cy="0" r=".9" fill="#c4222a"/>`,
     sun:`<circle cx="-1.6" r="2" fill="#ffcf3a" ${ol}/>`, chakra:`<circle cx="-1.8" r="2.2" fill="${Gd}" ${ol}/><circle cx="-1.8" r=".8" fill="${Dk}"/>`, gem:`<path d="M0 0l-2.4-2-2 2 2 2z" fill="#bfe8ff" ${ol}/>`,
@@ -203,13 +205,14 @@ const IA364V = (() => {
     chakra:c => `<circle r="7.6" fill="none" stroke="${Dk}" stroke-width="2.6"/><circle r="7.6" fill="none" stroke="${Gd}" stroke-width="1.4"/>${Array.from({length:8}, (_, i) => `<path d="M0 -10.4l1.4 2.4h-2.8z" fill="${Gd}" ${ol} transform="rotate(${i * 45 + 22.5})"/>`).join('')}`,
     crown:c => `<path d="M5 -5l3 2 1-3 2 3 1-2v10l-1-2-2 3-1-3-3 2z" fill="${Gd}" ${ol}/>`,
     gem:c => `<path d="M6 -2l5-3-1 5 1 5-5-3zM-2 -7l2-5 2 5zM-2 7l2 5 2-5z" fill="#bfe8ff" ${ol} style="filter:drop-shadow(0 0 1.6px #7ad8ff)"/>`,
-    wrap:c => '', ribbon:c => ''};
+    wrap:c => `<path d="M-9 -2.4l2 4.8M-7 -2.4l2 4.8M-5 -2.4l2 4.8" stroke="#1c0f08" stroke-width="2.4"/><path d="M-9 -2.4l2 4.8M-7 -2.4l2 4.8M-5 -2.4l2 4.8" stroke="#f6eedc" stroke-width="1.3"/>`, ribbon:c => ''};
   const TIP = {   // at a bow's limb tips (x = 0 at the tip, the limb toward −x)
     naga:`<path d="M0 0c3-2 6-1 6 2-2 0-3 1-4 2-1-2-2-3-2-4z" fill="#2fb08a" ${ol}/><circle cx="4" cy="1" r=".6" fill="#ffd048"/>`, flame:`<path d="M0 0c1-3 3-4 5-4-1 2 0 3 1 4-2 0-3 1-3 3-1-1-2-2-3-3z" fill="#ff7a2a" ${ol}/>`,
     wings:`<path d="M0 0c2-3 5-5 8-4-2 1-2 2-1 3-2 0-3 1-3 2-1-1-3-1-4-1z" fill="#fff6dc" ${ol}/>`, tree:`<path d="M0 0c1-3 4-5 7-4-1 3-4 5-7 4z" fill="#4cbc5c" ${ol}/>`,
     sun:`<circle cx="2" r="2.6" fill="#ffcf3a" ${ol}/>`, moon:`<path d="M0 -3c4 0 5 5 1 6 2-2 2-4-1-6z" fill="#3a2a6a" ${ol}/>`, crown:`<path d="M0 -2l2-2 1 2 2-2 1 2v4H0z" fill="${Gd}" ${ol}/>`,
     gem:`<path d="M0 0l3-3 3 3-3 3z" fill="#bfe8ff" ${ol}/>`, chakra:`<circle cx="2.4" r="2.6" fill="${Gd}" ${ol}/><circle cx="2.4" r="1" fill="${Dk}"/>`, vajra:`<path d="M0 0l4-3M0 0l5 0M0 0l4 3" stroke="${Gd}" stroke-width="1.4" stroke-linecap="round"/>`,
-    yantra:`<rect x="0" y="-2" width="4" height="4" fill="${Gd}" ${ol} transform="rotate(45 2 0)"/>`, wrap:'', ribbon:''};
+    yantra:`<rect x="0" y="-2" width="4" height="4" fill="${Gd}" ${ol} transform="rotate(45 2 0)"/>`, wrap:`<path d="M-1 -1.6l2.4 3.2M.6 -1.6l2.4 3.2" stroke="#1c0f08" stroke-width="2.2"/><path d="M-1 -1.6l2.4 3.2M.6 -1.6l2.4 3.2" stroke="#f6eedc" stroke-width="1.1"/>`,
+    ribbon:`<path d="M0 0c2-2 5-1 4 1-1 1-3 1-4-1zM0 0c-1 3 0 5 2 5 1-1 0-3-2-5z" fill="#c4222a" ${ol}/>`};
   // where each weapon family has its guard / pommel / head: [x, y, angle]
   const BLADE = /^(sword|gsword|bsword|collar|dagger|ndagger|kunai|axe|gaxe|maxe|mgaxe)$/, STAFF = /^(staff|lstaff|estaff|hstaff|sstaff|hexrod)$/, BOW = /^(bow|wbow|xbow)$/;
   const at = (x, y, a, inner) => inner ? `<g transform="translate(${x} ${y}) rotate(${a})">${inner}</g>` : '';
@@ -248,6 +251,74 @@ const IA364V = (() => {
       return {...r, art:[defs, body]};
     } catch (e) { return r; } }; }
 for (const k in IA_CACHE) delete IA_CACHE[k];
+
+/* (v364) the ดาบ family (w_sword0–12) drawn as real Thai swords, from research (see tools/art/dha364-sample.js and docs/UPDATES.md v364):
+   single edge, slightly curved spine, a long round hilt wrapped in rattan or cord with brass ferrules, a tiny disc guard;
+   the royal tier after the Sword of Victory (straight, double-edged, gold at the neck); metal shaded across the blade with a
+   bright line along the edge. Each tier its own blade, hilt, guard and pommel. */
+const IA364D = (() => {
+const D = '#1c0f08', OL = `stroke="${D}" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"`;
+const metal = (id, m) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${m[2]}"/><stop offset=".3" stop-color="${m[1]}"/><stop offset=".62" stop-color="${m[0]}"/><stop offset=".82" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[0]}"/></linearGradient>`;
+const brass = id => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a10"/><stop offset=".35" stop-color="#f2c444"/><stop offset=".5" stop-color="#fff3c0"/><stop offset=".7" stop-color="#e0a83a"/><stop offset="1" stop-color="#7a4a0c"/></linearGradient>`;
+const wood = id => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a2a12"/><stop offset=".45" stop-color="#a8703c"/><stop offset="1" stop-color="#4a2a12"/></linearGradient>`;
+// blade outlines (spine on the left, edge on the right)
+const DHA = 'M-1.7 5.6C-1.9-3-1.4-11 .2-17.6L2.6-15.8C3.2-9 3.1-1.6 2.1 5.6Z', DHA_EDGE = 'M2.1 5C2.9-1.6 3-8.6 2.5-15.4';
+const S = [
+ {n:'ฝึกหัด ไม้', blade:'M-1.9 5.6C-2-3-1.6-11 0-17.4Q2.2-17 2.8-15C3.2-9 3.1-1.6 2.2 5.6Z', bm:['#e8c08a','#b07a44','#6a4220'], edge:null, hilt:'rattan', ferr:[], pom:'plain', guard:''},
+ {n:'เหล็กกล้า', blade:DHA, bm:['#ffffff','#b8c2d2','#5a6476'], edge:DHA_EDGE, hilt:'cord:#4a2a18', ferr:[6.6], pom:'brass', guard:'disc'},
+ {n:'ลงยันต์', blade:DHA, bm:['#ffffff','#c4c8d0','#606878'], edge:DHA_EDGE, hilt:'cord:#7a1a14', ferr:[6.6, 16], pom:'brass', guard:'disc',
+   deco:'<rect x="-1.3" y="-9.6" width="2.8" height="11" rx=".4" fill="#7a1a14" opacity=".85"/><path d="M.1 1V-8.8M-.9-1.4h2M-.9-4h2M-.9-6.6h2M-.9 .4l2 1.2M1.1 .4l-2 1.2" stroke="#ffd048" stroke-width=".55"/>'},
+ {n:'นิลกาฬ', blade:'M-1.8 5.6C-2.2-3-1.6-10 .6-16.6Q3.6-18.4 4-15.2C4.2-8.6 3.6-1.4 2.4 5.6Z', bm:['#9a8cc0','#3a2e5e','#140c26'], edge:'M2.4 5C3.4-1.4 4-8.4 3.8-15', hilt:'cord:#1a1424', ferr:[6.6, 16], pom:'silver', guard:'disc', edgeCol:'#d8ccff'},
+ {n:'นาคราช (กริช)', blade:'M-1.5 5.6C-3 3-.4 1-1.8-1.6S-.6-5.6-2-8C-2.6-11-1-14.6 0-17.6 1-14.6 2.6-11 2-8 .6-5.6 2.4-4.2 1.8-1.6.4 1 3 3 1.5 5.6Z', bm:['#dcfff2','#3ccaa8','#0e5a50'], edge:null, hilt:'naga', ferr:[6.6], pom:'naga', guard:'kris'},
+ {n:'สุริยเทพ', blade:'M-2 5.6C-2.2-3-1.6-11 .2-17.6L3-15.4C3.6-8.6 3.4-1.4 2.4 5.6Z', bm:['#fffbe0','#f2c444','#8a5a10'], edge:'M2.4 5C3.2-1.4 3.4-8.4 2.9-15', hilt:'cord:#8a2410', ferr:[6.6, 11, 16], pom:'sun', guard:'sun', glow:'#ffd048'},
+ {n:'อัคนีกาฬ', blade:'M-1.7 5.6C-1.9-3-1.4-11 .2-17.6L2.6-15.8 3-13.6 2.2-12.4 3.2-10.4 2.4-9 3.3-6.8 2.5-5.4 3.2-3 2.4-1.6 2.9.8 2.1 5.6Z', bm:['#fff0c0','#ff8a3a','#8a2410'], edge:null, hilt:'cord:#2a0e08', ferr:[6.6, 16], pom:'flame', guard:'disc', glow:'#ff6a2a',
+   deco:'<path d="M-.6 4C-.4-3-.2-9 .8-14" stroke="#ffe08a" stroke-width=".6" opacity=".8"/>'},
+ {n:'วชิระ', blade:'M-1.7 5.6C-1.9-3-1.6-10-.8-13.6L-1.6-17.4.6-15 1.4-18.4 2.2-14.8C3-9 3.1-1.6 2.1 5.6Z', bm:['#ffffff','#c8d8ff','#4a5a9a'], edge:'M2.1 5C2.9-1.6 3-8 2.4-14', hilt:'cord:#2a3a7a', ferr:[6.6, 16], pom:'vajra', guard:'disc', glow:'#9ab8ff'},
+ {n:'เทวราช', blade:'M-1.5 5.6C-1.7-4-1.3-12 .2-19L2.3-17C2.9-10 2.8-2 1.9 5.6Z', bm:['#ffffff','#fff1c8','#b89858'], edge:'M1.9 5C2.6-2 2.8-9.6 2.2-16.6', hilt:'cord:#f6eedc', ferr:[6.6, 16], pom:'brass', guard:'wings', glow:'#ffe7a3'},
+ {n:'หิมพานต์', blade:'M-1.2 5.6C-4-1-3.6-9 .2-17.8 4-9.4 4.2-1.2 1.6 5.6Z', bm:['#e4ffd8','#5cc85c','#1e5a2a'], edge:null, hilt:'vine', ferr:[6.6], pom:'leaf', guard:'leaves', glow:'#7ae07a',
+   deco:'<path d="M.2 4V-15M.2-2l-2-2M.2-6l2-2M.2-10l-1.6-1.6" stroke="#1e5a2a" stroke-width=".6"/>'},
+ {n:'จักรพรรดิ', blade:'M-2.2 5.6C-2.4-3-1.8-11 .2-17.8L3.2-15.2C3.8-8.4 3.6-1.4 2.6 5.6Z', bm:['#fff6c0','#f2c444','#8a5a10'], edge:'M2.6 5C3.4-1.4 3.6-8.4 3.1-15', hilt:'gold', ferr:[6.6, 11, 16], pom:'gem', guard:'chakra', glow:'#ffd048',
+   deco:'<path d="M.3 3l1.1-2.4L.3-1.8-.8.6Z" fill="#3cb4ff" stroke="#1c0f08" stroke-width=".5"/>'},
+ {n:'ราชันย์ (ขรรค์)', blade:'M-2.2 5.6L-2.2-13.6 0-19 2.2-13.6 2.2 5.6Z', bm:['#ffffff','#c8ccd8','#5a6070'], edge:'M-1.9 5V-13.4M1.9 5V-13.4', hilt:'gold', ferr:[6.6, 16], pom:'crown', guard:'garuda', glow:'#ffd048', two:true},
+ {n:'ทิพย์', blade:'M-2 5.6L-2.8-6-.8-10.4 0-18.6.8-10.4 2.8-6 2 5.6Z', bm:['#ffffff','#bfe8ff','#3a8ac8'], edge:null, hilt:'gold', ferr:[6.6, 16], pom:'gem', guard:'disc', glow:'#7ad8ff', crystal:true,
+   deco:'<path d="M0 5V-17M-2.8-6 0-3.4 2.8-6M-.8-10.4 0-9.2.8-10.4" fill="none" stroke="#ffffff" stroke-width=".55" opacity=".9"/>'}];
+function hilt(h, p){ const top = 6.6, bot = 17;
+  if (h === 'rattan') return `<rect x="-1.4" y="${top}" width="2.8" height="${bot - top}" rx="1.2" fill="url(#${p}w)" ${OL}/><path d="M-1.4 8l2.8 1.2M-1.4 10l2.8 1.2M-1.4 12l2.8 1.2M-1.4 14l2.8 1.2" stroke="#e0c48a" stroke-width=".7"/>`;
+  if (h === 'gold') return `<rect x="-1.5" y="${top}" width="3" height="${bot - top}" rx="1.2" fill="url(#${p}b)" ${OL}/><path d="M-1.5 9.4h3M-1.5 13.6h3" stroke="#8a5a10" stroke-width=".6"/><path d="M-.4 8.2v7.8" stroke="#fff6d0" stroke-width=".5" opacity=".8"/>`;
+  if (h === 'naga') return `<rect x="-1.4" y="${top}" width="2.8" height="${bot - top}" rx="1.2" fill="#0e5a50" ${OL}/><path d="M-1.4 8.6c1 .6 2 .6 2.8 0M-1.4 11c1 .6 2 .6 2.8 0M-1.4 13.4c1 .6 2 .6 2.8 0" stroke="#3ccaa8" stroke-width=".7" fill="none"/>`;
+  if (h === 'vine') return `<rect x="-1.4" y="${top}" width="2.8" height="${bot - top}" rx="1.2" fill="url(#${p}w)" ${OL}/><path d="M-1.4 8c2 1 2.8 2 0 3.4s2.8 2.4 0 3.4" stroke="#4cbc5c" stroke-width=".9" fill="none"/>`;
+  const c = h.split(':')[1];
+  return `<rect x="-1.4" y="${top}" width="2.8" height="${bot - top}" rx="1.2" fill="${c}" ${OL}/><path d="M-1.4 8.4l2.8 1.4-2.8 1.4 2.8 1.4-2.8 1.4 2.8 1.4" stroke="#ffffff40" stroke-width=".7" fill="none"/>`; }
+const ferrule = (y, p) => `<rect x="-1.75" y="${y - .9}" width="3.5" height="1.8" rx=".5" fill="url(#${p}b)" ${OL}/>`;
+const POM = {plain:'<circle cy="17.6" r="1.4" fill="#8a5a34" stroke="#1c0f08" stroke-width="1"/>',
+  brass:p => `<path d="M-1.6 16.8h3.2l-.6 2.2h-2z" fill="url(#${p}b)" ${OL}/>`, silver:p => `<path d="M-1.6 16.8h3.2l-.6 2.2h-2z" fill="#c8ccd8" ${OL}/>`,
+  naga:p => `<path d="M-1.4 16.8C-1.6 19-.4 20.4 1.6 20.2 1.2 19.4 1 18.8 1.6 18.2.4 18 .8 17.2 1.4 16.8z" fill="#2fb08a" ${OL}/><circle cx="1" cy="19.2" r=".45" fill="#ffd048"/>`,
+  sun:p => `<circle cy="18.2" r="1.9" fill="url(#${p}b)" ${OL}/><circle cy="18.2" r=".7" fill="#ff7a2a"/>`,
+  flame:p => `<path d="M-1.4 16.8C-1.6 18.6 0 19.6 0 21 .6 19.8 1.8 18.8 1.4 16.8z" fill="#ff7a2a" ${OL}/>`,
+  vajra:p => `<path d="M0 16.8l1.6 1.8L0 21-1.6 18.6z" fill="url(#${p}b)" ${OL}/>`, leaf:p => `<path d="M0 16.8C-2 18-1.6 20.4 0 21 1.6 20.4 2 18 0 16.8z" fill="#4cbc5c" ${OL}/>`,
+  gem:p => `<path d="M-1.6 16.8h3.2l-.4 1.4h-2.4z" fill="url(#${p}b)" ${OL}/><path d="M0 18l1.2 1.4L0 21-1.2 19.4z" fill="#3cb4ff" ${OL}/>`,
+  crown:p => `<path d="M-1.8 16.8h3.6v1.4l-.6 1.6-.6-1-.6 1.4-.6-1.4-.6 1-.6-1.6z" fill="url(#${p}b)" ${OL}/>`};
+const GUARD = {disc:p => `<ellipse cy="6" rx="2.6" ry="1" fill="url(#${p}b)" ${OL}/>`,
+  kris:p => `<path d="M-1.8 6.4C-3.4 5.6-3.6 4.2-2.6 3.4-2 4.6-1 5 .2 5.2 1.6 5 2.8 5.2 3 6.4z" fill="url(#${p}b)" ${OL}/>`,
+  sun:p => `<g transform="translate(0 6)">${Array.from({length:8}, (_, i) => `<path d="M0-4.6l.9 1.8h-1.8z" fill="url(#${p}b)" ${OL} transform="rotate(${i * 45})"/>`).join('')}<circle r="2.8" fill="url(#${p}b)" ${OL}/><circle r="1" fill="#ff7a2a"/></g>`,
+  wings:p => `<path d="M-.8 6.4C-3 6-5.6 4-6.4.8-5 2-4 2.4-3.2 2.2-3.8 3.4-3.2 4.2-2 4.6M.8 6.4C3 6 5.6 4 6.4.8 5 2 4 2.4 3.2 2.2 3.8 3.4 3.2 4.2 2 4.6" fill="url(#${p}b)" ${OL}/><ellipse cy="6" rx="2" ry=".9" fill="url(#${p}b)" ${OL}/>`,
+  leaves:p => `<path d="M-.6 6.2C-2.6 6.6-4.6 5.4-4.8 3.6-3 3.4-1.4 4.6-.6 6.2zM.6 6.2C2.6 6.6 4.6 5.4 4.8 3.6 3 3.4 1.4 4.6.6 6.2z" fill="#4cbc5c" ${OL}/>`,
+  chakra:p => `<g transform="translate(0 6)">${Array.from({length:8}, (_, i) => `<path d="M0-4.2l.8 1.4h-1.6z" fill="url(#${p}b)" ${OL} transform="rotate(${i * 45 + 22.5})"/>`).join('')}<circle r="3" fill="url(#${p}b)" ${OL}/><circle r="1.6" fill="none" stroke="#8a5a10" stroke-width=".6"/><circle r=".8" fill="#c4222a"/></g>`,
+  garuda:p => `<path d="M-3.6 6.6C-3.6 4.6-2.4 3.4-1 3.4L0 2 1 3.4C2.4 3.4 3.6 4.6 3.6 6.6z" fill="url(#${p}b)" ${OL}/><path d="M-2.4 5.6c.8-.6 1.6-.8 2.4-.8s1.6.2 2.4.8" stroke="#8a5a10" stroke-width=".55" fill="none"/><circle cy="4.4" r=".6" fill="#c4222a"/>`};
+
+  function art(i, p){ const t = S[i]; if (!t) return null;
+    const glow = t.glow ? `<filter id="${p}g" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="1"/><feFlood flood-color="${t.glow}" flood-opacity=".7"/><feComposite operator="in" in2="SourceAlpha"/><feGaussianBlur stdDeviation=".8"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>` : '';
+    const defs = metal(p + 'm', t.bm) + brass(p + 'b') + wood(p + 'w') + glow;
+    const body = `<g transform="translate(21.2 18.6) rotate(45) scale(1.24)">${hilt(t.hilt, p)}${t.ferr.map(y => ferrule(y, p)).join('')}${typeof POM[t.pom] === 'function' ? POM[t.pom](p) : POM[t.pom]}
+      <g ${t.glow ? `filter="url(#${p}g)"` : ''}><path d="${t.blade}" fill="url(#${p}m)" ${OL}/>${t.edge ? `<path d="${t.edge}" fill="none" stroke="${t.edgeCol || '#ffffff'}" stroke-width=".6" opacity=".95"/>` : ''}${t.deco || ''}</g>
+      ${t.guard ? GUARD[t.guard](p) : ''}<path d="M1.6-12.8l.5-1.6" stroke="#ffffff" stroke-width=".8" stroke-linecap="round"/></g>`;
+    return [defs, body]; }
+  return {art, n:S.length}; })();
+{ const _pk = iaPick;
+  iaPick = function(id){ const r = _pk.apply(this, arguments), it = ITEMS[id]; if (!it) return r; const bid = it.base && it.base !== id && ITEMS[it.base] ? it.base : id, m = /^w_sword(\d+)$/.exec(bid);
+    if (!m) return r; try { const a = IA364D.art(Math.min(IA364D.n - 1, +m[1]), r.p); return a ? {...r, art:a} : r; } catch (e) { return r; } }; }
+for (const k in IA_CACHE) delete IA_CACHE[k];
+
 /* the bag's small kind badge (gearrar270.js, lower left) sat on the monster's portrait: a material shows its kind by
    its own shape now, so on a material the portrait takes that corner */
 { const st = document.createElement('style'); st.textContent = `html body .bslot.grx:has(svg[data-iid^="m_"]) > .grbadge{display:none !important}`; document.head.appendChild(st); }
