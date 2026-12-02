@@ -88,6 +88,7 @@ const IA364 = (() => {
       a crown on the hilt (ราชันย์), crystal shards (ทิพย์), a naga coiled round it (นาค), a sun disc (สุริย),
       a dark crescent (นิลกาฬ), a yantra frame (ยันต์).
    Shields, leg guards, shoes, armour and helms named for a power wear the same ornament.
+   Every bow comes with its quiver beside it (the owner: «มันต้องทำคู่ซองธนูดิ»), a crossbow with a case of bolts.
    3. The merchant's gold axes were drawn as swords and the crossbows as bows: they are drawn as axes and crossbows. */
 const IA364V = (() => {
   const v = (p, c) => lg(p + 'v', [c[0], c[1], c[2]], 0, 0, 1, 1), vr = (p, c) => rg(p + 'v', [c[0], c[1], c[2]], .4, .32, .8);
@@ -162,7 +163,65 @@ const IA364V = (() => {
   TAG.drill_g = TAG.bluepot; TAG.ap_charm2 = TAG.aspdpot;
   const potTag = id => TAG[id] ? `<g fill="#fff6dc" stroke="#1c0f08" stroke-width=".9" stroke-linejoin="round">${TAG[id]}</g><path d="M24 11l3 1" stroke="#c4222a" stroke-width="1"/>` : '';
   const xbow = (p, c) => [lg(p + 'b', [c[0], c[1], c[2]], 0, 0, 1, 1), `<path d="M6 22h24" stroke="#1c0f08" stroke-width="4.4" stroke-linecap="round"/><path d="M6 22h24" stroke="#8a5a34" stroke-width="2.8" stroke-linecap="round"/><path d="M26 8c5 4 5 24 0 28" fill="none" stroke="#1c0f08" stroke-width="4" stroke-linecap="round"/><path d="M26 8c5 4 5 24 0 28" fill="none" stroke="url(#${p}b)" stroke-width="2.4" stroke-linecap="round"/><path d="M27 9L14 22l13 13" fill="none" stroke="#f6eedc" stroke-width=".9"/><path d="M14 22h22" stroke="${c[1]}" stroke-width="1.6"/><path d="M37 22l-3-2v4z" fill="${c[1]}" ${OL}/><path d="M10 22l-2 7h4z" fill="#6a3a22" ${OL}/>`];
-  return {V, O, xbow, stage, potTag}; })();
+  /* (v364, the owner: «มันต้องทำคู่ซองธนูดิ») a bow comes with its quiver: leather, a gold band, three fletchings showing */
+  const quiver = (bolts) => `<g transform="rotate(-18 9 24)"><path d="M4.4 15h9.2l-1 20.4c0 1.4-1.6 2.2-3.6 2.2s-3.6-.8-3.6-2.2z" fill="#8a4a24" ${OL}/><path d="M5 19.6h8.2M5.6 30h7" stroke="#f2c444" stroke-width="1.6"/><path d="M6.6 22.6l4.4 4.4" stroke="#5a2e14" stroke-width=".9"/>`
+    + (bolts ? [6.6, 9, 11.4].map(x => `<path d="M${x} 15V9" stroke="#3a2a1a" stroke-width="1.2"/><path d="M${x - 1.2} 9.6l1.2-3 1.2 3z" fill="#c8ccd4" ${OL}/>`).join('')
+      : [6.4, 9, 11.6].map((x, i) => `<path d="M${x} 15V7.6" stroke="#c8a06a" stroke-width="1"/><path d="M${x} 8.2c-1.6-.6-2-2.4-1.6-3.6 1 .4 1.6 1.2 1.6 2.2.2-1 .8-1.8 1.8-2.2.2 1.4-.4 3-1.8 3.6z" fill="${['#f06e5a', '#fff6dc', '#4cbc7c'][i]}" stroke="#1c0f08" stroke-width=".6"/>`).join('')) + `</g>`;
+  /* (v364, after the owner: «บางอันก็ไม่ดีเลยศึกษาข้อมูลหน่อย») tier marks are PART of the weapon, not things set behind it.
+     Icon practice: the silhouette is what is read first; extra objects and badges clutter a small icon; across tiers the
+     weapon itself evolves — guard, pommel, blade, staff head, bow tips. Each piece below is drawn in a local frame where
+     +x runs along the weapon (blade / shaft toward the tip) and y across it; it is placed at the weapon's guard, pommel,
+     head or bow tips. Small, solid, outlined, metal-coloured. */
+  const Gd = '#ffd048', Dk = '#1c0f08', ol = `stroke="${Dk}" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"`;
+  const GUARD = {   // at the guard: x = 0 is the guard, the blade starts at x ≈ 2
+    yantra:c => `<rect x="-1.4" y="-5.4" width="2.8" height="10.8" rx=".6" fill="${Gd}" ${ol}/><rect x="-2.6" y="-2.6" width="5.2" height="5.2" fill="${c[1]}" ${ol} transform="rotate(45)"/><circle r="1" fill="#c4222a"/>`,
+    moon:c => `<path d="M-1 -7c4 2 4 12 0 14 1.6-4 1.6-10 0-14z" fill="#3a2a6a" ${ol}/><path d="M-1 -7c-2.4 3-2.4 11 0 14" fill="none" stroke="${Gd}" stroke-width="1.2"/>`,
+    naga:c => `<path d="M0 -1c0-3-2-5-5-5 1 2 0 3-1 3 2 1 3 2 3 3zM0 1c0 3-2 5-5 5 1-2 0-3-1-3 2-1 3-2 3-3z" fill="#2fb08a" ${ol}/><circle cx="-4.4" cy="-4.6" r=".7" fill="#ffd048"/><circle cx="-4.4" cy="4.6" r=".7" fill="#ffd048"/><rect x="-1" y="-2" width="2" height="4" fill="${Gd}" ${ol}/>`,
+    sun:c => `${Array.from({length:8}, (_, i) => `<path d="M0 -6.6l1.2 2.6h-2.4z" fill="${Gd}" ${ol} transform="rotate(${i * 45})"/>`).join('')}<circle r="3.6" fill="#ffcf3a" ${ol}/><circle r="1.4" fill="#ff7a2a"/>`,
+    flame:c => `<path d="M1 -2C-2 -3-3 -6-1-9c0 2 2 3 3 3-1-2 1-4 3-5 0 3 1 5 0 8zM1 2C-2 3-3 6-1 9c0-2 2-3 3-3-1 2 1 4 3 5 0-3 1-5 0-8z" fill="#ff7a2a" ${ol}/><rect x="-1" y="-2.4" width="2.4" height="4.8" fill="${Gd}" ${ol}/>`,
+    vajra:c => `<path d="M-1 -5.6h2v11.2h-2z" fill="${Gd}" ${ol}/><path d="M1 -4.6c3 0 6 2 8 4.6M1 4.6c3 0 6-2 8-4.6M1 0h9" fill="none" stroke="${Dk}" stroke-width="2.4"/><path d="M1 -4.6c3 0 6 2 8 4.6M1 4.6c3 0 6-2 8-4.6M1 0h9" fill="none" stroke="${Gd}" stroke-width="1.2"/>`,
+    wings:c => `<path d="M1 -1C-1 -5-4 -8-8 -8c2 1 2 2 1 3 2 0 3 1 3 2-1 0-2 1-2 2 2-1 5-1 7 0zM1 1C-1 5-4 8-8 8c2-1 2-2 1-3 2 0 3-1 3-2-1 0-2-1-2-2 2 1 5 1 7 0z" fill="#fff6dc" ${ol}/><path d="M-5 -6.4l3 3M-5 6.4l3-3" stroke="#c8922e" stroke-width=".8"/>`,
+    tree:c => `<path d="M0 -1.4c-2-4-1-7 2-8 1 3 0 6-2 8zM0 1.4c-2 4-1 7 2 8 1-3 0-6-2-8z" fill="#4cbc5c" ${ol}/><path d="M-2 -3c2 1 4 3 6 6M-2 3" fill="none" stroke="#2e7a3a" stroke-width=".8"/><rect x="-1" y="-1.8" width="2" height="3.6" fill="#8a5a34" ${ol}/>`,
+    chakra:c => `${Array.from({length:8}, (_, i) => `<path d="M0 -6l1.4 2h-2.8z" fill="${Gd}" ${ol} transform="rotate(${i * 45})"/>`).join('')}<circle r="4.2" fill="${Gd}" ${ol}/><circle r="2.4" fill="none" stroke="${Dk}" stroke-width=".8"/><path d="M0 -4v8M-4 0h8" stroke="${Dk}" stroke-width=".6"/>`,
+    crown:c => `<rect x="-1.2" y="-5" width="2.4" height="10" rx=".6" fill="${Gd}" ${ol}/><circle r="1.6" fill="#c4222a" ${ol}/>`,
+    gem:c => `<path d="M0 -6l2.4 2-1 4 1 4L0 6l-2.4-2 1-4-1-4z" fill="#bfe8ff" ${ol} style="filter:drop-shadow(0 0 1.6px #7ad8ff)"/>`,
+    wrap:c => `<rect x="-1" y="-3.4" width="2" height="6.8" fill="#8a5a34" ${ol}/>`, ribbon:c => '', coin:c => '', straw:c => '', horn:c => '', weave:c => '', iron:c => '', snow:c => '', dune:c => '', sash:c => ''};
+  const POMMEL = {   // at the butt of the grip (x = 0), the grip toward +x
+    naga:`<path d="M0 0c-3-1-5 0-5 2 2 0 3 1 3 2 1-1 2-3 2-4z" fill="#2fb08a" ${ol}/>`, crown:`<path d="M1 -3.4l-4-1 1 2.4-2 2 2 2-1 2.4 4-1z" fill="${Gd}" ${ol}/><circle cx="-3.6" cy="0" r=".9" fill="#c4222a"/>`,
+    sun:`<circle cx="-1.6" r="2" fill="#ffcf3a" ${ol}/>`, chakra:`<circle cx="-1.8" r="2.2" fill="${Gd}" ${ol}/><circle cx="-1.8" r=".8" fill="${Dk}"/>`, gem:`<path d="M0 0l-2.4-2-2 2 2 2z" fill="#bfe8ff" ${ol}/>`,
+    flame:`<path d="M0 0c-2-.6-4 .6-5-1 0 2 1 3 2 3-1 0-1 1-1 2 2-1 4-2 4-4z" fill="#ff7a2a" ${ol}/>`, wings:`<circle cx="-1.6" r="1.6" fill="#fff6dc" ${ol}/>`, vajra:`<path d="M0 0l-2-1.8-2 1.8 2 1.8z" fill="${Gd}" ${ol}/>`,
+    moon:`<path d="M0 -2c-3 0-4 4-1 5-1-1-1-4 1-5z" fill="#3a2a6a" ${ol}/>`, tree:`<circle cx="-1.6" r="1.6" fill="#4cbc5c" ${ol}/>`, yantra:`<rect x="-3.4" y="-1.6" width="3.2" height="3.2" fill="${Gd}" ${ol}/>`, wrap:`<path d="M0 0l-3 3h3z" fill="#c8a06a" ${ol}/>`};
+  const HEAD = {   // around a staff's head (x = 0 at the head's centre, the shaft toward −x)
+    yantra:c => `<rect x="-6" y="-6" width="12" height="12" fill="none" stroke="${Dk}" stroke-width="2.4" transform="rotate(45)"/><rect x="-6" y="-6" width="12" height="12" fill="none" stroke="${Gd}" stroke-width="1.2" transform="rotate(45)"/>`,
+    moon:c => `<path d="M-3 -8c8 1 10 15 0 16 5-3 5-13 0-16z" fill="#3a2a6a" ${ol}/>`,
+    naga:c => `<path d="M-7 3c-2-6 3-10 8-8 4 2 4 7 1 9" fill="none" stroke="${Dk}" stroke-width="3.2" stroke-linecap="round"/><path d="M-7 3c-2-6 3-10 8-8 4 2 4 7 1 9" fill="none" stroke="#2fb08a" stroke-width="1.8" stroke-linecap="round"/><path d="M2 4l3 2-3 1z" fill="#2fb08a" ${ol}/>`,
+    sun:c => `${Array.from({length:10}, (_, i) => `<path d="M0 -9.4l1.6 3.2h-3.2z" fill="${Gd}" ${ol} transform="rotate(${i * 36})"/>`).join('')}`,
+    flame:c => `<path d="M-4 -6c-1-3 1-5 3-6 0 2 1 3 2 3 0-2 2-3 3-3-1 2 0 3 1 4M-4 6c-1 3 1 5 3 6 0-2 1-3 2-3 0 2 2 3 3 3-1-2 0-3 1-4" fill="#ff7a2a" ${ol}/>`,
+    vajra:c => `<path d="M-4 -6c4-1 8 0 10 4M-4 6c4 1 8 0 10-4M4 0h6" fill="none" stroke="${Dk}" stroke-width="2.6" stroke-linecap="round"/><path d="M-4 -6c4-1 8 0 10 4M-4 6c4 1 8 0 10-4M4 0h6" fill="none" stroke="${Gd}" stroke-width="1.3" stroke-linecap="round"/>`,
+    wings:c => `<path d="M-2 -4c-2-4-1-7 2-9 0 2 1 3 2 3 0-1 1-2 2-2-1 3-2 6-6 8zM-2 4c-2 4-1 7 2 9 0-2 1-3 2-3 0 1 1 2 2 2-1-3-2-6-6-8z" fill="#fff6dc" ${ol}/>`,
+    tree:c => `<path d="M-4 -4c-2-4 0-7 4-7-1 3-2 5-4 7zM-4 4c-2 4 0 7 4 7-1-3-2-5-4-7zM6 -2c3-1 5 0 5 2-2 1-4 1-5-2z" fill="#4cbc5c" ${ol}/>`,
+    chakra:c => `<circle r="7.6" fill="none" stroke="${Dk}" stroke-width="2.6"/><circle r="7.6" fill="none" stroke="${Gd}" stroke-width="1.4"/>${Array.from({length:8}, (_, i) => `<path d="M0 -10.4l1.4 2.4h-2.8z" fill="${Gd}" ${ol} transform="rotate(${i * 45 + 22.5})"/>`).join('')}`,
+    crown:c => `<path d="M5 -5l3 2 1-3 2 3 1-2v10l-1-2-2 3-1-3-3 2z" fill="${Gd}" ${ol}/>`,
+    gem:c => `<path d="M6 -2l5-3-1 5 1 5-5-3zM-2 -7l2-5 2 5zM-2 7l2 5 2-5z" fill="#bfe8ff" ${ol} style="filter:drop-shadow(0 0 1.6px #7ad8ff)"/>`,
+    wrap:c => '', ribbon:c => ''};
+  const TIP = {   // at a bow's limb tips (x = 0 at the tip, the limb toward −x)
+    naga:`<path d="M0 0c3-2 6-1 6 2-2 0-3 1-4 2-1-2-2-3-2-4z" fill="#2fb08a" ${ol}/><circle cx="4" cy="1" r=".6" fill="#ffd048"/>`, flame:`<path d="M0 0c1-3 3-4 5-4-1 2 0 3 1 4-2 0-3 1-3 3-1-1-2-2-3-3z" fill="#ff7a2a" ${ol}/>`,
+    wings:`<path d="M0 0c2-3 5-5 8-4-2 1-2 2-1 3-2 0-3 1-3 2-1-1-3-1-4-1z" fill="#fff6dc" ${ol}/>`, tree:`<path d="M0 0c1-3 4-5 7-4-1 3-4 5-7 4z" fill="#4cbc5c" ${ol}/>`,
+    sun:`<circle cx="2" r="2.6" fill="#ffcf3a" ${ol}/>`, moon:`<path d="M0 -3c4 0 5 5 1 6 2-2 2-4-1-6z" fill="#3a2a6a" ${ol}/>`, crown:`<path d="M0 -2l2-2 1 2 2-2 1 2v4H0z" fill="${Gd}" ${ol}/>`,
+    gem:`<path d="M0 0l3-3 3 3-3 3z" fill="#bfe8ff" ${ol}/>`, chakra:`<circle cx="2.4" r="2.6" fill="${Gd}" ${ol}/><circle cx="2.4" r="1" fill="${Dk}"/>`, vajra:`<path d="M0 0l4-3M0 0l5 0M0 0l4 3" stroke="${Gd}" stroke-width="1.4" stroke-linecap="round"/>`,
+    yantra:`<rect x="0" y="-2" width="4" height="4" fill="${Gd}" ${ol} transform="rotate(45 2 0)"/>`, wrap:'', ribbon:''};
+  // where each weapon family has its guard / pommel / head: [x, y, angle]
+  const BLADE = /^(sword|gsword|bsword|collar|dagger|ndagger|kunai|axe|gaxe|maxe|mgaxe)$/, STAFF = /^(staff|lstaff|estaff|hstaff|sstaff|hexrod)$/, BOW = /^(bow|wbow|xbow)$/;
+  const at = (x, y, a, inner) => inner ? `<g transform="translate(${x} ${y}) rotate(${a})">${inner}</g>` : '';
+  function weaponMark(kind, k, c){ if (!k) return ['', ''];
+    if (BLADE.test(kind)){ const ax = /axe/.test(kind); return ['', at(ax ? 15 : 13.6, ax ? 26 : 26.4, -45, (GUARD[k] || (() => ''))(c)) + at(7.4, 32.6, -45, POMMEL[k] || '')]; }
+    if (STAFF.test(kind)) return [at(27.4, 11.6, -45, (HEAD[k] || (() => ''))(c)), ''];
+    if (BOW.test(kind)) return ['', at(12, 5.4, -60, TIP[k] || '') + at(12, 34.6, 60, TIP[k] || '')];
+    return ['', at(20, 20, 0, (GUARD[k] || (() => ''))(c))]; }
+  /* armour pieces: the emblem embossed on the piece (gold, outlined), not set behind it */
+  const emboss = k => EMB[k] ? `<g transform="translate(14 15) scale(.6)"><circle cx="10" cy="10" r="9.6" fill="${Gd}" ${ol}/><g transform="translate(3 3) scale(.7)">${EMB[k]}</g></g>` : '';
+  const EMB = new Proxy({}, {get:(o, k) => (typeof IA364 !== 'undefined' && IA364.EM[k] ? IA364.EM[k].replace(/@/g, '#5a3006').replace(/#1c120e/g, '#5a3006') : undefined)});
+  return {V, O, xbow, stage, potTag, quiver, weaponMark, emboss, EMB}; })();
 { const _pk = iaPick;
   iaPick = function(id){ const r = _pk.apply(this, arguments), it = ITEMS[id]; if (!it) return r;
     try {
@@ -180,8 +239,10 @@ const IA364V = (() => {
       if (m && /^m?g?axe$/.test(m[1]) && m[1].startsWith('m') && typeof IA270_W !== 'undefined'){ defs = lg(r.p + 'b', [c[0], c[1], c[2]], 0, 0, 1, 1); body = IA270_W[m[1] === 'mgaxe' ? 'gaxe' : 'axe'](r.p, c, c[0]); }
       if (m && m[1] === 'xbow'){ [defs, body] = IA364V.xbow(r.p, c); }
       const k = (([...[[/ยันต์/, 'yantra'], [/นิลกาฬ/, 'moon'], [/นาค/, 'naga'], [/สุริย/, 'sun'], [/อัคนี/, 'flame'], [/วชิระ/, 'vajra'], [/เทวราช/, 'wings'], [/หิมพานต์/, 'tree'], [/จักรพรรดิ/, 'chakra'], [/ราชันย์/, 'crown'], [/ทิพย์/, 'gem'], [/ฝึกหัด/, 'wrap'], [/ศิษย์/, 'ribbon'], [/เนินทราย|ทราย/, 'dune'], [/น้ำแข็ง|หิมะ/, 'snow'], [/อัคคี/, 'flame'], [/พฤกษา/, 'tree'], [/ฟาง/, 'straw'], [/หนังควาย/, 'horn'], [/หวาย|สาน/, 'weave'], [/เหล็ก(?!กล้า)/, 'iron']]].find(([re]) => re.test(b.name || '')) || [])[1]);
-      if (k){ const [behind, front] = IA364V.O[k](c); body = behind + body + front; }
-      if (/ทอง/.test(b.name) && b.slot === 'weapon' && k !== 'coin'){ const [, f] = IA364V.O.coin(c); body += f; }   // the merchant's gold pieces carry their coins
+      if (k){ if (b.slot === 'weapon'){ const [behind, front] = IA364V.weaponMark(m ? m[1] : (b.st && b.st.wtype) || '', k, c); body = behind + body + front; }
+        else body += IA364V.emboss(k); }
+      if (b.slot === 'weapon' && b.st && b.st.wtype === 'bow') body = IA364V.quiver(!!(m && m[1] === 'xbow')) + `<g transform="translate(4.4 1) scale(.9)">${body}</g>`;   // a bow with its quiver, a crossbow with its bolt case
+      if (/ทอง/.test(b.name) && b.slot === 'weapon') body += `<g transform="translate(7.6 32.4)"><circle r="3.2" fill="#ffd048" stroke="#1c0f08" stroke-width="1"/><path d="M-1.2 0h2.4M0 -1.2v2.4" stroke="#8a5a14" stroke-width=".9"/></g>`;   // the merchant's gold pieces: a gold coin for a pommel
       if (b.slot === 'pants' && /^cs_/.test(bid)){ const [, f] = IA364V.O.sash(c); body += f; }   // a set's leg guards were drawn like its shoes: a sash at the waist
       { const n = /ขั้นสูง/.test(b.name) ? 3 : /ขั้นกลาง|ยอดฝีมือ/.test(b.name) ? 2 : /ขั้นต้น|ฝึกตน/.test(b.name) ? 1 : 0; if (n) body += IA364V.stage(n); }
       return {...r, art:[defs, body]};
