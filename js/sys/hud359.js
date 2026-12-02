@@ -45,7 +45,33 @@
   html:is(#h359#h359#h359#h359, html) body #ui#ui.ui.h6pc #hotbar > .hk.h6ut, html:is(#h359#h359#h359#h359, html) body #ui#ui.ui.h6pc #hotbar > .hk.h6pot{ border:2px solid transparent !important;
     background:${DOME} padding-box, ${RIM} border-box !important; box-shadow:0 0 8px rgba(240,190,80,.35), 0 3px 6px rgba(0,0,0,.45) !important; }
   html:is(#h359#h359#h359#h359, html) body #ui#ui.ui.h6pc #hotbar > .hk.h6sk:not(.empty){ outline:2px solid rgba(240,196,96,.85) !important; outline-offset:-1px; }
+  /* the target frame's ring (pink → orange) and the chat box's glow (violet): gold; the frame's left bar keeps the element colour */
+  ${G} #target .h6ring{ background:radial-gradient(circle, rgb(42,30,84), rgb(16,11,40)) padding-box, ${RIM} border-box !important; box-shadow:0 0 10px rgba(240,190,80,.55) !important; color:#ffe08a !important; }
+  ${G} #target .h6ring svg{ color:#ffe08a !important; stroke:#ffe08a !important; }
+  ${G} #chatBox{ box-shadow:0 0 14px rgba(240,190,80,.3), 0 6px 16px rgba(0,0,0,.4) !important; }
   /* EXP bar and the chips */
   ${G} #h6Exp{ border-color:rgba(240,196,96,.6) !important; }
   ${G} #chips > *{ border-color:rgba(240,196,96,.55) !important; }`;
+  document.head.appendChild(st); }
+/* the death card: its rim ran orange → red → violet → cyan and its face was plum; now the indigo face and the gold rim of
+   every other card — the red of «คุณตายแล้ว» stays, that red means something */
+{ const st = document.createElement('style'); st.textContent = `
+  html:is(#h359#h359#h359#h359, html) body.h6w #dth .dthcard{ background:radial-gradient(ellipse at 50% 0%, rgba(70,40,110,.96), rgba(26,18,56,.97) 60%, rgba(12,9,30,.98)) padding-box,
+    linear-gradient(135deg, #fff1c2, #e0aa45 45%, #b9822a 70%, #ffe7a3) border-box !important; box-shadow:0 0 34px rgba(240,180,80,.3), 0 0 0 1px rgba(255,255,255,.06) inset, 0 26px 70px rgba(0,0,0,.7) !important; }
+  html:is(#h359#h359#h359#h359, html) body.h6w #dth .dthcard::before{ border-color:rgba(255,220,150,.25) !important; box-shadow:inset 0 0 30px rgba(240,180,80,.12) !important; }`;
+  document.head.appendChild(st); }
+
+/* the cards that float over the field — the party frame, the hint card, the skill picker, the card-drop pop-up — were
+   still cream (css/sunlit.css) beside the indigo glass of every other card: the same glass and gold rim now, with light
+   lettering (the party frame was designed dark in the first place: its names and bars were drawn for a dark ground) */
+{ const P = 'html:is(#h359#h359#h359#h359, html) body', st = document.createElement('style'); st.textContent = `
+  ${P} :is(.ptyhud, .tipcard, .skpick, .cardpop){ background:linear-gradient(rgba(18,14,44,.86), rgba(12,9,32,.9)) padding-box, linear-gradient(135deg, #fff1c2, #e0aa45 45%, #b9822a 70%, #ffe7a3) border-box !important;
+    border:1.5px solid transparent !important; box-shadow:0 0 12px rgba(240,190,80,.3), 0 6px 16px rgba(0,0,0,.45) !important; color:#f4efe0 !important; }
+  ${P} :is(.ptyhud, .tipcard, .skpick, .cardpop) :is(p, span, small, em, div, li, label, i:not(.crown)){ color:#e9e2cc !important; -webkit-text-fill-color:#e9e2cc !important; text-shadow:none !important; }
+  ${P} :is(.ptyhud, .tipcard, .skpick, .cardpop) :is(b, strong, h3, h4){ color:#fff4dc !important; -webkit-text-fill-color:#fff4dc !important; text-shadow:none !important; }
+  ${P} .ptyhud .phh b, ${P} .tipcard :is(b, strong):first-child{ color:#ffd36a !important; -webkit-text-fill-color:#ffd36a !important; }
+  ${P} .ptyhud .phh{ border-bottom-color:rgba(240,196,96,.3) !important; }
+  ${P} .ptyhud .phm.dead .phn b{ color:#ff9a8a !important; -webkit-text-fill-color:#ff9a8a !important; }
+  ${P} .skpick .skpk-i{ background:rgba(255,255,255,.06) !important; border-color:rgba(240,196,96,.35) !important; }
+  ${P} .skpick .skpk-i.on{ background:rgba(240,196,96,.22) !important; border-color:#e0aa45 !important; }`;
   document.head.appendChild(st); }
