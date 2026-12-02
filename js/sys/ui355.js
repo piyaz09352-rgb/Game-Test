@@ -21,8 +21,9 @@ function uzPass(){
   UZ.k = tf * us; const skip = tf > 1 ? UZ_SKIP.replace('.win, ', '') : UZ_SKIP;
   const all = ui.querySelectorAll('*');
   for (const e of all){
-    if (e.closest(skip)) continue;
-    let own = false; for (const n of e.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()){ own = true; break; } if (!own) continue;
+    if (e.closest(e.tagName === 'SELECT' ? UZ_SKIP.replace('.win, ', '') : skip)) continue;   // dropdowns in windows too (they were 7 px on a phone)
+    let own = e.matches('select, input[type=text], input[type=search], input:not([type])');   // (v357) a dropdown or a text box shows its text too
+    if (!own) for (const n of e.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()){ own = true; break; } if (!own) continue;
     if (!e.offsetWidth) continue;
     // the size the design asked for (kept the first time this piece is raised, so a zoom change works from it)
     const base = e.dataset.uzf ? +e.dataset.uzf : parseFloat(getComputedStyle(e).fontSize);
