@@ -10,21 +10,25 @@
      invisible touch area around them (touch screens only), as mobile games do with small icons.
    Windows (.win) and the title are left to their own fitting. tests/hudlay345.test.js checks both on the 4 screens. */
 'use strict';
-const UZ = {z:0, t:0, n:0};
+const UZ = {z:0, t:0, n:0, k:1};
 const UZ_BADGE = '.mo .key, .mo .num, .mo b, .mo em, .mo small, .mo i, .mo span, .mu b, .mu em, .mu span, .hk kbd, .hk b, .hk em, .hk span, .h6lv, .h6jl, #mobaPot *, #mobaAct *';
 const UZ_SKIP = '.win, #dialog, #title, #confirm, canvas, svg, [hidden], #dth, .dgrank';
 function uzPass(){
   const ui = el('ui'); if (!ui) return; const z = +getComputedStyle(ui).zoom || 1;
+  // (v357) the player's own sizes (Settings): «UI size» under 1 really makes the text smaller too (the floor follows it
+  // down), and «Text size» raises the floor — also inside windows, which are otherwise left to their own fitting
+  const tf = typeof SETTINGS !== 'undefined' && +SETTINGS.textSize > 1 ? Math.min(1.5, +SETTINGS.textSize) : 1, us = typeof SETTINGS !== 'undefined' && +SETTINGS.uiScale ? Math.min(1, +SETTINGS.uiScale) : 1;
+  UZ.k = tf * us; const skip = tf > 1 ? UZ_SKIP.replace('.win, ', '') : UZ_SKIP;
   const all = ui.querySelectorAll('*');
   for (const e of all){
-    if (e.closest(UZ_SKIP)) continue;
+    if (e.closest(skip)) continue;
     let own = false; for (const n of e.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()){ own = true; break; } if (!own) continue;
     if (!e.offsetWidth) continue;
     // the size the design asked for (kept the first time this piece is raised, so a zoom change works from it)
     const base = e.dataset.uzf ? +e.dataset.uzf : parseFloat(getComputedStyle(e).fontSize);
     // (v356) the target frame is a small glance card in a fixed width: its own floor (9.5 px), or it grew and spilled out
     const tg = e.closest('#target'), zz = tg ? z * (parseFloat(getComputedStyle(tg).zoom) || 1) : z;
-    const want = (tg ? 9.5 : e.matches(UZ_BADGE) ? 10 : 11) / zz;
+    const want = Math.max(8, (tg ? 9.5 : e.matches(UZ_BADGE) ? 10 : 11) * UZ.k) / zz;
     if (base < want - .05){ if (!e.dataset.uzf) e.dataset.uzf = String(base); const v = (Math.round(want * 10) / 10) + 'px'; if (e.style.getPropertyValue('font-size') !== v) e.style.setProperty('font-size', v, 'important'); }
     else if (e.dataset.uzf){ e.style.removeProperty('font-size'); delete e.dataset.uzf; }
   }

@@ -142,6 +142,26 @@ async function playInPage(p, simMin){
       out.challenges = (out.challenges || 0) + 1; if (DG.done){ out.challengeClears = (out.challengeClears || 0) + 1; if (dgtMax(D.id) < Math.min(10, Math.max(rec0, tier + 1))) sysBug('challenge-unlock', 'ผ่านขั้นท้าทายแล้วขั้นถัดไปไม่เปิด', {tier, max:dgtMax(D.id)}); if (!dgtRec(D.id).best[tier]) sysBug('challenge-time', 'ผ่านขั้นท้าทายแล้วไม่บันทึกเวลา', {tier}); }
       if (DG.active) dgExit(); await loadingWait(); run(1); if (P.dead){ const b = document.querySelector('[data-dth="town"]'); if (b) b.click(); run(1); }
       if (DG.active) sysBug('dungeon-exit', 'ออกจากดันเจียนไม่ได้', {did:D.id}); },
+    // (v357) the quest guide: tap a line on the quest card and follow the golden arrow like a player would — to the gate,
+    // through the maps, to the monster the goal asks for or the one to report to. Where it leads nowhere, it is written down.
+    guide: async () => { if (typeof qgTarget !== 'function' || DG.active || TW.active || P.dead) return; renderGoal();
+      const lines = [...document.querySelectorAll('#goal [data-qgo]')].filter(e => /^(main|arc:|bounty:)/.test(e.dataset.qgo)); if (!lines.length) return;
+      const ln = pick(lines), key = ln.dataset.qgo; S.guide = null; ln.dispatchEvent(new MouseEvent('click', {bubbles:true})); did('guide');
+      if (!S.guide) return;   // nothing to lead to right now (the card says so)
+      out.guides = (out.guides || 0) + 1; const G0 = qgGoal(), map0 = MAP_ID, deaths0 = out.deaths; let hops = 0, best = 1e9, prog = 0, got = false, why = '', tg = null;
+      for (let s2 = 0; s2 < 150; s2++){
+        if (P.dead){ why = 'died'; break; }
+        if (!S.guide || !qgGoal()){ got = true; break; }   // the goal ended (done, handed in)
+        tg = qgTarget(); if (!tg){ why = 'no-target'; break; }
+        if (tg.here){ why = 'only-a-sign'; break; }   // on the goal's map with nothing to point at
+        const G = qgGoal(), mapB = MAP_ID; P.target = null; P.pending = null;
+        if (G.map !== MAP_ID){ P.tx = tg.x; P.ty = tg.y; run(1); if (typeof LD !== 'undefined' && LD.busy) await loadingWait(); await realWait(5);
+          if (MAP_ID !== mapB){ hops++; best = 1e9; prog = s2; if (hops > 14){ why = 'too-many-maps'; break; } continue; } }
+        else { const d = Math.hypot(P.x - tg.x, P.y - tg.y); if (d < (G.hunt ? 260 : 90)){ got = true; break; } P.tx = tg.x; P.ty = tg.y + 10; run(1); }
+        const d = Math.hypot(P.x - tg.x, P.y - tg.y); if (d < best - 4){ best = d; prog = s2; } else if (s2 - prog > 30){ why = 'no-progress'; break; } }
+      if (got) out.guideOk = (out.guideOk || 0) + 1;
+      else { out.guideFail = (out.guideFail || 0) + 1; sysBug('guide-' + (why || 'slow'), 'ตามลูกศรนำทางเควสต์แล้วไปไม่ถึง', {line:key, why:why || 'timeout', from:map0, goalMap:G0 && G0.map, hops, at:MAP_ID, x:Math.round(P.x), y:Math.round(P.y), tgt:tg && !tg.here ? [Math.round(tg.x), Math.round(tg.y), (tg.label || '').slice(0, 40)] : null, lvl:S.lvl, died:out.deaths > deaths0}); }
+      S.guide = null; P.tx = null; P.ty = null; },
     // (v352) the boss move book opens and reads
     book: async () => { if (typeof bbPane !== 'function') return; did('book'); try { BKW.tab = 'bm'; openWin('book'); await realWait(80); const pane = document.getElementById('pane-book');
         if (!pane || !(pane.querySelector('.bbpane') || pane.querySelector('.hint'))) sysBug('book-bm', 'แท็บท่าบอสในสมุดไม่แสดง', {}); closeWin('book'); } catch (e) { issue('book-error', {e:String(e).slice(0, 120)}); } },
@@ -227,7 +247,7 @@ async function playInPage(p, simMin){
     // (v334) system checks every few seconds, a save check now and then, and a non-fighting activity every couple of minutes
     if (t - (out._aT || 0) > 5){ out._aT = t; audit(); }
     if (t - (out._sT || 0) > 120){ out._sT = t; saveCheck(); }
-    if (t > (out._nextAct || 60)){ out._nextAct = t + 50 + R() * 80; const w = p.startLv > 1 ? ['buyPots', 'sellLoot', 'craft', 'refine', 'card', 'tower', 'dungeon', 'challenge', 'book', 'market'] : ['buyPots', 'sellLoot', 'craft', 'market', 'card', 'book'];
+    if (t > (out._nextAct || 60)){ out._nextAct = t + 50 + R() * 80; const w = p.startLv > 1 ? ['buyPots', 'sellLoot', 'craft', 'refine', 'card', 'tower', 'dungeon', 'challenge', 'book', 'market', 'guide', 'guide'] : ['buyPots', 'sellLoot', 'craft', 'market', 'card', 'book', 'guide', 'guide'];
       const a = pick(w); try { await ACT[a](); } catch (e) { issue('act-error', {a, e:String(e).slice(0, 140)}); } audit(); }
     // points, job
     if (S.statPts > 0 && R() < .15) await spendStats();
@@ -345,5 +365,8 @@ function report(rows, mins){
   L.push('', '## อ่านท่ามอน/บอส', '', `- บอทเล่นเองหลบได้ ${dz} ครั้ง · พลาด ${dm} ครั้ง · Auto หลบเอง ${ad} ครั้ง`);
   for (const k of [...new Set(ok.map(r => r.kind))]){ const a = ok.filter(r => r.kind === k), d1 = a.reduce((s, r) => s + (r.dodges || 0), 0), d2 = a.reduce((s, r) => s + (r.dodgeMiss || 0), 0); if (d1 + d2) L.push(`  - ${k}: หลบ ${d1} · พลาด ${d2} (${Math.round(d1 / (d1 + d2) * 100)}%)`); }
   const ch = ok.reduce((a, r) => a + (r.challenges || 0), 0), cc = ok.reduce((a, r) => a + (r.challengeClears || 0), 0); if (ch) L.push('', '## ดันเจียนขั้นท้าทาย', '', `- ลง ${ch} รอบ · ผ่าน ${cc} (บอทลงคนเดียวไม่มีปาร์ตี้ 4 นาที — ไม่ผ่านเป็นเรื่องปกติ ตรวจเฉพาะว่าระบบทำงานถูก)`);
+  // (v357) the quest guide
+  { const gs = ok.reduce((a, r) => a + (r.guides || 0), 0), gk = ok.reduce((a, r) => a + (r.guideOk || 0), 0); if (gs){ L.push('', '## นำทางเควสต์ (แตะบรรทัดเควสต์บนการ์ด)', '', `- บอทแตะนำทาง ${gs} ครั้ง · ไปถึง ${gk} (${Math.round(gk / gs * 100)}%)`);
+      const fails = ok.flatMap(r => (r.sys || []).filter(x => /^guide-/.test(x.k)).map(x => ({...x, bot:r.id}))); for (const f of fails.slice(0, 20)) L.push(`  - บอท #${f.bot} ${f.k}: ${JSON.stringify(f.d || f).slice(0, 220)}`); } }
   return L.join('\n') + '\n';
 }
