@@ -9,7 +9,9 @@ test('Auto spends stat points when asked', { skip, timeout: 120000 }, async () =
   try {
     await enterWorld(page, 'Newbie', 'newbie');
     const r = await page.evaluate(async () => { const o = {}; loadMap(FIELDS306.id); botSet(); const step = n => { for (let i = 0; i < n; i++) advance(.05, false); };
-      o.defOff = !S.bot.autoStat; S.statPts = 40; setBot(true); step(60); o.offLeft = S.statPts;
+      // (v359) no monster to kill while it measures: a level-up in those 3 s added fresh points after the spend (a flaky «9 left»)
+      const still = () => { for (const m of mobs) m.dead = true; }; still();
+      o.defOff = !S.bot.autoStat; S.statPts = 40; setBot(true); step(60); o.offLeft = S.statPts; still();
       S.bot.autoStat = true; step(60); o.onLeft = S.statPts; o.stats = {...S.stats};
       setBot(false); S.statPts = 30; step(60); o.stoppedLeft = S.statPts; S.bot.autoStat = false;
       o.ui = (() => { openWin('auto'); const ok = !!document.querySelector('[data-aset="autoStat"]'); return ok; })();
