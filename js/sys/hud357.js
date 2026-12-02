@@ -12,18 +12,22 @@ const H357 = {seen:-1};
 function h357Unplaced(){ if (typeof ownedSkillIds !== 'function' || !S) return [];
   return ownedSkillIds().filter(id => skl(id) && SKILLS[id] && SKILLS[id].type !== 'passive' && !(S.hot || []).includes(id)); }
 function h357Slots(){
-  const box = el('mobaAct'); if (!box) return; const un = h357Unplaced(), want = un.length > 0;
+  const box = el('mobaAct') || document.createElement('div'); const un = h357Unplaced(), want = un.length > 0;
   for (const b of box.querySelectorAll('.mo.sk')){ const empty = b.classList.contains('empty') || !b.dataset.id;
     b.classList.toggle('h357hide', empty && !want); b.classList.toggle('h357want', empty && want); }
-  if (want && un.length > H357.seen && H357.seen >= 0 && el('ui').classList.contains('moba')) toast(L('ได้สกิลใหม่! แตะช่องที่เรืองแสงเพื่อใส่สกิล', 'New skill! Tap a glowing slot to put it on'));
+  // the PC ring of skill keys (#hotbar) the same way
+  const hb = el('hotbar'); if (hb) for (const b of hb.querySelectorAll('.hk.h6sk')){ const empty = b.classList.contains('empty');
+    b.classList.toggle('h357hide', empty && !want); b.classList.toggle('h357want', empty && want); }
+  if (want && un.length > H357.seen && H357.seen >= 0) toast(el('ui').classList.contains('moba') ? L('ได้สกิลใหม่! แตะช่องที่เรืองแสงเพื่อใส่สกิล', 'New skill! Tap a glowing slot to put it on') : L('ได้สกิลใหม่! คลิกช่องที่เรืองแสงเพื่อใส่สกิล', 'New skill! Click a glowing slot to put it on'));
   H357.seen = un.length; }
 { const _rm = renderMoba; renderMoba = function(){ const r = _rm.apply(this, arguments); try { h357Slots(); } catch (e) {} return r; }; }
+{ const _rh = renderHotbar; renderHotbar = function(){ const r = _rh.apply(this, arguments); try { h357Slots(); } catch (e) {} return r; }; }
 // a skill can be learned without the bar being redrawn (the Skill window): look again now and then
-setInterval(() => { try { if (S && el('ui') && el('ui').classList.contains('moba') && !el('ui').classList.contains('on-title')) h357Slots(); } catch (e) {} }, 1500);
+setInterval(() => { try { if (S && el('ui') && !el('ui').classList.contains('on-title')) h357Slots(); } catch (e) {} }, 1500);
 { const st = document.createElement('style'); st.id = 'hud357'; st.textContent = `
-  html body #ui#ui#ui #mobaAct .mo.sk.h357hide{visibility:hidden !important;pointer-events:none !important}
-  html body #ui#ui#ui #mobaAct .mo.sk.h357want{border:2px dashed #ffd56a !important;box-shadow:0 0 0 2px rgba(255,214,110,.55), 0 0 14px rgba(255,200,90,.7) !important;animation:h357glow 1.6s ease-in-out infinite}
-  html body #ui#ui#ui #mobaAct .mo.sk.h357want b, html body #ui#ui#ui #mobaAct .mo.sk.h357want::after{color:#ffe7a3 !important;-webkit-text-fill-color:#ffe7a3 !important}
+  html body #ui#ui#ui #hotbar > .hk.h6sk.h357hide, html body #ui#ui#ui #mobaAct .mo.sk.h357hide{visibility:hidden !important;pointer-events:none !important}
+  html body #ui#ui#ui #hotbar > .hk.h6sk.h357want, html body #ui#ui#ui #mobaAct .mo.sk.h357want{border:2px dashed #ffd56a !important;box-shadow:0 0 0 2px rgba(255,214,110,.55), 0 0 14px rgba(255,200,90,.7) !important;animation:h357glow 1.6s ease-in-out infinite}
+  html body #ui#ui#ui #hotbar > .hk.h6sk.h357want kbd, html body #ui#ui#ui #hotbar > .hk.h6sk.h357want::after, html body #ui#ui#ui #mobaAct .mo.sk.h357want b, html body #ui#ui#ui #mobaAct .mo.sk.h357want::after{color:#ffe7a3 !important;-webkit-text-fill-color:#ffe7a3 !important}
   /* an empty slot in the new palette: a dashed gold ring (was lavender) */
   html body #ui#ui#ui.h6 .mo.sk.empty, html body #ui#ui#ui.h6pc #hotbar > .hk.h6sk.empty{border-color:rgba(230,190,110,.6) !important;box-shadow:inset 0 0 10px rgba(230,180,80,.18) !important}
   html body #ui#ui#ui.h6 .mo.sk.empty::after, html body #ui#ui#ui.h6pc #hotbar > .hk.h6sk.empty::after{color:rgba(255,236,190,.8) !important}
