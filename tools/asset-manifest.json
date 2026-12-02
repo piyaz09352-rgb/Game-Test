@@ -308,7 +308,7 @@
 "js/sys/jobfx.js":{"v":126,"sha":"ac13b74234494a83"},
 "js/sys/tutfold.js":{"v":127,"sha":"1e510ee1ed4ec762"},
 "js/sys/changelog.js":{"v":127,"sha":"0509d4ccdd277a38"},
-"js/sys/changelog272.js":{"v":415,"sha":"46c9d03ae4d34593"},
+"js/sys/changelog272.js":{"v":416,"sha":"31a0e284d5ae410a"},
 "js/sys/bossnature.js":{"v":279,"sha":"dab626b53dac17e4"},
 "js/sys/inspect.js":{"v":125,"sha":"7bfd122f80df54a5"},
 "js/sys/petnet.js":{"v":136,"sha":"3f84ce0bd40d9a52"},
@@ -498,5 +498,5 @@
 "js/sys/ting361.js":{"v":1,"sha":"d56be5c19a589e3f"},
 "js/sys/gold362.js":{"v":1,"sha":"b53cadcb42015dc6"},
 "js/sys/wboss363.js":{"v":1,"sha":"55ce91f370099f01"},
-"js/sys/itemart364.js":{"v":2,"sha":"6759c4f6e9019e53"},
+"js/sys/itemart364.js":{"v":3,"sha":"f065155f22b909ea"},
 "js/sys/wpn365art.js":{"v":1,"sha":"f7c9a7a0b4d6fcd0"}}
