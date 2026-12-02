@@ -49,3 +49,26 @@ test('v356: tap a quest line to be guided, minimap pin, bounty, rarity gems by c
     assert.deepStrictEqual(errors, []);
   } finally { await close(); }
 });
+
+test('v356: one palette — windows cream with gold buttons and chosen tabs, no violet-cyan left in the main windows', { skip, timeout: 180000 }, async () => {
+  const { page, errors, close } = await openGame({ width: 1366, height: 768 });
+  try {
+    await enterWorld(page, 'Pal', 'v356_pal');
+    const r = await page.evaluate(async () => { S.tut = { done: true, i: 99 }; S.lvl = 30; derive();
+      const hsl = c => { const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s, l]; };
+      const cols = s => (s.match(/rgba?\([^)]+\)/g) || []).map(m => m.match(/[\d.]+/g).map(Number)).filter(c => !(c.length > 3 && c[3] < .3));
+      const purple = c => { const [h, s, l] = hsl(c); return h >= 195 && h <= 300 && s >= .45 && l >= .3 && l <= .85; };
+      const out = { purple: [], gold: true, cream: true };
+      for (const w of ['bag', 'skill', 'quest', 'stat', 'settings', 'social', 'wiki']){ for (const x of WIN_IDS) if (UIS.open[x]) closeWin(x); openWin(w); await new Promise(r => setTimeout(r, 400)); const win = el('win-' + w);
+        const bg = cols(getComputedStyle(win).backgroundImage)[0]; if (!bg || hsl(bg)[2] < .85 || hsl(bg)[0] < 25 || hsl(bg)[0] > 60) out.cream = false;
+        for (const e of win.querySelectorAll('button, .btn, .tab')){ if (!e.offsetWidth || e.closest('.iart, .sico, .rar, .eqsl, .tcard, .ski, .mico')) continue; const cs = getComputedStyle(e);
+          if (cols(cs.backgroundImage + ' ' + cs.backgroundColor).some(purple)) out.purple.push(w + ':' + e.className); } }
+      for (const x of WIN_IDS) if (UIS.open[x]) closeWin(x);
+      const n = NPCS.find(x => x.id === 'shop'); P.x = n.x; P.y = n.y + 30; openNpc(n); await new Promise(r => setTimeout(r, 500));
+      const b = document.querySelector('#dialog .btn.gold'); const c = b && cols(getComputedStyle(b).backgroundImage); out.gold = !!c && c.length > 0 && c.every(x => { const [h, s] = hsl(x); return h >= 25 && h <= 55 && s >= .5; });
+      return out; });
+    assert.deepStrictEqual(r.purple, [], 'no violet-cyan buttons or tabs left in the windows');
+    assert.ok(r.cream, 'the windows are cream inside'); assert.ok(r.gold, 'the main buttons are gold');
+    assert.deepStrictEqual(errors, []);
+  } finally { await close(); }
+});
