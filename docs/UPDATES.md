@@ -19,6 +19,36 @@
 
 
 
+<<<<<<< HEAD
+## อาวุธทุกสายวาดใหม่จากของจริง · ในมือตรงกับในกระเป๋า (v365, 2026-12-02)
+
+เจ้าของเกม: «แล้วอาวุธที่เปลี่ยนรูปร่างอะ มันแสดงผลตอนสวมใส่รึเปล่า เอาดีๆนะ» · «ทำให้สมจริงเท่ๆ» · «ศึกษาข้อมูลก่อนเสมอ» · «จัดการงานใหญ่เลยเอาให้จบกระบวนการ»
+
+- **แบบเดียว วาดสองที่**: `js/gfx/wpn365.js` เก็บแบบอาวุธเป็นชิ้นส่วน (ใบ, ด้าม, ปลอก, กระบัง, หัว, ห่วง) — ไอคอนกระเป๋า (`js/sys/wpn365art.js`) และตัวละครในโลก (`js/gfx/sprites.js` `w365Draw`) วาดจากชิ้นส่วนเดียวกัน ทุกขั้น 0–12 (เดิมในโลกมีแค่ 6 แบบและเป็นดาบฝรั่งมีกระบังไขว้)
+- 27 สาย × 13 ขั้น = 351 แบบ แต่ละขั้นรูปร่างของตัวเอง + **ตราประจำขั้น** ชุดเดียวทุกสาย: ห่วงเหล็ก · ยันต์ · จันทร์นิลกาฬ · หัวนาค · สุริยะ · เปลวไฟ · วชิระ · ปีกเทพ · ใบหิมพานต์ · จักร · มงกุฎ · ผลึก
+- สะพายหลังก็เป็นรูปเดียวกัน (ธนู/หน้าไม้บนหลังเป็นแบบใหม่) · มือปืนคู่/มีดคู่มือซ้ายถืออาวุธของตัวเอง · ธนูยังมาคู่ซองธนู
+- ทดสอบ: `tests/v365.test.js` (ทุกอาวุธมีแบบ, ตัวละครได้แบบและขั้นตรงกับไอเทม, วาดทุกสายได้ไม่ error), `tests/v364.test.js` รูปร่างไม่ซ้ำ ผ่าน · ความเร็วสร้างภาพตัวละครใกล้เดิม
+- แผ่นตัวอย่างทุกสาย: `node tools/art/wpn365-sheet.js` → `tools/art/wpn365.html`
+
+**ท่าโจมตีตามอาวุธ (เจ้าของเกม: «ท่าอาวุธแต่ละประเภท มันผิดและไม่เป็นธรรมชาติ … ศึกษาหน่อย»)**
+- เดิมท่าคอมโบ 3 จังหวะเลือกตามสายอาชีพ ไม่ใช่ตามอาวุธ (กริชฟันแบบมีด ดาบสองมือจับมือเดียวอีกมือกางออก ธนูไม่ง้าง ไม้เท้ายาวหายหลังตัว) — ตอนนี้ **อาวุธ 15 แบบมีท่า 3 จังหวะของตัวเอง** (`WPOSE` ใน `js/gfx/sprites.js`): ดาบ · ดาบสองมือ · มีด · มีดคู่ · กริช · คุไน · ขวาน · ขวานสองมือ · คทา · ไม้เท้ายาว · ธนู · หน้าไม้ · หมัด · กรงเล็บ · ดาวกระจาย; ท่าโจมตีธรรมดาคือจังหวะแรก
+- ท่ากำหนดเป็น "มืออยู่ไหน อาวุธชี้ไปทางไหน" แล้วให้แขนเอื้อมไปเอง (IK) · อาวุธสองมือ มือสองข้างจับด้ามเดียวกันเสมอ · มือไม่จมเข้าไปในหัว (ตัวการ์ตูนหัวโต) · ด้ามในเกมยาวประมาณสองกำมือ
+- ศึกษา: จังหวะโจมตี พร้อม → ง้าง → ฟาด → ตามแรง → กลับท่า และพักหลังฟาดสั้น ๆ — [Game Developer: 12 principles in games](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games), [MoCap Online: sword melee](https://mocaponline.com/blogs/mocap-news/sword-melee-animation-guide), [GDQuest: juicy attack](https://www.gdquest.com/library/juicy_attack) · กริชเป็นอาวุธแทง ด้ามงอให้ฝ่ามือดันปลาย — [Kris](https://en.wikipedia.org/wiki/Kris), [Black Triangle Silat](https://blacktrianglesilat.com/features/34-articles/50-blade-work) · ยิงธนู: แขนจับคันเหยียดไปที่เป้า ง้างถึงคาง ปล่อยแล้วมือไปต่อด้านหลัง — [NASP 11 steps](https://www.naspschools.org/11-steps-to-archery-success/?ver=1.20), [Human Kinetics](https://us.humankinetics.com/blogs/excerpt/improve-your-shooting-recurve) · มวยไทย: การ์ดสูง แย็บมือหน้า หมัดตรงหมุนสะโพก — [Evolve MMA](https://evolve-mma.com/blog/a-guide-to-footwork-and-guards-in-muay-thai), [ONE FC](https://onefc.com/lifestyle/muay-thai-stance) · ขวาน: มือบนเลื่อนลงมาชนมือล่างตอนฟัน — [USDA Forest Service: An Ax to Grind](https://www.fs.usda.gov/t-d/pubs/htmlpubs/htm99232823/page04.htm) · ไม้พลอง: มือห่างช่วงไหล่ มือหลังส่งแรง — [Karate Mart: bo basics](https://www.karatemart.com/blog/bo-staff-techniques-for-beginners) · ดาวกระจาย: ขว้างเหนือไหล่เป็นท่าพื้นฐาน — [Shurikenjutsu](https://en.wikipedia.org/wiki/Shurikenjutsu) · หน้าไม้: พานท้ายแนบไหล่และแก้ม — [Horton crossbow manual](https://www.manualsdir.com/manuals/772007/horton-general-crossbow.html?page=9)
+- เครื่องมือดูท่าทีละเฟรม: `CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/art/pose-sheet.js sword,bow combo 1,2 out.png`
+
+
+**ศึกษาจากของจริง (แหล่งที่มา)**
+- ดาบ/ดาบสองมือ: ดาบ (dha) คมเดียว โค้งเล็กน้อย ด้ามกลมยาว ดาบยาวพม่า/ไทยด้าม : ใบ ≈ 1 : 2 ใบกว้างขึ้นไปทางปลาย — [Dha (Wikipedia)](https://en.wikipedia.org/wiki/Dha_(sword)), [ROM: The Burmese Dha](https://www.rom.on.ca/blogs/weapon-wednesday-burmese-dha), [Krabi–krabong](https://en.wikipedia.org/wiki/Krabi%E2%80%93krabong)
+- กริช: ลูก (คลื่น) เป็นเลขคี่ 3–13, ใบตรงเป็นแบบเก่า, กันจาไม่สมมาตร, ด้ามงอแบบปืน ปัตตานีเป็นนกกระเต็น (pekaka) — [Kris](https://en.wikipedia.org/wiki/Kris), [Black Belt: Kris of southern Thailand](https://www.blackbeltmag.com/post/art-of-the-kris-southern-thailand-s-tradition-of-knife-making-and-knife-fighting), [Ashoka Arts: Patani kris](https://www.ashokaarts.com/?p=938)
+- คุไน: ใบรูปใบไม้ ด้ามพันเชือก ห่วงท้าย มีแบบสั้น ยาว แคบ กว้าง ฟันเลื่อย · ดาวกระจาย: hira shuriken แยกด้วยจำนวนแฉก 3–20 — [Kunai](https://en.wikipedia.org/wiki/Kunai), [Shuriken](https://en.wikipedia.org/wiki/Shuriken)
+- ขวาน: ขวานอีสาน ด้ามยาวโค้งเล็กน้อย — [Penn Museum: khwan](https://penn.museum/collections/object/81127)
+- ไม้เท้ายาว: ไม้เท้ากังสดาล (khakkhara) ห่วง 4 / 6 / 12 — [Khakkhara](https://en.wikipedia.org/wiki/Khakkhara), [Thailex](https://thailex.info/THAILEX/THAILEXENG/LEXICON/khakkhara,%20beggar%20staff.htm) · ไม้เท้าสมุนไพร: ฤๅษีไทยกับวิชาแพทย์ — [Thai Ruesi](https://en.wikipedia.org/wiki/Thai_Ruesi)
+- หน้าไม้: คันไม้เรียวสองปลาย สายเส้นใย ไม่มีโลหะ รูปพานท้ายต่างตามชนเผ่า — [Austroasiatic crossbow](https://en.wikipedia.org/wiki/Austroasiatic_crossbow), [ATARN](https://atarn.org/chinese/yn_xbow/yn_xbow.htm)
+- สนับมือ: คาดเชือก (มวยโบราณ) พันมือ ข้อมือ — [Muay Thai Citizen: Kard Chuek](https://www.muaythaicitizen.com/?p=5262), [Fairtex](https://www.fairtex.com/blogs/news/muay-thai-rope-hand-wraps) · กรงเล็บ: bagh nakh คานมีห่วงนิ้วชี้กับนิ้วนาง ใบโค้ง 4–5 ใบ — [Bagh nakh](https://en.wikipedia.org/wiki/Bagh_nakh), [ROM](https://www.rom.on.ca/blogs/weapon-wednesday-bagh-nakh-making-humans-tigers)
+- คทาสังข์: สังข์ประดับฐานโลหะแบบพิธี — [Asian Art Museum: conch](https://asianart.emuseum.com/objects/11295/conch-shell)
+
+=======
+>>>>>>> origin/main
 ## ไอเทมทุกชิ้นรูปร่างไม่ซ้ำกัน · ดาบไทย · กระเป๋าธีมเดียว · ไอคอนไม่มีพื้นหลัง (v364, 2026-12-02)
 
 เจ้าของเกม: «บางชนิดยังไม่ได้เปลี่ยนรูปร่าง … นึกว่าของชิ้นเดียวกัน» · «มันจะเปลี่ยนแค่สีไม่ได้นะ … ทำรูปร่างให้ต่างด้วย» · «มันต้องทำคู่ซองธนูดิ» · «บางอันก็ไม่ดีเลยศึกษาข้อมูลหน่อย» · «ไม่เอาพื้นหลัง» · «หน้ากระเป๋ามันยังไม่สมดุล … ไม่เป็นธีมเดียวกัน» · «ทำให้สมจริงเท่ๆ» · «ศึกษาข้อมูลก่อนเสมอ» (ใส่ไว้ใน CLAUDE.md แล้ว)

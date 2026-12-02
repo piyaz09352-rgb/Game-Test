@@ -252,6 +252,9 @@ const IA364V = (() => {
     } catch (e) { return r; } }; }
 for (const k in IA_CACHE) delete IA_CACHE[k];
 
+<<<<<<< HEAD
+/* (v364) the ดาบ family's Thai swords moved into js/gfx/wpn365.js (v365), with every other weapon line */
+=======
 /* (v364) the ดาบ family (w_sword0–12) drawn as real Thai swords, from research (see tools/art/dha364-sample.js and docs/UPDATES.md v364):
    single edge, slightly curved spine, a long round hilt wrapped in rattan or cord with brass ferrules, a tiny disc guard;
    the royal tier after the Sword of Victory (straight, double-edged, gold at the neck); metal shaded across the blade with a
@@ -319,6 +322,7 @@ const GUARD = {disc:p => `<ellipse cy="6" rx="2.6" ry="1" fill="url(#${p}b)" ${O
     if (!m) return r; try { const a = IA364D.art(Math.min(IA364D.n - 1, +m[1]), r.p); return a ? {...r, art:a} : r; } catch (e) { return r; } }; }
 for (const k in IA_CACHE) delete IA_CACHE[k];
 
+>>>>>>> origin/main
 /* the bag's small kind badge (gearrar270.js, lower left) sat on the monster's portrait: a material shows its kind by
    its own shape now, so on a material the portrait takes that corner */
 { const st = document.createElement('style'); st.textContent = `html body .bslot.grx:has(svg[data-iid^="m_"]) > .grbadge{display:none !important}`; document.head.appendChild(st); }
