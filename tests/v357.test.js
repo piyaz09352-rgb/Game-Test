@@ -29,6 +29,10 @@ test('v357: hidden empty slots, glowing when a skill waits; tutorial strip; gold
       S.tut = { done: true, i: 99 }; tutShow();
       // the orbs: one gold ring for all
       const rings = [...document.querySelectorAll('#h6Icons button')].map(b => getComputedStyle(b).getPropertyValue('--c').trim()); out.orbs = rings.length >= 3 && new Set(rings).size === 1 && /e0aa45/i.test(rings[0]);
+      // the shop orb (#cshBtn) is the same orb as its neighbours: same size, its name on the same line, the count not on the name
+      { const rc = e => e && e.getBoundingClientRect(), c = el('cshBtn'), ci = rc(c && c.querySelector('i')), cs = rc(c && c.querySelector('span')), cb = rc(c && c.querySelector('b')),
+          ti = rc(document.querySelector('#h6Icons .h6-skill .t')), tb = rc(document.querySelector('#h6Icons .h6-skill b'));
+        out.shop = !!(ci && ti) && Math.abs(ci.width - ti.width) <= 1 && Math.abs(ci.top - ti.top) <= 1 && Math.abs(cs.top - tb.top) <= 1 && !(cb && cb.bottom > cs.top && cb.top < cs.bottom && cb.left < cs.right && cb.right > cs.left); }
       // text size: the row is there and Very large makes the HP numbers bigger
       openWin('settings'); await new Promise(r => setTimeout(r, 400)); out.row = !!el('set-textSize');
       const sel = el('set-uiScale'), z = +getComputedStyle(el('ui')).zoom || 1; out.selPx = sel ? parseFloat(getComputedStyle(sel).fontSize) * z : 0; closeWin('settings');
@@ -40,7 +44,7 @@ test('v357: hidden empty slots, glowing when a skill waits; tutorial strip; gold
     assert.ok(r.glow, 'a learned skill not on the bar: the empty slots glow');
     assert.ok(r.placed, 'once it is on the bar, the empty slots go again');
     assert.ok(r.strip && r.opened, 'the tutorial is a strip on a phone and a tap opens it'); assert.ok(r.stripFree, 'the strip covers no button');
-    assert.ok(r.orbs, 'the orbs share the gold ring');
+    assert.ok(r.orbs, 'the orbs share the gold ring'); assert.ok(r.shop, 'the shop orb matches its neighbours (size, name line, count off the name)');
     assert.ok(r.row, 'Settings has Text size'); assert.ok(r.selPx >= 10.5, `a dropdown reads on a phone (${r.selPx.toFixed(1)} px)`);
     assert.ok(r.bigger, 'Very large text makes the HP numbers bigger');
     assert.deepStrictEqual(errors, []);
