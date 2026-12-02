@@ -18,7 +18,7 @@
 { const P = 'html:is(#g361#g361#g361#g361#g361#g361, html) body',
     W = `:is(#pane-stat, #pane-skill, #pane-quest, #pane-cshop, #dialog)`,
     CARVE = 'border:1px solid #d2a04a !important; background:linear-gradient(180deg, #fffdf6, #fbefd3) !important; box-shadow:inset 0 1px 0 #fff, inset 0 -2px 4px rgba(150,100,40,.13), 0 1px 3px rgba(120,80,30,.16) !important;',
-    PLAQUE = 'border:1px solid #c8922e !important; background:linear-gradient(180deg, #33287a, #1d1650) !important; box-shadow:inset 0 0 0 1px rgba(255,226,150,.3), inset 0 1px 0 rgba(255,255,255,.12), 0 2px 5px rgba(40,24,8,.3) !important;',
+    PLAQUE = 'border:1px solid #c8922e !important; background:linear-gradient(180deg, #2c2470, #1d1650) !important; box-shadow:inset 0 0 0 1px rgba(255,226,150,.3), inset 0 1px 0 rgba(255,255,255,.12), 0 2px 5px rgba(40,24,8,.3) !important;',
     COIN = 'border:1px solid #8a5a10 !important; background:radial-gradient(circle at 42% 30%, #fff6d2, #f3c95a 55%, #c08a2c) !important; color:#3e2204 !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.8), inset 0 -2px 3px rgba(120,70,10,.3), 0 2px 4px rgba(90,54,6,.3) !important;',
     svg = (s, vb = 16) => 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb} ${vb}">${s}</svg>`) + '")',
     // the flourish at the start of a section title: a curl, a bud and a bead in gold
@@ -65,7 +65,7 @@
   ${P} #pane-skill #skLines text{ fill:#ffe7a3 !important; stroke:none !important; }
   ${P} #pane-skill .sktree .sknb{ border:1.5px solid #c8922e !important; box-shadow:0 0 0 2px rgba(28,20,72,.95), 0 0 0 3.5px rgba(240,196,96,.85), 0 6px 12px rgba(0,0,0,.5) !important; }
   ${P} #pane-skill .sktree .skn.sel .sknb{ box-shadow:0 0 0 2px #fff6dc, 0 0 0 4px #f0c058, 0 0 16px rgba(255,214,110,.85), 0 6px 12px rgba(0,0,0,.5) !important; }
-  ${P} #pane-skill .sktree .skn.lock .sknb{ opacity:1 !important; filter:none !important; background:radial-gradient(circle at 40% 30%, #3e3290, #1e1650 75%) !important; border:1.5px dashed rgba(240,196,96,.6) !important; box-shadow:0 0 0 2px rgba(28,20,72,.9), 0 4px 10px rgba(0,0,0,.45) !important; }
+  ${P} #pane-skill .sktree .skn.lock .sknb{ opacity:1 !important; filter:none !important; background:radial-gradient(circle at 40% 30%, #322a6e, #1e1650 75%) !important; border:1.5px dashed rgba(240,196,96,.6) !important; box-shadow:0 0 0 2px rgba(28,20,72,.9), 0 4px 10px rgba(0,0,0,.45) !important; }
   ${P} #pane-skill .sktree .skn.lock{ opacity:1 !important; filter:none !important; }   /* the dark tile itself says «locked»; see-through, the mandala ran across it */
   ${P} #pane-skill .sktree .skn.lock .sknb .ski{ opacity:.6; filter:grayscale(.6); }
   /* the + on a skill tile: on a phone or tablet the tap-size rule (tapsize.js) made it a 52 px square that covered half

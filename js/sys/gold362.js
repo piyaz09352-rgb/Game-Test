@@ -16,7 +16,7 @@
 
 { const P = 'html:is(#g362#g362#g362#g362#g362#g362, html) body',
     CARVE = 'border:1px solid #d2a04a !important; background:linear-gradient(180deg, #fffdf6, #fbefd3) !important; box-shadow:inset 0 1px 0 #fff, inset 0 -2px 4px rgba(150,100,40,.13), 0 1px 3px rgba(120,80,30,.16) !important;',
-    PLAQUE = 'border:1px solid #c8922e !important; background:linear-gradient(180deg, #33287a, #1d1650) !important; box-shadow:inset 0 0 0 1px rgba(255,226,150,.3), inset 0 1px 0 rgba(255,255,255,.12), 0 2px 5px rgba(40,24,8,.3) !important;',
+    PLAQUE = 'border:1px solid #c8922e !important; background:linear-gradient(180deg, #2c2470, #1d1650) !important; box-shadow:inset 0 0 0 1px rgba(255,226,150,.3), inset 0 1px 0 rgba(255,255,255,.12), 0 2px 5px rgba(40,24,8,.3) !important;',
     KANOK = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M1.5 9.5Q1.5 3.5 7 3.5q3 0 3 2.6 0 2-2 2" fill="none" stroke="#4a2a06" stroke-width="2.6" stroke-linecap="round"/><path d="M1.5 9.5Q1.5 3.5 7 3.5q3 0 3 2.6 0 2-2 2" fill="none" stroke="#e0aa45" stroke-width="1.4" stroke-linecap="round"/><path d="M12.5 5.5l2.2 2.2-2.2 2.2-2.2-2.2z" fill="#f0c058" stroke="#4a2a06" stroke-width=".6"/></svg>') + '")',
     WIN = ':is(.win .pane, #dialog .db)';
   const st = document.createElement('style'); st.id = 'gold362'; st.textContent = `
@@ -26,13 +26,29 @@
   ${P} ${WIN} .sec::after{ content:'' !important; display:block !important; flex:1 1 auto; height:1px; min-width:20px; background:linear-gradient(90deg, rgba(200,146,46,.85), rgba(200,146,46,0)) !important; border:0 !important; position:static !important; margin:0 !important; }
 
   /* a button that cannot be pressed: parchment, not lavender */
-  ${P} :is(.win, #dialog, #confirm) .btn:disabled, ${P} :is(.win, #dialog, #confirm) .btn[disabled]{ background:linear-gradient(180deg, #f4ecda, #e7dbbf) !important; border:1px solid #cdb98e !important; color:#7d6a4c !important; -webkit-text-fill-color:#7d6a4c !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.7) !important; text-shadow:none !important; opacity:1 !important; }
-  ${P} :is(.win, #dialog, #confirm) .btn:disabled *, ${P} :is(.win, #dialog, #confirm) .btn[disabled] *{ color:#7d6a4c !important; -webkit-text-fill-color:#7d6a4c !important; }
+  ${P} :is(.win, #dialog, #confirm) :is(.btn, .tbtn, button.sm):disabled, ${P} :is(.win, #dialog, #confirm) .btn[disabled]{ background:linear-gradient(180deg, #f4ecda, #e7dbbf) !important; border:1px solid #cdb98e !important; color:#7d6a4c !important; -webkit-text-fill-color:#7d6a4c !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.7) !important; text-shadow:none !important; opacity:1 !important; }
+  ${P} :is(.win, #dialog, #confirm) :is(.btn, .tbtn, button.sm):disabled *, ${P} :is(.win, #dialog, #confirm) .btn[disabled] *{ color:#7d6a4c !important; -webkit-text-fill-color:#7d6a4c !important; }
+
+  /* the death card's «what killed you» box: see-through white over the indigo card read as lilac; now cream */
+  ${P} #dth .dthwhy{ background:linear-gradient(180deg, #fffdf6, #fbefd3) !important; box-shadow:inset 0 0 0 1.5px #d2a04a, inset 0 1px 0 #fff !important; }
+  /* the confirm box wears the gold double frame of the windows */
+  ${P} #confirm:not([hidden]){ box-shadow:0 0 0 2px #fff6dc, 0 0 0 4.5px #c8922e, 0 0 0 5.5px rgba(90,54,6,.8), 0 14px 36px rgba(20,12,40,.5) !important; }
 
   /* Settings */
-  ${P} #pane-settings > .set, ${P} #pane-settings > .row{ ${CARVE} border-radius:10px !important; padding:7px 10px !important; margin:4px 0 !important; }
+  ${P} .win .pane > :is(.set, label.set), ${P} #pane-settings > .row{ ${CARVE} border-radius:10px !important; padding:7px 10px !important; margin:4px 0 !important; }
   ${P} #ui.ui#ui#ui i.sw{ background:#e8dcc0 !important; box-shadow:inset 0 0 0 1.5px #c8a868, inset 0 2px 3px rgba(120,80,30,.18) !important; }
   ${P} #ui.ui#ui#ui input:checked + i.sw, ${P} #ui.ui#ui#ui .on > i.sw{ background:linear-gradient(180deg, #fff0bd, #f5c955 52%, #d99a2b) !important; box-shadow:inset 0 0 0 1.5px #a06a14, 0 0 6px rgba(240,190,80,.45) !important; }
+
+  /* the other windows' rows and header cards (house shop, tower, siege, arena) */
+  ${P} .win .pane .srow{ ${CARVE} border-radius:10px !important; }
+  ${P} .win .pane :is(.sgcard, .twhero, .achhead > .face-l){ ${CARVE} border-radius:12px !important; }
+
+  /* (the house window: the room picture was squeezed to a 2 px line — the pane is a scrolling column and the picture's box,
+     which clips, was allowed to shrink to nothing once the shop list below made the pane overflow; now it keeps its size) */
+  ${P} #pane-house > .hbox{ flex-shrink:0 !important; width:100%; max-width:calc(68vh * 1.6) !important; align-self:center; }   /* and on a phone the room is not taller than the screen */
+  /* the tower's headings and prices were in the old violet ink */
+  ${P} #win-tower :is(.twsec, .twktabs, .twsec *, .twshopbox > b, .twshopbox > div:first-child){ color:#7a4508 !important; -webkit-text-fill-color:#7a4508 !important; }
+  ${P} #win-tower .twsr{ ${CARVE} border-radius:10px !important; }
 
   /* Adventurer's Book */
   ${P} #pane-book .bklv{ ${PLAQUE} }
@@ -76,8 +92,7 @@
   ${P} #title button.supbig{ border-color:#c8922e !important; box-shadow:0 0 0 1px rgba(255,230,160,.35), 0 2px 5px rgba(40,24,8,.3) !important; }
 
   /* buttons give under the finger: they sink a little and darken a touch (scale composes with any transform they have) */
-  ${P} :is(.win, #dialog, #confirm, #title, .menu, #menuPanel) :is(button, .btn):not(:disabled):active{ scale:.95; filter:brightness(.93); transition:scale .05s, filter .05s; }
-  ${P} :is(.win, #dialog, #confirm, #title, .menu, #menuPanel) :is(button, .btn){ transition:scale .12s ease-out, filter .12s ease-out; }`;
+  ${P} :is(.win, #dialog, #confirm, #title, .menu, #menuPanel) :is(button, .btn):not(:disabled):active{ scale:.95; filter:brightness(.93); }   /* (no transition set: a button's own transitions stay as they were) */`;
   document.head.appendChild(st); }
 
 /* the carved gold corners (hud359.js) on the title's hero card too */
