@@ -255,3 +255,17 @@ for (const k in IA_CACHE) delete IA_CACHE[k];
    rarity frame drawn over them) are taken out — the bag slot, the hotbar and the shop row are the frame. The rarity gems stay. */
 { const TILE = /<rect x="(?:1\.5|3\.6|4)" y="(?:1\.5|3\.6|4)" width="(?:37|32\.8|32)" height="(?:37|32\.8|32)"[^>]*\/>/g, _art = itemArt;
   itemArt = function(){ return String(_art.apply(this, arguments)).replace(TILE, ''); }; }
+/* (v364, the owner: «หน้ากระเป๋ามันยังไม่สมดุลกันเลย … ไม่เป็นธีมเดียวกันหรือสีไม่เข้ากัน») the bag in one theme:
+   the equipment ring's eight pieces each wore a colour of their own (sky, jade, teal, amber, red, sand, violet, pink) on
+   their rim and name pill, and the eight figures under it each another (red, violet, blue, teal, green, cyan, orange, gold)
+   — sixteen colours beside a cream-and-gold bag. Now every piece wears the gold rim with its name on an indigo pill with
+   gold lettering (the window's own title colours), and every figure is a carved cream chip with a gold edge, the name in
+   brown and a small gold medallion: the only colours left are the items themselves and their rarity. */
+{ const B = 'html:is(#b364#b364#b364#b364#b364, html) body #ui.ui', st = document.createElement('style'); st.textContent = `
+  ${B} #win-equip .eqsl{ --sc:#d9a43a !important; }
+  ${B} #win-equip .eqsl::after, ${B} #win-equip .eqsl[data-ring]::after{ background:linear-gradient(180deg, #2c2470, #1d1650) !important; color:#ffe7a3 !important; -webkit-text-fill-color:#ffe7a3 !important; border:1px solid #c8922e !important; box-shadow:0 1px 3px rgba(20,12,40,.4) !important; }
+  ${B} #win-equip .eqstat{ --sc:#b9822a !important; border:1px solid #d2a04a !important; background:linear-gradient(180deg, #fffdf6, #fbefd3) !important; box-shadow:inset 0 1px 0 #fff, inset 0 -2px 4px rgba(150,100,40,.13) !important; }
+  ${B} #win-equip .eqstat::before{ background:linear-gradient(180deg, #f5c955, #b9822a) !important; }
+  ${B} #win-equip .eqstat small{ color:#7a4508 !important; -webkit-text-fill-color:#7a4508 !important; filter:none !important; }
+  ${B} #win-equip .eqstat small::before{ background:radial-gradient(circle at 40% 30%, #fff1c2, #e0aa45 55%, #a8701c) !important; color:#3e2204 !important; -webkit-text-fill-color:#3e2204 !important; box-shadow:0 0 0 1px #8a5a14 !important; }`;
+  document.head.appendChild(st); }
