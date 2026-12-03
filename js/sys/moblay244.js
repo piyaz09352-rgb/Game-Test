@@ -31,8 +31,8 @@ function mlyLayout(){
   // (v370) nothing moved (same screen, same buttons, all of them already placed): leave them. The key was worked out
   // but never used, so every call (several a second: each potion count, each cooldown redraw) placed every button
   // again and made the browser restyle the whole HUD
-  const els = [atk, ...big, ...small, roll, ...pots, ...mus].filter(Boolean);
-  if (key === MLY.key && MLY.on && ui.classList.contains('ml244') && MLY.placed && MLY.placed.length === els.length && els.every((e, i) => { const q = MLY.placed[i]; return q[0] === e && e.style.getPropertyValue('left') === q[1] && e.style.getPropertyValue('top') === q[2]; })) return;
+  const els = [atk, ...big, ...small, roll, ...pots, ...mus, act, pot, util, zone].filter(Boolean);   // (the chat button is placed again after this, by hud326)
+  if (key === MLY.key && MLY.on && ui.classList.contains('ml244') && MLY.placed && MLY.placed.length === els.length && els.every((e, i) => { const q = MLY.placed[i]; return q[0] === e && e.style.cssText === q[1]; }) && MLY.uz === ui.style.cssText) return;
   MLY.on = true; ui.classList.add('ml244');
   // sizes
   const m = Math.max(6, Math.round(H * .028)), g = Math.max(4, Math.round(H * .016));
@@ -79,7 +79,7 @@ function mlyLayout(){
     if (x - sRow / 2 < rowLeft()){ rowN++; y -= sRow + g; x = rightEdgeAt(y) - sRow / 2; }
     put(e, x, y, sRow); x -= sRow + g;
   }
-  MLY.key = key; MLY.placed = els.map(e => [e, e.style.getPropertyValue('left'), e.style.getPropertyValue('top')]);
+  MLY.key = key; MLY.placed = els.map(e => [e, e.style.cssText]); MLY.uz = ui.style.cssText;
 }
 function mlyOff(){ if (!MLY.on) return; MLY.on = false; MLY.key = ''; const ui = el('ui'); if (ui) ui.classList.remove('ml244');
   for (const id of ['mobaAct', 'mobaPot', 'mobaUtil', 'joyZone', 'chatBtn']){ const c = el(id); if (!c) continue;
