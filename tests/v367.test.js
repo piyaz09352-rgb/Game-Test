@@ -21,6 +21,9 @@ test('v367: armour, helmets, shields and shoes have their own looks; drops sell 
       out.drawErr = []; for (const id of ids){ const it = ITEMS[id]; const g = {[it.slot]:id}; if (it.slot === 'shield') g.weapon = 'w_sword3';
         try { const sh = SPR.sheet('char', SPR.heroKey('blade', g)); SPR.ensure(sh, 'idle', 1); SPR.ensure(sh, 'walk', 0); } catch (e){ out.drawErr.push(id + ': ' + e.message); } }
       const icons = ids.map(id => itemIcon(id)); out.iconsOk = icons.every(s => /<svg/.test(s) && !/NaN|undefined/.test(s)); out.iconUnique = new Set(icons.map(s => s.replace(/id="[^"]*"|url\(#[^)]*\)|data-iid="[^"]*"/g, ''))).size === icons.length;
+      // (the owner) no combat helmet on the hero; a fashion hat shows
+      out.noHelm = !SPR.CHARS[SPR.heroKey('blade', {head:'h_chakra'})].hat && !SPR.CHARS[SPR.heroKey('blade', {head:'h_ngob'})].hat;
+      const fh = Object.keys(COSTUME).find(k => COSTUME[k].slot === 'head' && SPR.GEAR_LOOK[k] && SPR.GEAR_LOOK[k].hat); out.fashHat = !!fh && !!SPR.CHARS[SPR.heroKey('blade', {head:fh})].hat;
       const w = ITEMS.w_sword5, a = Object.keys(ITEMS).find(k => ITEMS[k].slot === 'ammo' && !k.includes('~'));
       out.sell = !!w.econ367 && w.sell <= Math.ceil(w.buy * .1) + 1; out.ammo = !ITEMS[a].econ367;
       return out; });
@@ -28,6 +31,7 @@ test('v367: armour, helmets, shields and shoes have their own looks; drops sell 
     assert.ok(r.helmUnique, 'the high helmets have their own look'); assert.strictEqual(r.shapes, 'dang,khen,lo', 'three shield shapes');
     assert.ok(r.shoes, 'every shoe tier looks different on the hero'); assert.deepStrictEqual(r.drawErr, [], 'drawing errors');
     assert.ok(r.iconsOk && r.iconUnique, 'bag icons drawn and each its own');
+    assert.ok(r.noHelm, 'a combat helmet does not show on the hero'); assert.ok(r.fashHat, 'a fashion hat does');
     assert.ok(r.sell, 'a dropped weapon sells for 10% of its value'); assert.ok(r.ammo, 'arrows keep their price');
     assert.deepStrictEqual(errors, []);
   } finally { await close(); }

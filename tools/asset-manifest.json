@@ -308,7 +308,7 @@
 "js/sys/jobfx.js":{"v":126,"sha":"ac13b74234494a83"},
 "js/sys/tutfold.js":{"v":127,"sha":"1e510ee1ed4ec762"},
 "js/sys/changelog.js":{"v":127,"sha":"0509d4ccdd277a38"},
-"js/sys/changelog272.js":{"v":418,"sha":"5d1162f6e53b1ec3"},
+"js/sys/changelog272.js":{"v":418,"sha":"acba265477de019a"},
 "js/sys/bossnature.js":{"v":279,"sha":"dab626b53dac17e4"},
 "js/sys/inspect.js":{"v":125,"sha":"7bfd122f80df54a5"},
 "js/sys/petnet.js":{"v":136,"sha":"3f84ce0bd40d9a52"},
@@ -501,4 +501,4 @@
 "js/sys/itemart364.js":{"v":3,"sha":"f065155f22b909ea"},
 "js/sys/wpn365art.js":{"v":1,"sha":"f7c9a7a0b4d6fcd0"},
 "js/sys/econ367.js":{"v":1,"sha":"af70f87786cd07bb"},
-"js/sys/armor367.js":{"v":1,"sha":"29e84717a4eaff55"}}
+"js/sys/armor367.js":{"v":1,"sha":"73b86ca6e61016c2"}}

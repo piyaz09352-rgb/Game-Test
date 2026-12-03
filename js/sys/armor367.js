@@ -134,3 +134,10 @@ ARM367.SH.forEach((_, i) => { const l = ARM367.shoeLook(i); if (l && ITEMS[`sh_$
       const m = /^sd_(\d+)$/.exec(bid); if (m){ const a = ARM367.shieldSvg(+m[1], r.p + 'd'); return a ? {...r, art:a} : r; } } catch (e){}
     return r; }; }
 for (const k in IA_CACHE) delete IA_CACHE[k];
+/* (v367, the owner: «บอกว่าไม่เอาตัวละครใส่หมวกไง เดียวใส่แฟชั่นเอา») the hero shows no combat helmet: a helmet still gives
+   its stats, but on the character the head shows only a fashion hat from the wardrobe (Q → ชุดแฟชั่น), or the hair. The
+   helmet icons stay in the bag. This holds for every hero drawn: you, other players, AI adventurers, portraits. */
+{ const _hk = SPR.heroKey;
+  SPR.heroKey = function(job, gear = {}, look){ const h = gear && gear.head;
+    if (h && !(typeof COSTUME !== 'undefined' && COSTUME[String(h).split('~')[0]])){ gear = {...gear}; delete gear.head; }
+    return _hk.call(this, job, gear, look); }; }
