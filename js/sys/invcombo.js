@@ -18,7 +18,7 @@
   }
 }
 const invId = id => id === 'bag' ? 'equip' : id;
-{ const _o = openWin; openWin = function(id, ...a){ id = invId(id); const r = _o.call(this, id, ...a); if (id === 'equip'){ if (typeof renderBag === 'function') renderBag(); requestAnimationFrame(invFit); } return r; }; }
+{ const _o = openWin; openWin = function(id, ...a){ id = invId(id); const r = _o.call(this, id, ...a); if (id === 'equip'){ if (typeof renderBag === 'function') renderBag(); requestAnimationFrame(() => { try { if (typeof eqSquare === 'function') eqSquare(); } catch (e) {} invFit(); }); }   /* (v370) the ring is squared once the window shows (while hidden it measured 0 and stayed a wide oval) */ return r; }; }
 { const _c = closeWin; closeWin = function(id, ...a){ return _c.call(this, invId(id), ...a); }; }
 { const _t = toggleWin; toggleWin = function(id, ...a){ return _t.call(this, invId(id), ...a); }; }
 { const _s = syncMenu; syncMenu = function(){ _s.apply(this, arguments); const b = document.querySelector('.mb[data-win="bag"]'); if (b) b.setAttribute('aria-pressed', UIS.open.equip ? 'true' : 'false'); }; }

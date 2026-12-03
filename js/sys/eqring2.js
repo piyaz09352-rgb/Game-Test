@@ -10,7 +10,7 @@
    · the stage behind the hero is a warm sunrise glow, and the ring itself is drawn in the slot colours */
 'use strict';
 
-{ const pos = {head:-90, acc:-45, weapon:0, acc2:45, shoes:90, pants:135, shield:180, armor:225}, R = 40;
+{ const pos = {head:-90, acc:-45, weapon:0, acc2:45, shoes:90, pants:135, shield:180, armor:225}, R = 37;   // (v370) 37 %: on the mandala's dotted ring, the slot names inside the frame (40 % put the boots' name on the frame's edge)
   const at = a => { const r = a * Math.PI / 180; return `left:${(50 + R * Math.cos(r)).toFixed(2)}% !important;top:${(50 + R * Math.sin(r)).toFixed(2)}% !important`; };
   const P = 'html body #ui.ui #pane-equip .eqdoll2.e6';
   const st = document.createElement('style');
@@ -36,5 +36,6 @@ ${P} .eqsl::after{background:var(--sc) !important;color:#fff !important;-webkit-
   padding:0 8px !important;font:700 11px/1.5 var(--display,sans-serif) !important;text-shadow:0 1px 1px rgba(0,0,0,.35) !important;box-shadow:0 2px 4px rgba(0,0,0,.2) !important;bottom:-12px !important;inset:auto auto -12px 50% !important}
 ${P} .eqsl .eqx{position:absolute !important;top:0 !important;right:0 !important;left:auto !important;bottom:auto !important;width:22px !important;height:22px !important;min-width:0 !important;padding:0 !important;border-radius:50% !important;background:#fff !important;border:2px solid #e05a4a !important;color:#e05a4a !important;display:grid !important;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.25) !important;z-index:4}
 ${P} .eqsl .eqx svg{width:12px !important;height:12px !important;stroke:#e05a4a !important}
+html body #ui.ui #win-equip #pane-equip .eqdoll2.e6 .eqaura > i.e6c{display:none !important}   /* (v370) the old sparkles showed as hollow white rings floating at the top-left of the gold altar */
 ${Object.entries(pos).map(([k, a]) => `${P} .eqsl-${k}{${at(a)}}`).join('\n')}`;
   document.head.appendChild(st); }

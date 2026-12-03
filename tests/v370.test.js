@@ -44,3 +44,25 @@ test('v370: HUD layout does not redo itself; windows open without re-layout stor
   } finally { await close(); }
   assert.deepStrictEqual(errors, [], 'no runtime errors');
 });
+
+// (v370) the owner: the equipment ring came out a wide oval, the boots' slot and name cut by the frame, stray rings at the
+// top-left. On a PC and a phone the ring is square, every slot and its name inside the frame, the old sparkles hidden.
+test('v370: the equipment ring is a circle with every slot inside its frame (PC and phone)', { skip, timeout: 240000 }, async () => {
+  for (const [w, h, ctx] of [[1920, 1080, {}], [844, 390, { deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]){
+    const { page, errors, close } = await openGame({ width: w, height: h, ctx });
+    try {
+      await enterWorld(page, 'Rg', 'v370r' + w);
+      await page.evaluate(() => { for (const x of WIN_IDS) if (UIS.open[x]) closeWin(x); openWin('bag'); });
+      await page.waitForFunction(() => { const d = document.querySelector('#pane-equip .eqdoll2.e6'); if (!d) return false; const b = d.getBoundingClientRect(); return b.width > 100 && Math.abs(b.width - b.height) <= 3; }, null, { timeout: 8000 }).catch(() => {});
+      const r = await page.evaluate(() => { const d = document.querySelector('#pane-equip .eqdoll2.e6'), D = d.getBoundingClientRect(), out = [];
+        for (const s of d.querySelectorAll('.eqsl')){ const b = s.getBoundingClientRect();
+          if (b.left < D.left - 1 || b.right > D.right + 1 || b.top < D.top - 1 || b.bottom + 12 > D.bottom + 1) out.push(s.className); }
+        const dots = [...d.querySelectorAll('.e6c')].filter(e => e.offsetWidth).length;
+        return {w:D.width, h:D.height, out, dots}; });
+      assert.ok(Math.abs(r.w - r.h) <= 3, `${w}×${h}: the ring is square (${Math.round(r.w)}×${Math.round(r.h)})`);
+      assert.deepStrictEqual(r.out, [], `${w}×${h}: every slot and its name inside the frame`);
+      assert.strictEqual(r.dots, 0, `${w}×${h}: no stray sparkle rings`);
+    } finally { await close(); }
+    assert.deepStrictEqual(errors, [], 'no runtime errors');
+  }
+});
