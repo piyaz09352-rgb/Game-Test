@@ -848,21 +848,23 @@ function twoHandChop(P, f){
    at a slant with the hips behind it, bites low in front and follows through; the free arm swings back for balance */
 /* (v330) monsters with the new weapons strike with them: a spear (หอก) is held in both hands and thrust with a lunge, a
    one-handed club (กระบอง) comes down from high over the head with the whole body behind it (two-handed clubs and axes use twoHandChop) */
-/* (v369) the owner: «ถือหอกยังกับดาบ» — the spearmen held the spear by its very end in one hand, point trailing to the ground,
-   like a sword. A spear is held in BOTH hands: the rear hand a hand's breadth from the butt, the lead hand about a
-   shoulder-width up the shaft, the point level ahead at the foe's chest or face (the middle guard of spear fencing; the
-   hands stay on the shaft while walking). The thrust pulls the shaft back, then drives it straight out with a long step
-   and the hips behind it, holds, and comes back to guard. Uses the hand-target (IK) poses: h = lead hand, two = rear hand
-   that far back along the shaft (the shaft's butt is 9 behind the lead hand: the rear hand sits near it). */
-const SPEAR_G = {h:[-2.5, 14.5, 7.5], w:[0, .22, .97], two:5.5};
+/* (v369) the owner: «ถือหอกยังกับดาบ», then «หอกเขาไม่จับที่ปลายด้าม เขาจับตั้งแต่กลางด้ามไปถึงปลายด้าม». The spearmen held the
+   spear by its very end in one hand, point trailing to the ground, like a sword. A spear is held in BOTH hands spread
+   along the back half of the shaft: the rear (right) hand a hand's breadth from the butt at the hip, the lead (left) hand
+   out at about the middle of the shaft, the point level ahead at the foe's chest (the middle guard of spear fencing),
+   the body turned a little side-on behind it; the hands stay so while walking. The thrust pulls the spear back, then the
+   rear hand drives the shaft forward through the lead hand with a long step, holds, and comes back to guard.
+   IK poses: h = the rear hand, two < 0 = the lead hand that far up the shaft; P.spearGrip shapes the spear to match
+   (butt just behind the rear hand, the lead hand at the middle) and the body turns by SPEAR_YAW (renderFrame). */
+const SPEAR_G = {h:[-6, 13.5, -7], w:[.42, .16, .89], two:-15.5}, SPEAR_YAW = -.44;   // hands spread as far as the short arms reach: rear hand back by the hip, lead hand out in front
 function spearIK(P, act, f, n = 4){
   const keep = {l:P.lean, t:P.twist, s:P.sway, b:P.bob, g:[P.legL, P.legR], hd:P.head}, lL = P.liftL, lR = P.liftR;
   let k;
-  if (act === 'attack') k = [SPEAR_G, {h:[-4, 15, 2.5], w:[0, .26, .96], two:5.5, l:-.06, t:-.25, b:-.2, g:[.15, -.15]},
-    {h:[-1.5, 15.5, 11], w:[0, .5, .87], two:3.2, l:.26, t:.15, g:[.75, -.6], b:-1.3, m:1}, {h:[-1.5, 15.5, 10.6], w:[0, .48, .88], two:3.4, l:.24, t:.14, g:[.72, -.58], b:-1.2}, {...SPEAR_G, b:-.3, l:.04}][f];
+  if (act === 'attack') k = [SPEAR_G, {h:[-6, 13.6, -7.2], w:[.42, .2, .89], two:-12.5, l:-.08, t:-.2, b:-.2, g:[.15, -.15]},
+    {h:[-2.5, 15, 4], w:[.42, .3, .86], two:-5, l:.26, t:.15, g:[.75, -.6], b:-1.3, m:1}, {h:[-2.6, 15, 3.6], w:[.42, .3, .86], two:-5.2, l:.24, t:.14, g:[.72, -.58], b:-1.2}, {...SPEAR_G, b:-.3, l:.04}][f];
   else { const sn = Math.sin(f / n * Math.PI * 2);   // idle: the point breathes a little; walk: the guard rides the steps
-    k = act === 'walk' ? {...SPEAR_G, h:[-2.5, 14.5 + Math.abs(sn) * .35, 7.5], w:[0, .22 + sn * .03, .97], ...keep} : {...SPEAR_G, h:[-2.5, 14.3 + sn * .2, 7.3], w:[0, .22 + sn * .02, .97], b:P.bob, g:[.15, -.12], l:.02}; }
-  P = wposeApply(P, k); if (act === 'walk'){ P.liftL = lL; P.liftR = lR; }
+    k = act === 'walk' ? {...SPEAR_G, h:[-6, 13.5 + Math.abs(sn) * .35, -7], w:[.42, .16 + sn * .03, .89], ...keep} : {...SPEAR_G, h:[-6, 13.3 + sn * .2, -7], w:[.42, .16 + sn * .02, .89], b:P.bob, g:[.15, -.12], l:.02}; }
+  P = wposeApply(P, {...k, fix:1}); if (act === 'walk'){ P.liftL = lL; P.liftR = lR; } P.spearGrip = 1;   // fix: the grip is not drawn in to the chest
   return P;
 }
 function spearThrust(P, f){
@@ -1014,7 +1016,7 @@ function wposeOf(cfg){ if (cfg.w365) return WP_KIND[cfg.w365.k] || null; const w
   if (w === 'staff') return cfg.twoHand ? 'ls' : 'st'; if (w === 'bow') return cfg.xbow ? 'xb' : 'bw';
   if (w === 'fist') return cfg.fistClaw || cfg.w365f && /claw/.test(cfg.w365f.k) ? 'cl' : 'ft'; if (w === 'shuriken') return cfg.kunai ? 'kn' : 'sh'; return null; }
 function wposeApply(P, k){ if (!k) return P;
-  P.ik = {h:k.h, w:k.w, o:k.o, two:k.two, w2:k.w2}; P.wRoll = 0; P.gripUp = false;
+  P.ik = {h:k.h, w:k.w, o:k.o, two:k.two, w2:k.w2, fix:k.fix}; P.wRoll = 0; P.gripUp = false;
   P.lean = k.l || 0; P.twist = k.t || 0; P.sway = k.s || 0; P.bob = k.b || 0; P.legL = k.g ? k.g[0] : .2; P.legR = k.g ? k.g[1] : -.15; P.liftL = P.liftR = 0;
   if (k.hd != null) P.head = k.hd; if (k.m != null) P.mouth = k.m; P.thrown = !!k.th; P.draw = k.dr || 0; P.arrow = !!k.ar;
   return P; }
@@ -1460,7 +1462,7 @@ function drawHuman(cx, cfg, P){
   if (P.ik){ const I = P.ik, mr = P.wLeft ? -1 : 1, T = v => { const u = outHead(v); return lean([hipC[0] + u[0] * mr, u[1] + B, u[2]]); }, Dv = v => nrm(upper([v[0] * mr, v[1], v[2]])), sm = P.wLeft ? 1 : -1;
     let main = T(I.h); const wd = I.w ? Dv(I.w) : null; let off = I.two && wd ? add(main, mul(wd, -I.two)) : I.o ? T(I.o) : null;
     // both hands on one grip: the grip comes in toward the middle of the chest until both arms reach it (short chibi arms)
-    if (I.two && wd){ const shM = lean([hipC[0] + sm * 6.0 * (cfg.slim || 1), 19.4 + B, 0]), shO = lean([hipC[0] - sm * 6.0 * (cfg.slim || 1), 19.4 + B, 0]), mid = T([0, 16, 6]), m0 = main;
+    if (I.two && wd && !I.fix){ const shM = lean([hipC[0] + sm * 6.0 * (cfg.slim || 1), 19.4 + B, 0]), shO = lean([hipC[0] - sm * 6.0 * (cfg.slim || 1), 19.4 + B, 0]), mid = T([0, 16, 6]), m0 = main;
       for (const k of [0, .12, .24, .36, .5, .65, .8, 1]){ main = lerp3(m0, mid, k); off = add(main, mul(wd, -I.two)); if (Math.hypot(...add(off, mul(shO, -1))) <= 9.4 && Math.hypot(...add(main, mul(shM, -1))) <= 9.4) break; } }
     const A1 = armTo(sm, main), A2 = off ? armTo(-sm, off) : (P.wLeft ? arm(-1, P.armR, P.outR, P.elbR) : arm(1, P.armL, P.outL, P.elbL));
     if (P.wLeft){ AL = A1; AR = A2; } else { AR = A1; AL = A2; }
@@ -2268,7 +2270,7 @@ function drawWeapon(cx, w, P, hR, hL, G, cfg = {}){
   // a rod ×0.72, a longstaff ×1.3; the katana is its own long single blade
   const kat = w === 'dagger' && !!cfg.katana, two = !!cfg.twoHand || kat;
   // (v188) the merchant's axes are short hand axes: AXE_K shortens the whole weapon (haft, swing trail) and its head
-  const len = (cfg.axe && w === 'sword' ? AXE_K[two ? 1 : 0] : cfg.spear && w === 'sword' ? 1.5 : cfg.mace && w === 'sword' ? .8 : 1) * (kat ? (19.5 + Math.max(0, wt) * .5) * WPN_BIG : ((w === 'sword' ? 17 : w === 'staff' ? 20 : 9.5) + Math.max(0, wt) * (w === 'sword' ? .7 : w === 'staff' ? .5 : .3)) * (w === 'sword' ? (two ? 1.45 * BIG2 : .88) : w === 'staff' ? (two ? .86 : .5) : 1) * WPN_BIG * (w === 'dagger' ? 1.15 : 1));   // daggers a touch more: they were the hardest to see
+  const len = P.spearGrip && cfg.spear && w === 'sword' ? 40 + Math.max(0, wt) * .5 : (cfg.axe && w === 'sword' ? AXE_K[two ? 1 : 0] : cfg.spear && w === 'sword' ? 1.5 : cfg.mace && w === 'sword' ? .8 : 1) * (kat ? (19.5 + Math.max(0, wt) * .5) * WPN_BIG : ((w === 'sword' ? 17 : w === 'staff' ? 20 : 9.5) + Math.max(0, wt) * (w === 'sword' ? .7 : w === 'staff' ? .5 : .3)) * (w === 'sword' ? (two ? 1.45 * BIG2 : .88) : w === 'staff' ? (two ? .86 : .5) : 1) * WPN_BIG * (w === 'dagger' ? 1.15 : 1));   // daggers a touch more: they were the hardest to see
   let dir = P.wdir || rotX(rotX([0, -1, 0], P.armR + P.wpn), P.lean);
   if (w === 'staff' && P.ring >= 0) dir = nrm([0, 1, .25]);
   // (v211) an axe is held up the haft, not at its very end: the head sits closer to the hands and the haft runs on past the lower hand
@@ -2284,8 +2286,9 @@ function drawWeapon(cx, w, P, hR, hL, G, cfg = {}){
     // (v325) a spear (หอก / ทวน): a long lacquered shaft held near its middle, a steel socket with a red horsehair tassel and a leaf-shaped head
     const wvR = [dir[1] * 0 - dir[2] * 0, dir[2] * 1 - dir[0] * 0, dir[0] * 0 - dir[1] * 1], wv = Math.hypot(...wvR) < .25 ? [1, 0, 0] : nrm(wvR);
     const sock = add(tip, mul(dir, -5.6));
-    cap(cx, add(base, mul(dir, -9)), sock, .72, .66, M[wt >= 5 ? 'gold' : wt === 3 ? 'charcoal' : 'lacquer'], {tex:(n, lo, q, t) => (t > .44 && t < .52 ? {m:M.leather, t:1} : undefined)});
-    G(); ell(cx, add(base, mul(dir, -9.3)), .85, .85, M.gold);
+    const bt = P.spearGrip ? -1.7 : -9;   // (v369) held near the butt: only a hand's breadth of shaft behind the rear hand
+    cap(cx, add(base, mul(dir, bt)), sock, .72, .66, M[wt >= 5 ? 'gold' : wt === 3 ? 'charcoal' : 'lacquer'], {tex:(n, lo, q, t) => (t > .44 && t < .52 ? {m:M.leather, t:1} : undefined)});
+    G(); ell(cx, add(base, mul(dir, bt - .3)), .85, .85, M.gold);
     G(); for (let i = 0; i < 7; i++){ const a = i / 7 * 6.28, d = add(add(sock, mul(wv, Math.cos(a) * 1.1)), [0, 0, Math.sin(a) * 1.1]); cap(cx, sock, add(d, mul(dir, -2.6)), .45, .3, M.scarlet || M.ember, {}); }
     G(); cap(cx, add(sock, mul(dir, -.4)), add(sock, mul(dir, 1.2)), .95, .8, M.gold, {});
     const hw = 1.5 + Math.max(0, wt - 2) * .08, half = t => hw * Math.sin(Math.min(1, t * 1.25) * Math.PI) * (1 - t * .35), rows = 8;
@@ -2839,6 +2842,7 @@ function renderFrame(kind, key, act, dir, f, K = kOf(kind, key)){
   if (mb.human){ let HP = humanPose(mAct, mF, mN, mb.human.weapon); const hc = mb.human;   // (v330) a monster swings its own weapon the way a hero would
     if (mAct === 'attack' && hc.weapon === 'sword'){ const f5 = Math.min(4, Math.round(mF / Math.max(1, mN - 1) * 3)); HP = hc.twoHand ? twoHandChop(HP, f5) : hc.spear ? spearIK(HP, 'attack', f5) : hc.mace ? maceSmash(HP, f5) : hc.axe ? axeChop1(HP, f5) : HP; }
     else if (hc.spear && hc.weapon === 'sword' && (mAct === 'idle' || mAct === 'walk')) HP = spearIK(HP, mAct, mF, mN);
+    if (HP.spearGrip){ const pv = cx.post; cx.post = p => { const q = rotY(p, SPEAR_YAW); return pv ? pv(q) : q; }; }   // the body side-on behind the spear, the point straight ahead
     if (act === 'sleep') HP.eyes = 'closed'; globalThis.DIEX = globalThis.FIDX = globalThis.SLEEPX = null; drawHuman(cx, mb.human, HP); const img = finish(F, K); if (mb.human.paint && cx.head) paintHead(img, F, cx); img.wsegs = cx.wsegs || null; return img; }   // (v166) where its weapon is, for the boss weapon glow
   try { mb.model(cx, mAct, mF, mN); } finally { globalThis.BPX = null; globalThis.HURTX = null; globalThis.DIEX = null; globalThis.FIDX = null; globalThis.SLEEPX = null; }
   return finish(F, K);

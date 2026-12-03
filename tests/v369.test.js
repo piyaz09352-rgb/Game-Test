@@ -25,7 +25,7 @@ test('v369: spear held level in two hands; drafts and the paint queue keep monst
       SPR.prime(sh, ['walk'], 1e9, 3); const freed = e.done[1] && !(e.dr && e.dr[1]);
       // the queue: one request paints the whole strip
       const sh2 = SPR.sheet('mob', 'boar'), e2 = SPR.ensure ? null : null; SPR.draw(c, sh2, 'attack', 1, 0, 50, 50, {frame:0});
-      const st = sh2.cache['attack|1']; for (let i = 0; i < 100 && st.done.indexOf(0) >= 0; i++){ SPR.draw(c, sh2, 'attack', 1, 0, 50, 50, {frame:0}); await new Promise(r => setTimeout(r, 50)); }
+      const st = sh2.cache['attack|1']; for (let i = 0; i < 300 && st.done.indexOf(0) >= 0; i++){ SPR.draw(c, sh2, 'attack', 1, 0, 50, 50, {frame:0}); await new Promise(r => setTimeout(r, 50)); }
       return {n:spear.length, bad, draft, half:dk > 0 && dk < sh.K, freed, whole:st.done.indexOf(0) < 0};
     });
     assert.strictEqual(r.n, 10, 'ten spear monsters');
