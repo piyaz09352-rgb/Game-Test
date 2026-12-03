@@ -1150,8 +1150,12 @@ function drawElephant(cx, R){
   const skin = n => (Math.sin(n[0] * 17 + n[1] * 5) > .86 ? {dt:1} : undefined);
   for (const [s, z, off] of [[-1, 6.5, 0], [1, 6.5, Math.PI], [-1, -6.5, Math.PI], [1, -6.5, 0]]){
     G(); const sw = mv ? Math.sin(ph + off) * .32 : 0, lift = mv ? Math.max(0, Math.cos(ph + off)) * 1.4 : 0;
-    const top = [s * 4, 12 + B, z], foot = add(top, rotX([0, -11.6 + lift, 0], -sw));
-    C(top, foot, 3.4, 3.0, M.elephant, {tex:(n, lo, q, t) => (t > .9 ? {m:M.cloth, t:1} : undefined)});
+    // (v367, the owner: «ข้อต่อเข่าไม่มี») a jointed leg: the hind knee bends forward with the shin slanting back to the heel,
+    // the fore leg's wrist juts a little forward; a knee knob with creases, a round heel pad and toenails
+    const top = [s * 4, 12 + B, z], fore = z > 0, kz = (fore ? .7 : 1.6) + Math.abs(sw) * 2, knee = add(top, rotX([0, -6.4 + lift * .5, kz], -sw)), foot = add(knee, rotX([0, -5.2 + lift * .5, -kz * (fore ? .55 : .9)], -sw));
+    C(top, knee, 3.5, 2.6, M.elephant, {tex:skin}); G(); E(knee, 2.9, 2.7, M.elephant, {tex:n => (n[2] > .2 && Math.abs(Math.sin(n[1] * 8)) < .25 ? {dt:1} : undefined)});
+    G(); C(knee, foot, 2.55, 2.9, M.elephant, {tex:(n, lo, q, t) => (t > .9 ? {m:M.cloth, t:1} : undefined)});
+    for (const tx of [-1, 0, 1]) E(add(foot, [tx * 1.1, .2, 2.2]), .5, .42, M.white || M.tusk);
   }
   G(); E([0, 15.5 + B, -1], 9.4, 8.2, M.elephant, {tex:skin});
   G(); E([0, 21.8 + B, -1], 8.4, 3.2, M.red, {rz:2.8, tex:n => (Math.abs(n[0]) > .78 || Math.abs(n[2]) > .82 ? {m:M.gold} : Math.sin(n[0] * 12) * Math.sin(n[2] * 12) > .6 ? {m:M.gold, t:2} : undefined)});

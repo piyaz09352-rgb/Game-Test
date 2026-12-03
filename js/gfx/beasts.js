@@ -125,7 +125,7 @@ const BEAST = (() => {
         // walking the shoulder, elbow, hip and knee bend (Journal of Anatomy 2006; Hutchinson 2008). It stands on its toes on
         // a round heel pad, toenails along the front. The leg grows out of a shoulder or thigh mass, not off the body's edge.
         if (hd === 'elephant'){ const fore = z > 0, swing = Math.abs(o.sw * k), tk = gir * 1.5, footW = add(foot, [0, .3, 0]);
-          const jt = add(lerp3(top, footW, fore ? .62 : .5), [0, 0, (fore ? .5 : 1.1) + swing * 3.2]);
+          const jt = add(lerp3(top, footW, fore ? .6 : .5), [0, 0, (fore ? 1.1 : 2.4) + swing * 3.2]);
           cx.gid = 20 + sd + (z > 0 ? 4 : 0); ell(cx, add(top, [0, -.8, 0]), 3.4 * tk, 4.2 * tk, SK, {tex:skinTex});   // shoulder / thigh mass
           cap(cx, add(top, [0, -1.4, 0]), jt, 2.55 * tk, 2.05 * tk, SK, {tex:nn => (Math.abs(Math.sin(nn[1] * 22)) < .12 ? {dt:1} : undefined)});
           ell(cx, jt, 2.15 * tk, 1.95 * tk, SK, {tex:nn => (Math.abs(nn[1]) < .18 && nn[2] > .2 ? {dt:1} : undefined)});   // the knee, its creases
@@ -836,13 +836,13 @@ const BEAST = (() => {
           // toenails across the front; the joints flex as it walks (Journal of Anatomy 2006; Hutchinson et al. 2008). Lit from
           // the side, so the stacked spheres no longer read as rings.
           const top = T([sd * w, (fr > 0 ? yF - rc * .2 : yH - rh * .2), fr > 0 ? zc - rc * .2 : zh + rh * .2]), h = top[1] - .4, fd = fr > 0 ? o.fold || 0 : 0;
-          const jk = fr > 0 ? .6 : .48, flex = Math.abs(sw) * h * .1 + (walk ? lift * h * .06 : 0);
-          const knee = add(top, rotX([0, -h * jk, (fr > 0 ? .35 : .9) + flex], sw * .45 + fd * .8)), foot = add(knee, rotX([0, -h * (1 - jk) + lift * .6, -flex * .4], sw * .55 - fd * .7));
+          const jk = fr > 0 ? .58 : .5, flex = Math.abs(sw) * h * .1 + (walk ? lift * h * .06 : 0), kf = (fr > 0 ? h * .07 : h * .16) + flex;   // (v367, «ข้อต่อเข่าไม่มี») the knee shows as an angle: forward at the joint, the shin slanting back
+          const knee = add(top, rotX([0, -h * jk, kf], sw * .45 + fd * .8)), foot = add(knee, rotX([0, -h * (1 - jk) + lift * .6, -kf * (fr > 0 ? .6 : .95)], sw * .55 - fd * .7));
           const legT = (nn, t) => { const r = coat(nn, t, 'leg') || {}, l = -nn[0] * .45 + nn[2] * .55 + nn[1] * .25; let tt = l > .5 ? 0 : l > -.05 ? 1 : l > -.5 ? 2 : 3; tt = Math.max(0, Math.min(3, tt + (r.dt || 0))); return {m:r.m, t:tt}; };
           cx.gid = fr > 0 ? 2 : 1; ell(cx, add(top, [-sd * w * .15, (fr > 0 ? rc : rh) * .05, 0]), lt * 1.75, lt * 2.3, SK, {rz:lt * 1.6, tex:nn => shade(nn, 'torso', fr > 0 ? .85 : .15)});   // the shoulder / thigh mass, in the body's own group: no outline where they meet
-          cap(cx, top, knee, lt * 1.4, lt * .98, SK, {step:.3, tex:(nn, lo, q, t) => legT(nn, t * .5)});
-          cx.gid = 20 + (sd > 0 ? 1 : 0) + (fr > 0 ? 2 : 0); ell(cx, knee, lt * 1.12, lt * 1.02, SK, {tex:nn => (nn[2] > .15 && Math.abs(Math.sin(nn[1] * 7)) < .22 ? {dt:1} : legT(nn, .5))});   // the knee and its creases (the leg below is outlined)
-          cap(cx, knee, add(foot, [0, .5, 0]), lt * .98, lt * 1.12, SK, {step:.3, tex:(nn, lo, q, t) => (Math.abs(Math.sin(t * 14)) < .1 && nn[2] > 0 ? {dt:1} : legT(nn, .5 + t * .5))});
+          cap(cx, top, knee, lt * 1.45, lt * .92, SK, {step:.3, tex:(nn, lo, q, t) => legT(nn, t * .5)});
+          cx.gid = 20 + (sd > 0 ? 1 : 0) + (fr > 0 ? 2 : 0); ell(cx, add(knee, [0, 0, lt * .18]), lt * 1.22, lt * 1.1, SK, {tex:nn => (nn[2] > .1 && Math.abs(Math.sin(nn[1] * 7)) < .26 ? {dt:1} : legT(nn, .5))});   // the knee and its creases (the leg below is outlined)
+          cap(cx, knee, add(foot, [0, .5, 0]), lt * .86, lt * 1.1, SK, {step:.3, tex:(nn, lo, q, t) => (t < .22 && Math.abs(Math.sin(t * 40)) < .14 && nn[2] > 0 ? {dt:1} : legT(nn, .5 + t * .5))});   // creases only just below the knee
           ell(cx, add(foot, [0, .4, .15]), lt * 1.32, lt * .62, SK, {rz:lt * 1.3, tex:nn => legT(nn, .98)});   // the round heel pad
           if (ele) for (const tx of [-.75, 0, .75]) ell(cx, add(foot, [tx * lt, .45, lt * 1.15]), lt * .3, lt * .26, AC, {});   // toenails
         } else if (fr > 0){
