@@ -19,19 +19,22 @@ function uzPass(){
   // down), and «Text size» raises the floor — also inside windows, which are otherwise left to their own fitting
   const tf = typeof SETTINGS !== 'undefined' && +SETTINGS.textSize > 1 ? Math.min(1.5, +SETTINGS.textSize) : 1, us = typeof SETTINGS !== 'undefined' && +SETTINGS.uiScale ? Math.min(1, +SETTINGS.uiScale) : 1;
   UZ.k = tf * us; const skip = tf > 1 ? UZ_SKIP.replace('.win, ', '') : UZ_SKIP;
-  // (v370) a piece is looked at once: after that only new pieces are (and everything again when the zoom or the size
-  // settings change, or every 20 s in spare time). The pass looked at all ~4 000 pieces of the page, several times a
+  // (v370) a piece is looked at once: after that only new pieces are (and everything again when the zoom, the screen,
+  // the HUD's own layout classes or the size settings change, or every 5 s in spare time). The pass looked at all ~4 000 pieces of the page, several times a
   // second, with closest()/getComputedStyle on each — a 15–40 ms stall on a phone every 0.7 s.
-  const sig = z + '|' + UZ.k + '|' + skip.length; if (sig !== UZ.sig || UZ.full){ UZ.sig = sig; UZ.full = false; UZ.seen = new WeakSet(); }
+  const sig = z + '|' + UZ.k + '|' + skip.length + '|' + innerWidth + 'x' + innerHeight + '|' + ui.className + '|' + document.documentElement.style.cssText;   /* the page's own sizes: --phpot sizes the potion counts */ if (sig !== UZ.sig || UZ.full){ UZ.sig = sig; UZ.full = false; UZ.seen = new WeakMap(); }
   const seen = UZ.seen, all = ui.querySelectorAll('*');
+  // a piece is looked at again when its own classes or its parent's change (a potion slot turning «auto» makes its
+  // count smaller in the style sheet)
+  const ck = e => (e.getAttribute('class') || '') + '/' + (e.parentElement ? e.parentElement.getAttribute('class') || '' : '') + '/' + e.style.fontSize;   // (or its size was taken off by a redraw)
   for (const e of all){
-    if (seen.has(e)) continue;
+    if (seen.get(e) === ck(e)) continue;
     let own = e.tagName === 'SELECT' || e.tagName === 'INPUT' && e.matches('input[type=text], input[type=search], input:not([type])');   // (v357) a dropdown or a text box shows its text too
     if (!own) for (const n of e.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()){ own = true; break; } if (!own) continue;
     const sk = e.tagName === 'SELECT' ? UZ_SKIP.replace('.win, ', '') : skip;   // dropdowns in windows too (they were 7 px on a phone)
-    if (e.closest(sk.replace(', [hidden]', ''))){ seen.add(e); continue; }   // in a window, the title, a canvas …: never ours
+    if (e.closest(sk.replace(', [hidden]', ''))){ seen.set(e, ck(e)); continue; }   // in a window, the title, a canvas …: never ours
     if (e.closest('[hidden]') || !e.offsetWidth) continue;   // hidden for now: looked at again when it shows
-    seen.add(e);
+    seen.set(e, ck(e));
     // the size the design asked for (kept the first time this piece is raised, so a zoom change works from it)
     const base = e.dataset.uzf ? +e.dataset.uzf : parseFloat(getComputedStyle(e).fontSize);
     // (v356) the target frame is a small glance card in a fixed width: its own floor (9.5 px), or it grew and spilled out
@@ -43,7 +46,7 @@ function uzPass(){
   UZ.z = z; UZ.n++; }
 window.addEventListener('resize', () => setTimeout(() => { try { uzPass(); } catch (e) {} }, 160));
 setInterval(() => { try { const ui = el('ui'); if (!ui || ui.classList.contains('on-title')) return; uzPass(); } catch (e) {} }, 1200);
-setInterval(() => { const f = () => { UZ.full = true; }; if (window.requestIdleCallback) requestIdleCallback(f, {timeout:5000}); else f(); }, 20000);   // (v370) a full look now and then, in spare time
+setInterval(() => { const f = () => { UZ.full = true; }; if (window.requestIdleCallback) requestIdleCallback(f, {timeout:5000}); else f(); }, 5000);   // (v370) a full look now and then, in spare time
 { const st = document.createElement('style'); st.textContent = `
   /* (v356) the target frame: no «no status» line (nothing to say = nothing shown), the chips stay on one line */
   html body #ui #target .msxrow:has(> .msx.none:only-child){display:none !important}
