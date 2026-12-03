@@ -29,8 +29,8 @@ function invFit(){
   const kids = [...pe.children]; kids.forEach(c => { c.style.zoom = ''; });
   const side = getComputedStyle(document.querySelector('.invcombo')).gridTemplateColumns.split(' ').length > 1;
   if (!side || w.classList.contains('cosmode') || !pe.clientHeight) return;
-  const z = Math.max(.7, Math.min(1, (pe.clientHeight - 4) / pe.scrollHeight));
-  if (z < 1) kids.forEach(c => { c.style.zoom = z.toFixed(3); });
+  const z = Math.max(.7, Math.min(1, Math.floor((pe.clientHeight - 8) / pe.scrollHeight * 1000) / 1000));   /* (v370) rounded down: toFixed(3) could round up and leave the column 2 px too tall (a scroll bar), now that the ring keeps its size */
+  if (z < 1) kids.forEach(c => { c.style.zoom = String(z); });
 }
 addEventListener('resize', () => setTimeout(invFit, 150));
 /* the wardrobe tab uses the whole window; the gear tab shows the bag beside the doll */
