@@ -14,7 +14,9 @@ function pre269Queue(kinds, passes, front){
   for (const p of passes) for (const k of kinds){ const id = k + '|' + p.join(','); if (PRE269.seen.has(id) || typeof SHEETS === 'undefined' || !SHEETS || !SHEETS[k]) continue; PRE269.seen.add(id); add.push([k, ...p]); }
   PRE269.todo = front ? add.concat(PRE269.todo) : PRE269.todo.concat(add);
 }
-const PRE269_NEAR = [['idle', 0, 1], ['idle', -1, 99], ['walk', -1, 99], ['attack', -1, 99], ['hurt', -1, 99]];
+// (v369) first a quick draft of every monster's stand, walk and blow (SPR draftIn: a quarter of the work, slightly soft) so
+// everything moves from the first moments on the map, then the sharp frames
+const PRE269_NEAR = [['idle', 0, 1], ['walk', -1, 99, 1], ['attack', -1, 99, 1], ['idle', -1, 99, 1], ['idle', -1, 99], ['walk', -1, 99], ['attack', -1, 99], ['hurt', -1, 99]];
 const PRE269_FAR = [['idle', 0, 1], ['idle', -1, 99], ['walk', -1, 99]];
 const pre269Kinds = mp => mp ? [...new Set([...(mp.mobs || []), ...(mp.boss ? [mp.boss] : [])])].filter(k => typeof MOB !== 'undefined' && MOB[k]) : [];
 function pre269Map(id){
@@ -35,12 +37,13 @@ function pre269Paint(){
     if (px < cap) pre269Queue([...new Set(PRE269.far)], hub ? [['idle', 0, 1]] : PRE269_FAR); PRE269.far = []; PRE269.farOn = true;
   }
   if (!PRE269.todo.length) return;
+  if (SPR.lazyN && SPR.lazyN() > 0) return;   // (v369) a monster on screen waiting for its pose goes first (sprites.js lazyQ)
   // (v276) never more than about a quarter of the time: after a slow paint (a phone) wait three times as long before the next,
   // so the game keeps answering taps while monsters are painted (one frame each display frame froze phones after a warp)
   if (performance.now() < (PRE269.rest || 0)) return;
   const t0 = performance.now(), ms = frame271Budget(PRE269.farOn ? 1.5 : t0 - PRE269.t0 < 2500 ? 10 : 4);   // a bigger share just after arriving (less on a slow device)
-  while (PRE269.todo.length && performance.now() - t0 < ms){ const [k, act, dir, nf] = PRE269.todo[0], sh = SHEETS[k];
-    if (!sh || SPR.prime(sh, [act], ms - (performance.now() - t0), dir, nf)) PRE269.todo.shift(); }
+  while (PRE269.todo.length && performance.now() - t0 < ms){ const [k, act, dir, nf, dr] = PRE269.todo[0], sh = SHEETS[k];
+    if (!sh || SPR.prime(sh, [act], ms - (performance.now() - t0), dir, nf, !!dr)) PRE269.todo.shift(); }
   const took = performance.now() - t0; PRE269.rest = took > 12 ? performance.now() + took * 3 : 0;
 }
 { const loop = () => { try { pre269Paint(); } catch (e) {} requestAnimationFrame(loop); }; requestAnimationFrame(loop); }

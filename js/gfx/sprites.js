@@ -219,6 +219,9 @@ function ell(cx, c, rx, ry, m, o = {}){
       const nx = (x + .5 - p.x) / rx, q = nx * nx + ny * ny;
       if (q > lim) continue;
       const nz = Math.sqrt(Math.max(0, 1 - q)), dd = nz * rz;
+      // (v369) the depth test first: a pixel hidden behind what is already drawn never runs the texture (fur, scales,
+      // cloth) — that was a third of the time of a big monster's frame; the picture is the same pixel for pixel
+      const d = p.d + dd + dzK, i = row + x; if (d <= FD[i]) continue;
       let t = tone(nx * L0 + ny * L1 + nz * L2 + bias + BAYER[by + (x & 3)]);
       let mm = m;
       if (emis) t = o.et ?? (q < .3 ? 0 : q < .7 ? 1 : 2);
@@ -227,7 +230,6 @@ function ell(cx, c, rx, ry, m, o = {}){
         const r = texApply(tex([lo[0] / L, lo[1] / L, lo[2] / L], lo, q), mm, t);
         if (!r) continue; mm = r[0]; t = r[1];
       }
-      const d = p.d + dd + dzK, i = row + x; if (d <= FD[i]) continue;
       FD[i] = d; FM[i] = mm; FT[i] = t; FG[i] = g;
     } }
 }
@@ -253,6 +255,7 @@ function frustum(cx, base, y0, y1, r0, r1, m, o = {}){
       const X = px + .5 - p.x, Zs = (py + .5 - p.y) / sinP;
       if (X * X + Zs * Zs > R * R) continue;
       const nX = X / R, nZ = Zs / R;
+      { const i = py * cx.F.w + px; if (px >= 0 && py >= 0 && px < cx.F.w && py < cx.F.h && p.d + Zs * cosP <= cx.F.d[i]) continue; }   // (v369) hidden: skip the texture
       let t = toneD(nX * LV[0] + nZ * sinP * LV[1] + nZ * cosP * LV[2] + (o.bias || 0), px, py), mm = m;
       if (o.tex){
         const lx = X * cx.c - Zs * cx.s, lz = X * cx.s + Zs * cx.c;
@@ -279,20 +282,26 @@ function dot(cx, p, m, t, g){ const q = proj(cx, p), w = Math.max(1, Math.round(
 /* compose frame → ImageData */
 function finish(F, K = 1){
   const {w, h} = F, n = w * h, out = new Uint8ClampedArray(n * 4), t2 = F.t.slice(), DZ = 2.4 * K, Mm = F.m, D = F.d, G = F.g;
+  // (v369) every pass below runs only over the box the figure fills (plus room for its outline rings and soft edge):
+  // a big monster fills a small part of its square cell, and these passes walked all of it (about 1 M pixels) 6 times
+  const BB = F.bb = (() => { let x0 = w, x1 = -1, y0 = -1, y1 = -1;
+    for (let y = 0; y < h; y++){ const r = y * w; let any = false; for (let x = 0; x < w; x++) if (Mm[r + x] >= 0){ any = true; if (x < x0) x0 = x; break; }
+      if (!any) continue; if (y0 < 0) y0 = y; y1 = y; for (let x = w - 1; x >= 0; x--) if (Mm[r + x] >= 0){ if (x > x1) x1 = x; break; } }
+    if (y0 < 0) return [0, -1, 0, -1]; const M = Math.round(K * .7) + 3; return [Math.max(0, x0 - M), Math.min(w - 1, x1 + M), Math.max(0, y0 - M), Math.min(h - 1, y1 + M)]; })();
   // (v89) neighbours (left, right, up, down) are read inline, with no arrays made per pixel
   const edge = (i, j) => Mm[j] >= 0 && G[j] !== G[i] && D[j] - D[i] > DZ && !MATS[Mm[j]].emissive;
-  for (let i = 0; i < n; i++){
+  for (let y = BB[2]; y <= BB[3]; y++) for (let i = y * w + BB[0], ie = y * w + BB[1]; i <= ie; i++){
     const m = Mm[i]; if (m < 0) continue; const mt = MATS[m]; if (mt.emissive || mt.noEdge) continue;
     const x = i % w;
     if ((x > 0 && edge(i, i - 1)) || (x < w - 1 && edge(i, i + 1)) || (i >= w && edge(i, i - w)) || (i < n - w && edge(i, i + w))) t2[i] = Math.min(3, Math.max(t2[i] + 1, 2));
   }
   // painterly rim light: surface pixels whose upper-left neighbour is empty catch the light
-  for (let i = 0; i < n; i++){
+  for (let y = BB[2]; y <= BB[3]; y++) for (let i = y * w + BB[0], ie = y * w + BB[1]; i <= ie; i++){
     const m = Mm[i]; if (m < 0 || MATS[m].emissive || t2[i] === 0) continue;
     const x = i % w;
     if ((i >= w && Mm[i - w] < 0) || (x > 0 && Mm[i - 1] < 0)) t2[i] = Math.max(0, t2[i] - 1);
   }
-  for (let i = 0; i < n; i++){
+  for (let y = BB[2]; y <= BB[3]; y++) for (let i = y * w + BB[0], ie = y * w + BB[1]; i <= ie; i++){
     const m = Mm[i], o = i * 4;
     if (m >= 0){ const c = MATS[m].ramp[t2[i]]; out[o] = c[0]; out[o + 1] = c[1]; out[o + 2] = c[2]; out[o + 3] = 255; continue; }
     const x = i % w; let best = -1, bd = -1e9;
@@ -310,7 +319,7 @@ function finish(F, K = 1){
   // thicker outline at high resolution (second ring, slightly softer)
   for (let pass = 1; pass < Math.round(K * .7); pass++){
     const prev = out.slice(), ring = j => prev[j * 4 + 3] === 255 && Mm[j] < 0;
-    for (let i = 0; i < n; i++){
+    for (let y = BB[2]; y <= BB[3]; y++) for (let i = y * w + BB[0], ie = y * w + BB[1]; i <= ie; i++){
       if (prev[i * 4 + 3]) continue;
       const x = i % w, j = x > 0 && ring(i - 1) ? i - 1 : x < w - 1 && ring(i + 1) ? i + 1 : i >= w && ring(i - w) ? i - w : i < n - w && ring(i + w) ? i + w : -1;
       if (j >= 0){ const o = i * 4, a = j * 4; out[o] = prev[a]; out[o + 1] = prev[a + 1]; out[o + 2] = prev[a + 2]; out[o + 3] = 255; }
@@ -324,9 +333,9 @@ function finish(F, K = 1){
      run into each other like on a rounded surface instead of in speckled steps; lines between parts stay sharp;
    · the silhouette gets a soft outer edge (one more ring, half see-through), so the outline is no longer a staircase. */
 function softPass(F, out, K){ if (globalThis.SPR_NOSOFT || K < 1.5) return;
-  const {w, h} = F, n = w * h, Mm = F.m, G = F.g, iters = K >= 3.5 ? 2 : 1;
+  const {w, h} = F, n = w * h, Mm = F.m, G = F.g, iters = K >= 3.5 ? 2 : 1, BB = F.bb || [0, w - 1, 0, h - 1];
   for (let it = 0; it < iters; it++){ const src = out.slice();
-    for (let i = 0; i < n; i++){ const m = Mm[i]; if (m < 0) continue; let sk = SOFT_SKIP[m]; if (sk === undefined) sk = SOFT_SKIP[m] = MATS[m].emissive || /^(eye|slimeE)$|_eye$/.test(MATS[m].name) ? 1 : 0; if (sk) continue;
+    for (let y = BB[2]; y <= BB[3]; y++) for (let i = y * w + BB[0], ie = y * w + BB[1]; i <= ie; i++){ const m = Mm[i]; if (m < 0) continue; let sk = SOFT_SKIP[m]; if (sk === undefined) sk = SOFT_SKIP[m] = MATS[m].emissive || /^(eye|slimeE)$|_eye$/.test(MATS[m].name) ? 1 : 0; if (sk) continue;
       const x = i % w, g = G[i], o = i * 4; let r = src[o] * 3, gg = src[o + 1] * 3, b = src[o + 2] * 3, c = 3, j;
       if (x > 0 && Mm[j = i - 1] === m && G[j] === g){ j *= 4; r += src[j]; gg += src[j + 1]; b += src[j + 2]; c++; }
       if (x < w - 1 && Mm[j = i + 1] === m && G[j] === g){ j *= 4; r += src[j]; gg += src[j + 1]; b += src[j + 2]; c++; }
@@ -334,7 +343,7 @@ function softPass(F, out, K){ if (globalThis.SPR_NOSOFT || K < 1.5) return;
       if (i < n - w && Mm[j = i + w] === m && G[j] === g){ j *= 4; r += src[j]; gg += src[j + 1]; b += src[j + 2]; c++; }
       if (c > 3){ out[o] = r / c; out[o + 1] = gg / c; out[o + 2] = b / c; } } }
   { const prev = out.slice();                                   // the soft outer edge
-    for (let i = 0; i < n; i++){ if (prev[i * 4 + 3]) continue; const x = i % w; let cnt = 0, j = -1;
+    for (let y = BB[2]; y <= BB[3]; y++) for (let i = y * w + BB[0], ie = y * w + BB[1]; i <= ie; i++){ if (prev[i * 4 + 3]) continue; const x = i % w; let cnt = 0, j = -1;
       if (x > 0 && prev[(i - 1) * 4 + 3] === 255){ cnt++; j = i - 1; } if (x < w - 1 && prev[(i + 1) * 4 + 3] === 255){ cnt++; j = i + 1; }
       if (i >= w && prev[(i - w) * 4 + 3] === 255){ cnt++; j = i - w; } if (i < n - w && prev[(i + w) * 4 + 3] === 255){ cnt++; j = i + w; }
       if (j >= 0){ const o = i * 4, a = j * 4; out[o] = prev[a]; out[o + 1] = prev[a + 1]; out[o + 2] = prev[a + 2]; out[o + 3] = cnt >= 2 ? 190 : 105; } } }
@@ -350,9 +359,9 @@ const DP_SHINE = /^(steel|gold|crown|gem|orb|rune|tech|obsid|jade|sun|lacquer|tu
 const DP_SHINE_P = /_(shell|horn|beak|casque|crystal|tusk|claw|acc|bars)$/, DP_SOFT_P = /_(body|belly|head|muzzle|nose|skin|socks|wing|fin|top|mantle|tip)$/, DP_COAT = /_(body|belly|head|muzzle|stripe|spot|dark|socks|skin)$/;
 const DP_KIND = [], DP_X = [];
 function detailPass(F, out, K){ if (globalThis.SPR_NODETAIL) return;
-  const {w, h} = F, n = w * h, D = F.d, Mm = F.m, G = F.g, s = 2 * K, hx = LV[0], hy = LV[1], hz = LV[2] + 1, hl = Math.hypot(hx, hy, hz);
+  const {w, h} = F, n = w * h, D = F.d, Mm = F.m, G = F.g, BB = F.bb || [0, w - 1, 0, h - 1], s = 2 * K, hx = LV[0], hy = LV[1], hz = LV[2] + 1, hl = Math.hypot(hx, hy, hz);
   const H0 = [hx / hl, hy / hl, hz / hl], kr = Math.round(K), kw = kr * w, dz = 1.5 * K, L0 = LV[0], L1 = LV[1], L2 = LV[2], H00 = H0[0], H01 = H0[1], H02 = H0[2];
-  for (let i = 0; i < n; i++){ const m = Mm[i]; if (m < 0) continue; const mt = MATS[m]; if (mt.emissive) continue;
+  for (let y = BB[2]; y <= BB[3]; y++) for (let i = y * w + BB[0], ie = y * w + BB[1]; i <= ie; i++){ const m = Mm[i]; if (m < 0) continue; const mt = MATS[m]; if (mt.emissive) continue;
     // (v95) monster parts are named <monster>_<part>: their shells, horns and beaks shine, their coats get a soft sheen,
     // and manes, tails and coats get a fine grain that follows the body's curve, like hair does
     let kd = DP_KIND[m]; if (kd === undefined) kd = DP_KIND[m] = DP_SHINE.test(mt.name) || DP_SHINE_P.test(mt.name) ? 2 : DP_SOFT.test(mt.name) || DP_SOFT_P.test(mt.name) ? 1 : 0;
@@ -839,6 +848,23 @@ function twoHandChop(P, f){
    at a slant with the hips behind it, bites low in front and follows through; the free arm swings back for balance */
 /* (v330) monsters with the new weapons strike with them: a spear (หอก) is held in both hands and thrust with a lunge, a
    one-handed club (กระบอง) comes down from high over the head with the whole body behind it (two-handed clubs and axes use twoHandChop) */
+/* (v369) the owner: «ถือหอกยังกับดาบ» — the spearmen held the spear by its very end in one hand, point trailing to the ground,
+   like a sword. A spear is held in BOTH hands: the rear hand a hand's breadth from the butt, the lead hand about a
+   shoulder-width up the shaft, the point level ahead at the foe's chest or face (the middle guard of spear fencing; the
+   hands stay on the shaft while walking). The thrust pulls the shaft back, then drives it straight out with a long step
+   and the hips behind it, holds, and comes back to guard. Uses the hand-target (IK) poses: h = lead hand, two = rear hand
+   that far back along the shaft (the shaft's butt is 9 behind the lead hand: the rear hand sits near it). */
+const SPEAR_G = {h:[-2.5, 14.5, 7.5], w:[0, .22, .97], two:5.5};
+function spearIK(P, act, f, n = 4){
+  const keep = {l:P.lean, t:P.twist, s:P.sway, b:P.bob, g:[P.legL, P.legR], hd:P.head}, lL = P.liftL, lR = P.liftR;
+  let k;
+  if (act === 'attack') k = [SPEAR_G, {h:[-4, 15, 2.5], w:[0, .26, .96], two:5.5, l:-.06, t:-.25, b:-.2, g:[.15, -.15]},
+    {h:[-1.5, 15.5, 11], w:[0, .5, .87], two:3.2, l:.26, t:.15, g:[.75, -.6], b:-1.3, m:1}, {h:[-1.5, 15.5, 10.6], w:[0, .48, .88], two:3.4, l:.24, t:.14, g:[.72, -.58], b:-1.2}, {...SPEAR_G, b:-.3, l:.04}][f];
+  else { const sn = Math.sin(f / n * Math.PI * 2);   // idle: the point breathes a little; walk: the guard rides the steps
+    k = act === 'walk' ? {...SPEAR_G, h:[-2.5, 14.5 + Math.abs(sn) * .35, 7.5], w:[0, .22 + sn * .03, .97], ...keep} : {...SPEAR_G, h:[-2.5, 14.3 + sn * .2, 7.3], w:[0, .22 + sn * .02, .97], b:P.bob, g:[.15, -.12], l:.02}; }
+  P = wposeApply(P, k); if (act === 'walk'){ P.liftL = lL; P.liftR = lR; }
+  return P;
+}
 function spearThrust(P, f){
   P.armR = [.9, .8, 1.57, 1.4, .9][f]; P.elbR = [1.3, 1.9, .05, .35, 1.2][f]; P.outR = [.05, .1, -.02, 0, .05][f];
   P.wpn = [1.75, 1.75, 1.6, 1.62, 1.75][f] - P.armR - P.elbR * .7 + .1;   // the shaft points at the foe: weapon line = arm + elbow·0.7 + wpn − 0.1, level ahead ≈ π/2 (a little up while guarding)
@@ -2811,7 +2837,8 @@ function renderFrame(kind, key, act, dir, f, K = kOf(kind, key)){
     if (!mb.human){ mF = f < 2 ? 0 : 1; mN = 2; globalThis.HURTX = {k:q.k, i:q.i}; if (mb.native || mb.limbs) globalThis.BPX = q.ext; } }
   if (mb.human && BOSS_POSE[act]){ const ha = BOSS_HUMAN[act], hn = ACTIONS[ha].n; cx.post = null; mAct = ha; mN = hn; mF = Math.min(hn - 1, Math.round(f / (A.n - 1) * (hn - 1))); }   // a human boss uses the people's own skill poses: slam, shout, lunge, invoke
   if (mb.human){ let HP = humanPose(mAct, mF, mN, mb.human.weapon); const hc = mb.human;   // (v330) a monster swings its own weapon the way a hero would
-    if (mAct === 'attack' && hc.weapon === 'sword'){ const f5 = Math.min(4, Math.round(mF / Math.max(1, mN - 1) * 3)); HP = hc.twoHand ? twoHandChop(HP, f5) : hc.spear ? spearThrust(HP, f5) : hc.mace ? maceSmash(HP, f5) : hc.axe ? axeChop1(HP, f5) : HP; }
+    if (mAct === 'attack' && hc.weapon === 'sword'){ const f5 = Math.min(4, Math.round(mF / Math.max(1, mN - 1) * 3)); HP = hc.twoHand ? twoHandChop(HP, f5) : hc.spear ? spearIK(HP, 'attack', f5) : hc.mace ? maceSmash(HP, f5) : hc.axe ? axeChop1(HP, f5) : HP; }
+    else if (hc.spear && hc.weapon === 'sword' && (mAct === 'idle' || mAct === 'walk')) HP = spearIK(HP, mAct, mF, mN);
     if (act === 'sleep') HP.eyes = 'closed'; globalThis.DIEX = globalThis.FIDX = globalThis.SLEEPX = null; drawHuman(cx, mb.human, HP); const img = finish(F, K); if (mb.human.paint && cx.head) paintHead(img, F, cx); img.wsegs = cx.wsegs || null; return img; }   // (v166) where its weapon is, for the boss weapon glow
   try { mb.model(cx, mAct, mF, mN); } finally { globalThis.BPX = null; globalThis.HURTX = null; globalThis.DIEX = null; globalThis.FIDX = null; globalThis.SLEEPX = null; }
   return finish(F, K);
@@ -2829,12 +2856,12 @@ function sheet(kind, key){
 // monster's cell is mostly empty air, so the same memory now holds several times more frames and fights stop
 // re-drawing the same monsters over and over. The recency list is a Map, so marking a strip used costs nothing.
 let cachedPx = 0; const lru = new Map();
-const STATS = {rast:0, ms:0, evicted:0, get px(){ return cachedPx; }, get strips(){ return lru.size; }, top(){ return [...lru].map(([e, [sh, k]]) => [sh.kind + ':' + sh.key + ':' + k + ' K' + sh.K, e.px, e.done.reduce((a, b) => a + b, 0) + '/' + e.n]).sort((a, b) => b[1] - a[1]).slice(0, 15); }};   // (v97) counters for the performance checks
+const STATS = {rast:0, ms:0, evicted:0, mobDraws:0, stale:0, draft:0, drafted:0, get px(){ return cachedPx; }, get strips(){ return lru.size; }, top(){ return [...lru].map(([e, [sh, k]]) => [sh.kind + ':' + sh.key + ':' + k + ' K' + sh.K, e.px, e.done.reduce((a, b) => a + b, 0) + '/' + e.n]).sort((a, b) => b[1] - a[1]).slice(0, 15); }};   // (v97) counters for the performance checks
 let spent = 0;                                   // ms of rasterising this display frame (see tick)
 function tick(){ spent = 0; WDRAWS.length = 0; SDRAWS.length = 0; }
 const WDRAWS = [], SDRAWS = [];                               // weapons drawn this display frame: where each blade is on screen
 function touch(sh, key, e){ lru.delete(e); lru.set(e, [sh, key]); }
-function dropStrip(e){ for (const fr of e.fr) if (fr && fr.c){ fr.c.width = fr.c.height = 0; } if (e.c){ e.c.width = e.c.height = 0; e.c = null; } cachedPx -= e.px; e.px = 0; }
+function dropStrip(e){ for (const fr of e.fr) if (fr && fr.c){ fr.c.width = fr.c.height = 0; } if (e.dr){ for (const fr of e.dr) if (fr && fr.c) fr.c.width = fr.c.height = 0; e.dr = null; } if (e.c){ e.c.width = e.c.height = 0; e.c = null; } cachedPx -= e.px; e.px = 0; }
 function evict(keep){
   for (const [oe, [os, ok]] of lru){ if (cachedPx <= GFX.budget || lru.size <= 1) break; if (oe === keep) continue;
     lru.delete(oe); dropStrip(oe); if (os.cache[ok] === oe) delete os.cache[ok]; STATS.evicted++; }
@@ -2883,19 +2910,32 @@ function toonFrame(img, w){
     for (let y = 0; y < H; y++){ const p = y * W + x; if (h1[p]) run = y; if (!a0[p] && y - run <= w){ const i = p * 4; d[i] = 30; d[i + 1] = 38; d[i + 2] = 62; d[i + 3] = 235; } }
     run = 1e9; for (let y = H - 1; y >= 0; y--){ const p = y * W + x; if (h1[p]) run = y; if (!a0[p] && run - y <= w){ const i = p * 4; d[i] = 30; d[i + 1] = 38; d[i + 2] = 62; d[i + 3] = 235; } } }
 }
+/* (v369) a draft: the same frame painted at about half the density (a quarter of the work), shown scaled up — the way
+   games stream a low-resolution texture first and swap in the sharp one when it is ready (texture streaming). A monster
+   whose pose is not painted yet moves at once in a slightly softer picture instead of standing frozen; the sharp frame
+   replaces it within moments. */
+function cropImg(img){ const W = img.width, H = img.height, D = img.data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++){ const r = y * W * 4; for (let x = 0; x < W; x++) if (D[r + x * 4 + 3]){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } }
+  if (x1 < 0) return {c:null, x:0, y:0, a:0}; const A = 12;
+  x0 = Math.max(0, Math.floor((x0 - 1) / A) * A); y0 = Math.max(0, Math.floor((y0 - 1) / A) * A); x1 = Math.min(W - 1, Math.ceil((x1 + 2) / A) * A - 1); y1 = Math.min(H - 1, Math.ceil((y1 + 2) / A) * A - 1);
+  const cw = x1 - x0 + 1, ch = y1 - y0 + 1, c = newCanvas(cw, ch); c.getContext('2d').putImageData(img, -x0, -y0, x0, y0, cw, ch);
+  return {c, x:x0, y:y0, a:cw * ch}; }
+const draftK = K => Math.max(1.5, K * .5);
+function draftIn(sh, e, f){
+  if (e.done[f] || (e.dr && e.dr[f])) return;
+  const t0 = performance.now(), Kd = draftK(sh.K), fr = cropImg(renderFrame(sh.kind, sh.key, e.act, e.dir, f, Kd)); fr.k = Kd;
+  (e.dr || (e.dr = []))[f] = fr; e.px += fr.a; cachedPx += fr.a; STATS.draft++;
+  spent += performance.now() - t0;
+  if (cachedPx > GFX.budget) evict(e);
+}
+const ready = (e, j) => e.done[j] || (e.dr && e.dr[j]);
 function frameIn(sh, e, f){
   if (e.done[f]) return;
   const t0 = performance.now();
   const img = renderFrame(sh.kind, sh.key, e.act, e.dir, f, sh.K);
-  if (sh.kind === 'mob' && globalThis.MOB_TOON === true) toonFrame   // off by default (v19): monsters keep their natural painted look, no dark outline(img, Math.max(1, Math.round(sh.K * .9)));
-  // crop to the drawn pixels
-  const W = img.width, H = img.height, D = img.data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
-  for (let y = 0; y < H; y++){ const r = y * W * 4; for (let x = 0; x < W; x++) if (D[r + x * 4 + 3]){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } }
-  let fr = {c:null, x:0, y:0};
-  if (x1 >= 0){ const A = 12;   // edges snapped to a 12-pixel grid (and a clear margin) so scaling samples exactly as from the full cell
-    x0 = Math.max(0, Math.floor((x0 - 1) / A) * A); y0 = Math.max(0, Math.floor((y0 - 1) / A) * A); x1 = Math.min(W - 1, Math.ceil((x1 + 2) / A) * A - 1); y1 = Math.min(H - 1, Math.ceil((y1 + 2) / A) * A - 1);
-    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, c = newCanvas(cw, ch); c.getContext('2d').putImageData(img, -x0, -y0, x0, y0, cw, ch);
-    fr = {c, x:x0, y:y0}; e.px += cw * ch; cachedPx += cw * ch; }
+  // crop to the drawn pixels (edges snapped to a 12-pixel grid and a clear margin, so scaling samples exactly as from the full cell)
+  const fr = cropImg(img); e.px += fr.a; cachedPx += fr.a;
+  if (e.dr && e.dr[f]){ const d = e.dr[f]; e.px -= d.a; cachedPx -= d.a; if (d.c) d.c.width = d.c.height = 0; e.dr[f] = null; }   // the sharp frame replaces its draft
   STATS.rast++; STATS.ms += performance.now() - t0;
   e.fr[f] = fr; e.done[f] = 1; if (img.wsegs) (e.ws || (e.ws = []))[f] = img.wsegs; if (img.ssegs) (e.ss || (e.ss = []))[f] = img.ssegs;
   spent += performance.now() - t0;
@@ -2939,9 +2979,9 @@ async function buildAll(onProgress, prewarm = []){
 }
 /* render the remaining frames in idle time, a few frames per slice */
 /* (v268) paint a sheet's frames now, within a time budget (ms); true when every asked strip is done */
-function prime(sh, acts, ms, only = -1, nf = 99){ if (!sh || !sh.index) return true; const t0 = performance.now();
+function prime(sh, acts, ms, only = -1, nf = 99, draft = false){ if (!sh || !sh.index) return true; const t0 = performance.now();   // draft (v369): quick half-density frames (draftIn)
   for (const a of acts){ if (!sh.index[a]) continue; for (let d = 0; d < 8; d++){ if ((sh.kind === 'mob' && d > 4) || (only >= 0 && d !== only)) continue;   // mobs mirror the west-facing strips
-      const e = strip(sh, a, d); for (let f = 0; f < Math.min(nf, e.done.length); f++){ if (e.done[f]) continue; frameIn(sh, e, f); if (performance.now() - t0 > ms) return false; } } }
+      const e = strip(sh, a, d); for (let f = 0; f < Math.min(nf, e.done.length); f++){ if (draft ? ready(e, f) : e.done[f]) continue; if (draft) draftIn(sh, e, f); else frameIn(sh, e, f); if (performance.now() - t0 > ms) return false; } } }
   return true; }
 function warm(sheets, keys){
   const todo = [];
@@ -2952,6 +2992,7 @@ function warm(sheets, keys){
     let one = dl && dl.didTimeout && spent < 1;   // (v89) a busy game is never idle: still paint one frame each time the wait runs out
     while (todo.length && (!dl || dl.timeRemaining() > 4 || one)){
       if (cachedPx > GFX.budget * .8) return;
+      if (LAZY.length) break;   // (v369) poses on screen now go first (lazyQ); the warm-up waits
       const [key, a, d] = todo[0], sh = sheets[key], e = strip(sh, a, d), f = e.done.indexOf(0);
       if (f < 0){ todo.shift(); continue; }
       frameIn(sh, e, f); one = false;
@@ -2972,15 +3013,33 @@ function frameAt(sh, act, t){
   return ix.loop ? fr % n : Math.min(n - 1, fr);
 }
 const LAZY = [];
+/* (v369) the owner: «มอนวาดไม่ทัน แอนิเมชั่นไม่ขยับ». A queued pose used to get ONE frame per idle moment (and a busy game is
+   rarely idle: then one frame every 200 ms), and the strip left the queue after that one frame, so a monster stood frozen on
+   its first ready frame for seconds. Now a queued strip stays queued until every frame of it is painted (the frame asked
+   for first, then on round the loop), each idle moment paints for up to ~14 ms (at least one frame), and a busy game still
+   gets one every 30 ms (longer on a slow machine). */
 function lazyQ(sh, e, f){
-  if (LAZY.some(q => q[1] === e)) return;
-  LAZY.push([sh, e, f]); if (LAZY.length > 1) return;
+  const now = performance.now(), q = LAZY.find(q => q[1] === e); if (q){ if (!e.done[f]) q[2] = f; q[3] = now; return; }
+  LAZY.push([sh, e, f, now]); if (LAZY.length > 1) return;
   const idle = globalThis.requestIdleCallback || (fn => setTimeout(() => fn({timeRemaining:() => 8}), 30));
-  const step = dl => { let one = dl && dl.didTimeout;
-    while (LAZY.length && (!dl || dl.timeRemaining() > 4 || one)){ const [s2, e2, f2] = LAZY.shift(); if (!e2.done[f2]) frameIn(s2, e2, f2); one = false; }
-    if (LAZY.length) idle(step, {timeout:200}); };
-  idle(step, {timeout:200});
+  const step = dl => { const t0 = performance.now(), forced = !dl || dl.didTimeout;
+    while (LAZY.length){ if (!forced && dl.timeRemaining() < 3) break; if (forced && performance.now() - t0 > 14) break;
+      // the pose wanted most recently goes first (what is on screen now); one nobody has asked for in 1.5 s is dropped
+      // (the monster has moved on: a blow that ended, a direction it no longer faces — the preloader paints those later)
+      // monsters' drafts come before anyone's sharp frames: every waiting monster moves first, then they sharpen
+      const tn = performance.now(); for (let i = LAZY.length - 1; i >= 0; i--) if (tn - LAZY[i][3] > 1500 || LAZY[i][0].cache[LAZY[i][1].act + '|' + LAZY[i][1].dir] !== LAZY[i][1]) LAZY.splice(i, 1);   // stale, or evicted meanwhile
+      if (!LAZY.length) break;
+      const next = (it, dr) => { const e2 = it[1]; for (let k = 0; k < e2.n; k++){ const j = (it[2] + k) % e2.n; if (dr ? !ready(e2, j) : !e2.done[j]) return j; } return -1; };
+      let bi = -1, dr = true; for (let i = 0; i < LAZY.length; i++) if (LAZY[i][0].kind === 'mob' && next(LAZY[i], true) >= 0 && (bi < 0 || LAZY[i][3] > LAZY[bi][3])) bi = i;
+      if (bi < 0){ dr = false; bi = 0; for (let i = 1; i < LAZY.length; i++) if (LAZY[i][3] > LAZY[bi][3]) bi = i; }
+      const it = LAZY[bi], f2 = next(it, dr); if (f2 < 0){ LAZY.splice(bi, 1); continue; }
+      if (dr) draftIn(it[0], it[1], f2); else frameIn(it[0], it[1], f2); }
+    // a slow machine (one big frame can take 100+ ms on a phone) waits longer before forcing the next one, so painting
+    // takes at most a little over half of the game's time while monsters wait (the game keeps answering taps)
+    const used = performance.now() - t0; if (LAZY.length) idle(step, {timeout:forced ? Math.min(200, Math.max(30, used * .8)) : 40}); };
+  idle(step, {timeout:40});
 }
+const lazyN = () => LAZY.length;
 /* (v343) the owner: the heroes (players, AI adventurers, townsfolk) read small beside their name plates — they are drawn 15%
    larger than the monsters' scale (monsters keep theirs) */
 const CHAR_K = 1.15;
@@ -2988,7 +3047,7 @@ function draw(g, sh, act, dir, t, x, y, o = {}){
   // (v305) on the game canvas every figure is drawn larger than the scenery, about its feet (render.js ACTOR)
   if (!o._as && typeof ACTOR !== 'undefined' && ACTOR.s !== 1 && g.canvas === ACTOR.cv){ const ks = ACTOR.s * (sh.kind === 'char' || (MOBS[sh.key] && MOBS[sh.key].human) ? CHAR_K : 1);   /* (v344) a monster in a human body stands on the heroes' scale too */ g.save(); g.translate(x, y); g.scale(ks, ks); g.translate(-x, -y); try { return draw(g, sh, act, dir, t, x, y, {...o, _as:1}); } finally { g.restore(); } }
   if (!sh.index[act]) act = 'idle';
-  let e = strip(sh, act, dir); const fs = sh.fs, K = sh.K, flip = sh.kind === 'mob' && dir > 4; let f = o.frame ?? frameAt(sh, act, t);
+  let e = strip(sh, act, dir); const fs = sh.fs, K = sh.K, flip = sh.kind === 'mob' && dir > 4; let f = o.frame ?? frameAt(sh, act, t); const f0 = f, e0 = e;
   // rasterise on demand, but only ~6 ms per display frame (v83: was 10, and a strip with no ready frame was always
   // drawn at once, so a crowd turning to a new direction stalled the frame). Over budget, show the nearest ready
   // frame: this strip's, else the same pose facing another way, else any ready pose of this sheet; the missing
@@ -2999,26 +3058,36 @@ function draw(g, sh, act, dir, t, x, y, o = {}){
   // (v97) monsters wait the same way ('soft'): a new pose or direction is painted in idle time while the nearest ready
   // one shows; only a monster with nothing painted yet is painted at once (within the per-frame budget below)
   const lazy = o.lazy ?? (sh.kind === 'mob' ? 'soft' : false);
-  if (!e.done[f] && lazy){ lazyQ(sh, e, f); const any = e.done.indexOf(1);
+  // (v369) a monster: its draft shows while the sharp frame waits; else the nearest ready frame BEFORE this one (a half-painted
+  // strip still moves); else any ready pose; with nothing at all, a draft is painted now (cheap) rather than the full frame
+  if (!e.done[f] && lazy === 'soft'){ lazyQ(sh, e, f);
+    if (!(e.dr && e.dr[f])){ let any = -1;
+      for (let k = 1; k < e.n; k++){ const j = (f - k + e.n) % e.n; if (ready(e, j)){ any = j; break; } }
+      if (any >= 0) f = any;
+      else { const first = c => { for (let j = 0; j < c.n; j++) if (ready(c, j)) return j; return -1; }; let alt = null;
+        for (const k in sh.cache){ const c = sh.cache[k]; if (c !== e && first(c) >= 0 && (!alt || c.act === act)){ alt = c; if (c.act === act) break; } }
+        if (alt){ e = alt; f = first(alt); } else draftIn(sh, e, f); } } }
+  else if (!e.done[f] && lazy){ lazyQ(sh, e, f); const any = e.done.indexOf(1);
     if (any >= 0) f = any;
     else { let alt = null; for (const k in sh.cache){ const c = sh.cache[k]; if (c.done.indexOf(1) >= 0 && (!alt || c.act === act)){ alt = c; if (c.act === act) break; } }
-      if (alt){ e = alt; f = alt.done.indexOf(1); } else if (lazy !== 'soft') return; } }
-  if (!e.done[f]){ const any = e.done.indexOf(1);
+      if (alt){ e = alt; f = alt.done.indexOf(1); } else return; } }
+  if (!ready(e, f)){ const any = e.done.indexOf(1);
     if (any >= 0 ? spent === 0 : spent < 6) frameIn(sh, e, f);   // (v89) a strip that can show something rasterises at most one frame per display frame
     else if (any >= 0) f = any;
     else { let alt = null; for (const k in sh.cache){ const c = sh.cache[k]; if (c.done.indexOf(1) >= 0 && (!alt || c.act === act)){ alt = c; if (c.act === act) break; } }
       if (alt){ e = alt; f = alt.done.indexOf(1); }
       else frameIn(sh, e, f); } }
-  const fr = e.fr[f], scale = g.getTransform ? g.getTransform().a : 1;
+  if (sh.kind === 'mob'){ STATS.mobDraws++; if (f !== f0 || e !== e0) STATS.stale++; else if (!e.done[f]) STATS.drafted++; }   // (v369) how often a monster shows a stand-in frame (tests, perf checks)
+  const fr = e.done[f] ? e.fr[f] : e.dr && e.dr[f], kk = fr && fr.k || K, scale = g.getTransform ? g.getTransform().a : 1;
   const sm = g.imageSmoothingEnabled, sq = g.imageSmoothingQuality;
   // sprites are rendered at the screen's density; only when zoomed out below it do we filter the downscale
   const smooth = GFX.smooth;
-  g.imageSmoothingEnabled = smooth || K > scale * 1.05; g.imageSmoothingQuality = 'high';
+  g.imageSmoothingEnabled = smooth || K > scale * 1.05 || kk !== K; g.imageSmoothingQuality = 'high';
   // crisp mode snaps to the sprite's own pixel grid; smooth mode lets it glide between pixels
   const dx = smooth ? x - sh.anchor[0] / K : Math.round((x - sh.anchor[0] / K) * K) / K, dy = smooth ? y - sh.anchor[1] / K : Math.round((y - sh.anchor[1] / K) * K) / K;
-  if (fr && fr.c){ const w = fr.c.width / K, l = dx + fr.x / K;
-    if (flip){ g.save(); g.translate(2 * x - l, 0); g.scale(-1, 1); g.drawImage(fr.c, 0, dy + fr.y / K, w, fr.c.height / K); g.restore(); }
-    else g.drawImage(fr.c, l, dy + fr.y / K, w, fr.c.height / K); }
+  if (fr && fr.c){ const w = fr.c.width / kk, l = dx + fr.x / kk;
+    if (flip){ g.save(); g.translate(2 * x - l, 0); g.scale(-1, 1); g.drawImage(fr.c, 0, dy + fr.y / kk, w, fr.c.height / kk); g.restore(); }
+    else g.drawImage(fr.c, l, dy + fr.y / kk, w, fr.c.height / kk); }
   const ws = e.ws && e.ws[f]; if (ws && WDRAWS.length < 200) WDRAWS.push({g, x, y, mt:sh.kind === 'mob' && g.getTransform ? g.getTransform() : null, segs:ws.map(([a, b]) => flip ? [2 * x - dx - a.x / K, dy + a.y / K, 2 * x - dx - b.x / K, dy + b.y / K] : [dx + a.x / K, dy + a.y / K, dx + b.x / K, dy + b.y / K])});
   const ss = e.ss && e.ss[f]; if (ss && SDRAWS.length < 200) SDRAWS.push({g, x, y, segs:ss.map(([a, b]) => [dx + a.x / K, dy + a.y / K, Math.max(2, Math.hypot(b.x - a.x, b.y - a.y) / K)])});
   if (o._as && sh.kind !== 'mob'){ const k = ACTOR.s * (sh.kind === 'char' ? CHAR_K : 1), fx = v => x + (v - x) * k, fy = v => y + (v - y) * k;   // (v305) a hero's blade and shield, for the glows drawn afterwards in plain map coordinates
@@ -3027,5 +3096,5 @@ function draw(g, sh, act, dir, t, x, y, o = {}){
   g.imageSmoothingEnabled = sm; g.imageSmoothingQuality = sq;
 }
 const prim = {ell, cap, frustum, line, dot, rotX, rotY, rotZ, add, mul, lerp3, nrm, ramp:rampOf};
-return {bpPlan, STATS, WDRAWS, SDRAWS, prim, prime, heroKey, lookKey, parseLookKey, HAIR_COLORS, IRIS_COLORS, HAIR_M, HAIR_F, GEAR_LOOK, buildAll, buildSheet, sheet, ensure, bossActs, BOSS_POSE, warm, tick, rebuild, renderFrame, draw, frameAt, dirFromVec, DIRS, DIR_TH, ACTIONS, MOB_ACTIONS, CHARS, CHAR_ACTIONS, MOBS, MATS, M, FS, ANCHOR_Y};
+return {bpPlan, lazyN, STATS, WDRAWS, SDRAWS, prim, prime, heroKey, lookKey, parseLookKey, HAIR_COLORS, IRIS_COLORS, HAIR_M, HAIR_F, GEAR_LOOK, buildAll, buildSheet, sheet, ensure, bossActs, BOSS_POSE, warm, tick, rebuild, renderFrame, draw, frameAt, dirFromVec, DIRS, DIR_TH, ACTIONS, MOB_ACTIONS, CHARS, CHAR_ACTIONS, MOBS, MATS, M, FS, ANCHOR_Y};
 })();
