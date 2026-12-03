@@ -360,8 +360,14 @@ const BEAST = (() => {
       for (let i = 0; i < nl; i++) for (const sd of [-1, 1]){ cx.gid = 1 + i * 2 + (sd > 0 ? 1 : 0); const z = (i - (nl - 1) / 2) * 4.5;
         const ph = kind === 'spider' ? ((i + (sd > 0 ? 1 : 0)) % 2) * Math.PI : i * 1.5 + (sd > 0 ? Math.PI : 0), sw = Math.sin(o.ph * 2 + ph) * (act === 'walk' ? 1.6 : .3);
         const sx = crab ? sw * .9 : 0, sz2 = crab ? sw * .25 : sw, lift = kind === 'spider' && act === 'walk' ? Math.max(0, Math.cos(o.ph * 2 + ph)) * 1.4 : 0;
-        const LL = s.legLen ?? 1, spd = (kind === 'spider' ? -hk * 2.6 : hk * 1.8) - dk * 3.4, hip = T([sd * 6, by / sz, z]), knee = T([sd * (6 + 6 * LL + spd) + sx, by / sz + (kind === 'spider' ? 6 + hk * 2.2 : 3 + hk * .6) * LL + lift, z * (LL > 1 ? 1 + (LL - 1) * .5 : 1) * (1 - (kind === 'spider' ? hk * .3 : 0)) + sz2]), foot = [knee[0] + sd * (3 + spd * .5) * sz * LL + sx - sd * dk * 2.5, .4 + lift * .6 + dk * 3.5, knee[2] + sz2];   // dead: the legs curl in
-        cap(cx, hip, knee, 1.2 * sz, 1 * sz, LG, {}); cap(cx, knee, foot, 1 * sz, .6, LG, {}); }
+        const LL = s.legLen ?? 1, spd = (kind === 'spider' ? -hk * 2.6 : hk * 1.8) - dk * 3.4, hip = T([sd * 6, by / sz, z]), fan = 1.3 + (LL - 1) * .5,
+          // (v368) a real arthropod leg (crab: merus, carpus-propodus, dactyl; spider: femur, tibia, tarsus): it rises out of the body
+          // to a knee held above the back, bends down to an ankle and ends in a pointed tip on the ground, the legs fanning fore and aft
+          knee = T([sd * (6 + 5.5 * LL + spd) + sx, by / sz + (kind === 'spider' ? 7.5 + hk * 2.2 : 5.5 + hk * .6) * LL + lift, z * (1 + (fan - 1) * .5) * (1 - (kind === 'spider' ? hk * .3 : 0)) + sz2]),
+          ankle = [knee[0] + sd * (3.6 + spd * .4) * sz * LL + sx * .5 - sd * dk * 2.5, (2.4 + lift * .6 + dk * 3) * sz, knee[2] + z * sz * (fan - 1) * .5 + sz2],
+          foot = [ankle[0] + sd * 1.1 * sz, .2 + lift * .4 + dk * 3.5, ankle[2] + z * sz * .08];   // dead: the legs curl in
+        cap(cx, hip, knee, 1.25 * sz, 1.05 * sz, LG, {}); ell(cx, knee, 1.3 * sz, 1.2 * sz, LG, {tex:nn => (nn[1] > .4 ? {dt:-1} : undefined)});
+        cap(cx, knee, ankle, 1.05 * sz, .75 * sz, LG, {tex:(nn, lo, q, t) => (t > .92 ? {dt:1} : undefined)}); cap(cx, ankle, foot, .7 * sz, .2, crab ? DKB : LG, {}); }
       if (kind === 'spider'){ cx.gid = 20; ell(cx, T([0, by / sz + 3, -9]), 9, 8, SH, {tex:nn => (Math.sin(nn[0] * 6) * Math.sin(nn[2] * 6) > .5 ? {m:AC, t:1} : undefined)}); }
       const shr = kind === 'shrimp';
       cx.gid = 21; ell(cx, T([0, by / sz, 0]), kind === 'spider' ? 6 : shr ? 6.2 : 9.5, kind === 'spider' ? 5 : shr ? 5 : 5.6, SH, {rz:kind === 'crab' ? 7 : shr ? 10 : 8, tex:nn => (shr && nn[2] < .4 && Math.sin(nn[2] * 11) > .75 ? {dt:1} : kind === 'beetle' && Math.abs(nn[0]) < .05 && nn[1] > 0 ? {m:SH, t:3} : nn[1] < -.4 ? {m:LG} : eyesTex(nn, o, EY, {glow:!!s.eyeGlow, sp:kind === 'spider' ? .25 : .3, y:.45, rx:.1, ry:.12, front:.3}))});
