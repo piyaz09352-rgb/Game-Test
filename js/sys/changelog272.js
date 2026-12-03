@@ -8,7 +8,7 @@
 if (typeof WN !== 'undefined'){ WN.ver = 'v370'; WN.items = [
   ['เปิดหน้าต่างเร็วขึ้นราว 2 เท่า (กระเป๋า อุปกรณ์ สกิล เควส ตั้งค่า แผนที่โลก สารานุกรม): เลิกให้เบราว์เซอร์คำนวณหน้าใหม่ซ้ำหลายสิบรอบตอนเปิด', 'Windows open about twice as fast (bag, equipment, skills, quests, settings, world map, wiki): the browser no longer lays the page out dozens of times while one opens'],
   ['ตอนเดินล่ามอน ภาพลื่นขึ้น: ปุ่มบนจอไม่ถูกจัดวางใหม่ทุกเฟรมเมื่อไม่มีอะไรเปลี่ยน · ป้ายใต้มินิแมพจัดที่ 4 ครั้งต่อวินาที · รูปหน้ามอนวาดตอนว่างเท่านั้น', 'Smoother in the field: the touch buttons are not placed again every frame when nothing changed · the chips under the minimap are placed 4× a second · monster portraits are drawn only in quiet moments'],
-  ['วงแหวนอุปกรณ์กลมทุกขนาดจอ (พีซีเคยรีเป็นวงรี) · ช่องรองเท้าและชื่อช่องไม่ล้นกรอบ · ไม่มีจุดวงกลมลอยมุมซ้ายบนแล้ว', 'The equipment ring is round on every screen (it was a wide oval on PCs) · the boots and slot names stay inside the frame · no stray rings at the top-left'],
+  ['วงแหวนอุปกรณ์กลมทุกขนาดจอ (พีซีเคยรีเป็นวงรี) · ช่องรองเท้าและชื่อช่องไม่ล้นกรอบ · ไม่มีจุดวงกลมลอยมุมซ้ายบนแล้ว · สายนินจา/ธนู/ปืน: กระสุนเป็นวงเล็กที่มุมขวาบนของวงแหวน (แตะเพื่อดู) วงแหวนจึงใหญ่เท่าสายอื่น', 'The equipment ring is round on every screen (it was a wide oval on PCs) · the boots and slot names stay inside the frame · no stray rings at the top-left · ninja/archer/gunner: the ammo is a small badge in the ring\'s top-right corner (tap to see it), so the ring is as big as for other classes'],
 ]; }
 
 /* (v292) the version stays on screen, in the title bar beside the realm's name, so anyone can see which build is

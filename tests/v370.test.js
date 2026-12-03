@@ -66,3 +66,38 @@ test('v370: the equipment ring is a circle with every slot inside its frame (PC 
     assert.deepStrictEqual(errors, [], 'no runtime errors');
   }
 });
+
+// (v370) the owner's ninja (Lv 300, every slot full, throwing stars): the ammo card under the ring squeezed it to an oval
+// cut at the bottom. The ammo is now a badge in the ring's corner: the ring stays square and large, the badge is inside
+// the frame and clear of every slot, and a tap on it shows what it is without taking the stars off.
+test('v370: a ninja with stars: the ammo badge sits in the ring corner, the ring stays big, a tap does not unload', { skip, timeout: 240000 }, async () => {
+  for (const [w, h, ctx] of [[1366, 768, {}], [844, 390, { deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]){
+    const { page, errors, close } = await openGame({ width: w, height: h, ctx });
+    try {
+      await enterWorld(page, 'Maprang', 'v370n' + w);
+      await page.evaluate(() => { for (const x of WIN_IDS) if (UIS.open[x]) closeWin(x);
+        S.job = 'kage'; S.lvl = 300; const best = sl => GEAR_LIST.filter(g => g[1] === sl).sort((a, b) => b[4] - a[4])[0];
+        for (const sl of ['head', 'armor', 'pants', 'shoes', 'acc', 'acc2']){ const g = best(sl === 'acc2' ? 'acc' : sl); if (g) S.gear[sl] = g[0]; }
+        S.gear.weapon = 'w_moonstar5'; S.gear.shield = null;
+        const am = Object.keys(ITEMS).find(k => ITEMS[k].kind === 'ammo' && ammoFits(k)); S.inv[am] = 500; S.gear.ammo = am; derive(); openWin('bag'); });
+      await page.waitForFunction(() => { const d = document.querySelector('#pane-equip .eqdoll2.e6'); if (!d) return false; const b = d.getBoundingClientRect(); return b.width > 100 && Math.abs(b.width - b.height) <= 3; }, null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => { const d = document.querySelector('#pane-equip .eqdoll2.e6'), D = d.getBoundingClientRect(), a = d.querySelector(':scope > .eqsl-ammo');
+        const A = a && a.getBoundingClientRect(), hit = [];
+        if (A) for (const s of d.querySelectorAll('.eqsl:not(.eqsl-ammo)')){ const b = s.getBoundingClientRect(); if (b.left < A.right && b.right > A.left && b.top < A.bottom && b.bottom > A.top) hit.push(s.className.split(' ')[1]); }
+        return {w:D.width, h:D.height, card:!!document.querySelector('#pane-equip > .eqammo'), badge:!!A, inside:!!A && A.left >= D.left && A.right <= D.right && A.top >= D.top && A.bottom <= D.bottom, hit,
+          frac:D.width / el('pane-equip').getBoundingClientRect().height, c:A && [A.x + A.width / 2, A.y + A.height / 2]}; });
+      assert.ok(Math.abs(r.w - r.h) <= 3, `${w}×${h}: the ring is square (${Math.round(r.w)}×${Math.round(r.h)})`);
+      assert.ok(!r.card && r.badge, `${w}×${h}: the ammo is a badge in the ring, not a card under it`);
+      assert.ok(r.inside && !r.hit.length, `${w}×${h}: the badge is inside the frame, clear of the slots ${JSON.stringify(r.hit)}`);
+      assert.ok(r.frac > .5, `${w}×${h}: the ring keeps over half the column's height (${r.frac.toFixed(2)})`);
+      await page.evaluate(() => { window._toasts = []; const _t = toast; toast = function(m){ window._toasts.push(String(m)); return _t.apply(this, arguments); }; });
+      if (ctx.hasTouch) await page.touchscreen.tap(r.c[0], r.c[1]); else await page.mouse.click(r.c[0], r.c[1]);
+      await page.waitForTimeout(300);
+      const after = await page.evaluate(() => [S.gear.ammo, window._toasts.join(' / ')]);
+      assert.ok(after[0], `${w}×${h}: a tap on the badge leaves the stars on`);
+      assert.ok(/ดาวกระจาย|star/i.test(after[1]), `${w}×${h}: the tap says what it is (${after[1]})`);
+    } finally { await close(); }
+    assert.deepStrictEqual(errors, [], 'no runtime errors');
+  }
+});
