@@ -27,18 +27,23 @@ const srOwnText = e => { for (const n of e.childNodes) if (n.nodeType === 3 && n
 function srCheck(root){
   if (!root || root.nodeType !== 1) return;
   const all = [root, ...root.querySelectorAll(SR_N)];   // item art (svg) is never recoloured: its insides are not even looked at
+  // (v370) each pass reads every element first and changes them after: a change in the middle of the reading made the
+  // browser work out the whole window's styles again for the next element (hundreds of times when a window opened)
+  const W = [];
   for (const e of all){ if (e.closest(SR_SKIP) || !e.offsetWidth) continue;   // pass 1: dark see-through boxes go light
     const cs = getComputedStyle(e), c = srOwnBg(cs); if (!c || /url\(/.test(cs.backgroundImage)) continue;
-    if (c[3] > .12 && srLum(c) < .2 && e.offsetHeight > 14 && !e.classList.contains('slt')) e.classList.add('slt'); }
+    if (c[3] > .12 && srLum(c) < .2 && e.offsetHeight > 14 && !e.classList.contains('slt')) W.push(e); }
+  for (const e of W) e.classList.add('slt'); W.length = 0;
   for (const e of all){ if (e.closest(SR_SKIP) || !e.offsetWidth || !srOwnText(e)) continue;   // pass 2: pale lettering goes dark
     const cs = getComputedStyle(e); let fg = srRGBA(cs.webkitTextFillColor && !/0\)$/.test(cs.webkitTextFillColor) ? cs.webkitTextFillColor : cs.color); if (!fg) continue;
     const bg = srBg(e); if (srLum(bg) < .45) continue; fg = srOver(fg, bg);
     const L1 = srLum(fg), L2 = srLum(bg), cr = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
     if (cr >= 4.5) continue;
     const [r, g, b] = fg, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-    if (mx - mn < 40 || cr < 2){ e.classList.add('sdk'); continue; }   // grey, white or nearly invisible: black ink
+    if (mx - mn < 40 || cr < 2){ W.push(() => e.classList.add('sdk')); continue; }   // grey, white or nearly invisible: black ink
     let k = 1, d = fg; while (k > .1){ k -= .07; d = [r * k, g * k, b * k, 1]; const L3 = srLum(d); if ((L2 + .05) / (L3 + .05) >= 5.2) break; }   // coloured: the same hue, darker
-    const c = `rgb(${d.slice(0, 3).map(Math.round).join(',')})`; e.style.setProperty('color', c, 'important'); e.style.setProperty('-webkit-text-fill-color', c, 'important'); }
+    const c = `rgb(${d.slice(0, 3).map(Math.round).join(',')})`; W.push(() => { e.style.setProperty('color', c, 'important'); e.style.setProperty('-webkit-text-fill-color', c, 'important'); }); }
+  for (const f of W) f();
 }
 /* cheap on purpose: windows and cards are queued and each one is checked at most every 1.5 s (the HUD changes every frame) */
 const SR = {q:new Set(), on:false, last:new WeakMap()};

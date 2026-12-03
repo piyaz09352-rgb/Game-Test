@@ -8,7 +8,8 @@ function phiLayout(){
 }
 setInterval(() => { try { phiLayout(); } catch (e) {} }, 400); window.addEventListener('resize', () => setTimeout(phiLayout, 50));
 /* (v238) every window except the full-screen equipment screen takes the golden shape (css/phi237.css .phiw) */
-function phiWins(){ for (const w of document.querySelectorAll('#ui > section.win')){ if (w.id === 'win-equip' || w.id === 'win-bag' || w.id === 'win-forge') continue; if (!w.classList.contains('phiw')) w.classList.add('phiw'); }
+function phiWins(shapeOnly){ for (const w of document.querySelectorAll('#ui > section.win')){ if (w.id === 'win-equip' || w.id === 'win-bag' || w.id === 'win-forge') continue; if (!w.classList.contains('phiw')) w.classList.add('phiw'); }
+  if (shapeOnly === true) return;   // (v370) opening a window: the shape only (the page zoom is read on the timer below)
   const ui = el('ui'); if (ui){ const z = parseFloat(getComputedStyle(ui).zoom) || 1; if (document.documentElement.style.getPropertyValue('--uiz') !== String(z)) document.documentElement.style.setProperty('--uiz', String(z)); } }
 setInterval(() => { try { phiWins(); } catch (e) {} }, 800); window.addEventListener('DOMContentLoaded', phiWins);
 /* (v239) the joystick = the attack button × φ as seen on screen: the joystick group and the button group each have
@@ -44,4 +45,4 @@ function phiDecide(id){
   if (PHI_WIDE.includes(id) || phiTooWide(w)){ w.classList.add('phiwide'); if (typeof fitWin === 'function') try { fitWin(id); } catch (e) {} }
 }
 if (typeof openWin === 'function'){ const _ow = openWin; openWin = function(id){ const r = _ow.apply(this, arguments);
-  try { phiWins(); phiDecide(id); } catch (e) {} setTimeout(() => { try { phiDecide(id); } catch (e) {} }, 350); return r; }; }
+  try { phiWins(true); phiDecide(id); } catch (e) {} setTimeout(() => { try { phiDecide(id); } catch (e) {} }, 350); return r; }; }

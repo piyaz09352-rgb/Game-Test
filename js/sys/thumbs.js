@@ -102,11 +102,15 @@ requestAnimationFrame(cthWork);
 function cthWarm(){
   if (typeof S === 'undefined' || !S || !S.look || typeof PAUSED !== 'undefined' && PAUSED) return setTimeout(cthWarm, 3000);
   const ids = [...(typeof WINGS !== 'undefined' ? Object.keys(WINGS) : []), ...(typeof XCOS !== 'undefined' ? Object.keys(XCOS) : []), ...(typeof COSTUME !== 'undefined' ? Object.keys(COSTUME) : [])];
-  // one picture every 0.15 s, so no frame ever waits long (the game draws every frame, so the browser seldom has idle time to offer)
-  let i = 0; const step = () => { let n = 0; while (i < ids.length && n < 1){ const id = ids[i++], key = cthKey(id); if (!key || CTH.cache.has(key)) continue;
-      const url = cthRender(id); CTH.cache.set(key, url || ''); if (url) cthSave(); n++; }
-    if (i < ids.length) setTimeout(step, 150); };
-  step();
+  // (v370) one picture at a time, only in the browser's spare time between frames and only while nothing is going on
+  // (no fight, no Auto, no window being dragged): a picture costs 5–20 ms on a phone, and drawing one every 0.15 s
+  // through the first minutes of play made the game stutter all through them. The wardrobe still draws what it shows
+  // at once when it is opened (cthWork).
+  const calm = () => !(typeof BOT !== 'undefined' && BOT.on) && !(typeof mobs !== 'undefined' && mobs.some(m => !m.dead && m.aggro && Math.hypot(m.x - P.x, m.y - P.y) < 400)) && !(typeof PAUSED !== 'undefined' && PAUSED);
+  let i = 0; const step = dl => { if (calm() && (!dl || dl.timeRemaining() > 10)){ let n = 0; while (i < ids.length && n < 1){ const id = ids[i++], key = cthKey(id); if (!key || CTH.cache.has(key)) continue;
+      const url = cthRender(id); CTH.cache.set(key, url || ''); if (url) cthSave(); n++; } }
+    if (i < ids.length) setTimeout(() => window.requestIdleCallback ? requestIdleCallback(step, {timeout:4000}) : step(null), 400); };
+  step(null);
 }
 setTimeout(cthWarm, 6000);
 /* while a picture is still being drawn: the piece's own colours with a passing shine, never an empty box */

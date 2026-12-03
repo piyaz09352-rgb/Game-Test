@@ -32,8 +32,20 @@
         const hit2 = C3.left < M.left - 110 || [...document.querySelectorAll('#ui .mo')].some(b => { if (!b.offsetWidth) return false; const B = brect(b); return B.left < C3.right && B.right > C3.left && B.top < C3.bottom && B.bottom > C3.top; });
         if (hit2) return _h6c.apply(this, arguments); } }
     return r; };
+  // (v370) the search above writes the chips to a place, measures, and tries the next place: up to five page layouts in a
+  // row, every time the touch buttons were placed (several times a second). Nothing it measures changed? Then the answer
+  // is the one it found last time: put the chips there with no measuring at all
+  { const _c = h6Chips, C = {key:''}, P = ['top', 'right', 'left', 'transform'];
+    h6Chips = function(){ const ui = el('ui'), ch = el('chips'), mc = el('mapCard');
+      if (!ui || !ch || !mc || !ch.offsetWidth || !ui.classList.contains('moba') || !ui.classList.contains('h6') || (typeof h6Hand === 'function' && h6Hand())){ C.key = ''; return _c.apply(this, arguments); }
+      const R = e => { const b = brect(e); return Math.round(b.left) + ',' + Math.round(b.top) + ',' + Math.round(b.width) + ',' + Math.round(b.height); };
+      const key = [R(ui), R(mc), ch.offsetWidth, ch.offsetHeight, ...[...document.querySelectorAll('#ui .mo')].map(b => b.offsetWidth ? R(b) : '-')].join('|');
+      if (key === C.key){ for (const p of P) if (ch.style[p] !== C[p]) ch.style[p] = C[p]; return; }
+      const r = _c.apply(this, arguments); C.key = key; for (const p of P) C[p] = ch.style[p]; return r; }; }
   if (typeof h6Layout === 'function'){ const _l = h6Layout; h6Layout = function(){ const r = _l.apply(this, arguments); try { place(); } catch (e) {} return r; }; }
-  EV.on('tick', () => { try { place(); } catch (e) {} }); }
+  // (v370) four times a second, not every frame: reading the card's width after the HUD wrote its numbers made the
+  // browser lay the whole page out again in every frame (6 ms a frame on a slow phone); a change still shows within 0.25 s
+  { let t = 0; EV.on('tick', dt => { if ((t -= dt) > 0) return; t = .25; try { place(); } catch (e) {} }); } }
 
 /* (v343) the owner: «the joystick button disappears». The stick only shows in joystick mode, and «Auto» picked it from
    the browser's own guess (pointer: coarse) — a phone that reports a fine pointer (a stylus, some Android browsers, a

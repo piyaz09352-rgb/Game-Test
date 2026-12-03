@@ -18,7 +18,7 @@
   }
 }
 const invId = id => id === 'bag' ? 'equip' : id;
-{ const _o = openWin; openWin = function(id, ...a){ id = invId(id); const r = _o.call(this, id, ...a); if (id === 'equip'){ if (typeof renderBag === 'function') renderBag(); requestAnimationFrame(invFit); } return r; }; }
+{ const _o = openWin; openWin = function(id, ...a){ id = invId(id); const r = _o.call(this, id, ...a); if (id === 'equip'){ if (typeof renderBag === 'function') renderBag(); requestAnimationFrame(() => { try { if (typeof eqSquare === 'function') eqSquare(); } catch (e) {} invFit(); }); }   /* (v370) the ring is squared once the window shows (while hidden it measured 0 and stayed a wide oval) */ return r; }; }
 { const _c = closeWin; closeWin = function(id, ...a){ return _c.call(this, invId(id), ...a); }; }
 { const _t = toggleWin; toggleWin = function(id, ...a){ return _t.call(this, invId(id), ...a); }; }
 { const _s = syncMenu; syncMenu = function(){ _s.apply(this, arguments); const b = document.querySelector('.mb[data-win="bag"]'); if (b) b.setAttribute('aria-pressed', UIS.open.equip ? 'true' : 'false'); }; }
@@ -29,8 +29,8 @@ function invFit(){
   const kids = [...pe.children]; kids.forEach(c => { c.style.zoom = ''; });
   const side = getComputedStyle(document.querySelector('.invcombo')).gridTemplateColumns.split(' ').length > 1;
   if (!side || w.classList.contains('cosmode') || !pe.clientHeight) return;
-  const z = Math.max(.7, Math.min(1, (pe.clientHeight - 4) / pe.scrollHeight));
-  if (z < 1) kids.forEach(c => { c.style.zoom = z.toFixed(3); });
+  const z = Math.max(.7, Math.min(1, Math.floor((pe.clientHeight - 8) / pe.scrollHeight * 1000) / 1000));   /* (v370) rounded down: toFixed(3) could round up and leave the column 2 px too tall (a scroll bar), now that the ring keeps its size */
+  if (z < 1) kids.forEach(c => { c.style.zoom = String(z); });
 }
 addEventListener('resize', () => setTimeout(invFit, 150));
 /* the wardrobe tab uses the whole window; the gear tab shows the bag beside the doll */
@@ -39,7 +39,9 @@ addEventListener('resize', () => setTimeout(invFit, 150));
   renderEquip = function(){
     const out = _re.apply(this, arguments), w = el('win-equip');
     if (w) w.classList.toggle('cosmode', typeof EQ !== 'undefined' && EQ.tab === 'cos');
-    invFit(); return out;
+    // (v370) while the window is being opened, fitted in the next frame (openWin already asks for that) rather than
+    // measured half-built; a redraw of an open window still fits at once (no frame at the wrong size)
+    if (UIS.open.equip) invFit(); return out;
   };
 }
 {

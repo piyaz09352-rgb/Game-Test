@@ -95,13 +95,28 @@ function lifeIdle(m){
    ring of water at the foot; on the deer, hooves. Large monsters kick up dust as they walk. */
 const LIFE_STEP = {last:-1, gk:'grass', gT:-9, fx:[]};
 const LIFE_SNOW = ['frozenlake', 'icecave', 'glacier', 'frostcitadel'], LIFE_SAND = ['desert', 'canyon', 'beach', 'dryplain', 'isle'], LIFE_STONE = ['cave', 'lavafield', 'crater', 'kailash', 'templeruins', 'khmer'];
+/* (v370) the ground's colour under a foot, from a small copy of the map's ground taken once per map (one sample every
+   8 px). Reading the big ground canvas itself (getImageData) three or four times a second made the browser wait for
+   the graphics chip each time — a hitch on phones, and Chrome may then move the whole 16-million-pixel ground off the
+   graphics chip. */
+const LIFE_GPX = {key:'', d:null, w:0, h:0, k:8};
+function lifeGroundPx(x, y){
+  const key = MAP_ID + '|' + terr.width + 'x' + terr.height + '|' + (LIFE_GPX.n || 0);
+  if (LIFE_GPX.key !== key){
+    LIFE_GPX.key = key; const k = LIFE_GPX.k, w = Math.max(1, Math.ceil(terr.width / k)), h = Math.max(1, Math.ceil(terr.height / k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false;
+    g.drawImage(terr, 0, 0, w * k, h * k, 0, 0, w, h); LIFE_GPX.d = g.getImageData(0, 0, w, h).data; LIFE_GPX.w = w; LIFE_GPX.h = h; }
+  const d = LIFE_GPX.d; if (!d) return null;
+  const i = (Math.min(LIFE_GPX.h - 1, Math.max(0, Math.floor(y * TS / LIFE_GPX.k))) * LIFE_GPX.w + Math.min(LIFE_GPX.w - 1, Math.max(0, Math.floor(x * TS / LIFE_GPX.k)))) * 4;
+  return [d[i], d[i + 1], d[i + 2]]; }
+if (typeof repaintMap === 'function'){ const _rp = repaintMap; repaintMap = function(){ const r = _rp.apply(this, arguments); LIFE_GPX.n = (LIFE_GPX.n || 0) + 1; setTimeout(() => { try { lifeGroundPx(0, 0); } catch (e) {} }, 400); return r; }; }   // taken a moment after the new ground is shown, not inside the map change itself
 function lifeGround(x, y){
   const bi = MAP_ID && MAPS[MAP_ID] && MAPS[MAP_ID].biome;
   if (bi === 'badan') return 'sand';   // the sea floor: you walk on sand under the water
   if (bi === 'tavatimsa' || bi === 'meru') return 'stone';   // heaven's courts are paved
   if (typeof waterAt === 'function' && waterAt(x, y)) return 'water';
   let r = 120, g = 160, b = 90;
-  try { const c = terr.getContext('2d', {willReadFrequently:true}), d = c.getImageData(Math.max(0, Math.round(x * TS)), Math.max(0, Math.round(y * TS)), 1, 1).data; r = d[0]; g = d[1]; b = d[2]; } catch (e) {}
+  try { const d = lifeGroundPx(x, y); if (d){ r = d[0]; g = d[1]; b = d[2]; } } catch (e) {}
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx - mn, lum = (r + g + b) / 3;
   if (lum > 200 && sat < 40) return 'snow';
   if (LIFE_SNOW.includes(bi) && lum > 150) return 'snow';

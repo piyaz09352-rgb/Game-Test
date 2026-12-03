@@ -52,12 +52,16 @@ if (typeof skFitOne === 'function'){
 }
 
 /* ---------- the bag: the info strip floats ---------- */
-function bagSteady(){
+function bagSteady(h){
   const info = document.getElementById('bagInfo'), grid = document.getElementById('bagGrid'); if (!info || !grid) return;
-  const h = info.offsetHeight; grid.style.paddingBottom = h ? (h + 6) + 'px' : '';
+  if (h === undefined) h = info.offsetHeight; const v = h ? (Math.round(h) + 6) + 'px' : ''; if (grid.style.paddingBottom !== v) grid.style.paddingBottom = v;
 }
+/* (v370) the strip's height is watched (told after the browser's own layout) instead of measured right after every
+   redraw of the bag, which made the browser lay the half-drawn bag out twice per redraw */
+const BAGRO = {el:null, ro:typeof ResizeObserver === 'function' ? new ResizeObserver(es => { for (const e of es) try { bagSteady(e.target.isConnected ? e.target.offsetHeight : 0); } catch (x) {} }) : null};
 for (const fn of ['bagDraw', 'bagInfo']) if (typeof window[fn] === 'function'){ const _f = window[fn];
-  window[fn] = function(){ const r = _f.apply(this, arguments); try { bagSteady(); } catch (e) {} return r; }; }
+  window[fn] = function(){ const r = _f.apply(this, arguments); try { const info = document.getElementById('bagInfo');
+      if (BAGRO.ro && info){ if (BAGRO.el !== info){ if (BAGRO.el) BAGRO.ro.unobserve(BAGRO.el); BAGRO.el = info; BAGRO.ro.observe(info); } } else bagSteady(); } catch (e) {} return r; }; }
 
 { const st = document.createElement('style'); st.textContent = `
 html body #ui.ui #pane-bag .bagmain{position:relative !important}
