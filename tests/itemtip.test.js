@@ -5,7 +5,7 @@
 const test = require('node:test'), assert = require('node:assert');
 const { chromium, openGame, enterWorld } = require('./browser');
 const skip = !chromium && 'playwright not installed (run npm install)';
-const tip = async page => { await page.waitForTimeout(400); return page.evaluate(() => ({ shown: !el('itTip').hidden, id: ITIP.id, cols: document.querySelectorAll('#itTip .it-col').length, cmp: !!document.querySelector('#itTip .it-cmp .cmp') })); };
+const tip = async page => { await page.waitForTimeout(400); return page.evaluate(() => ({ shown: !!el('itTip') && !el('itTip').hidden, id: ITIP.id, cols: document.querySelectorAll('#itTip .it-col').length, cmp: !!document.querySelector('#itTip .it-cmp .cmp') })); };
 
 test('mouse: bag gear, a potion, a drop on the ground', { skip, timeout: 180000 }, async () => {
   const { page, errors, close } = await openGame();
@@ -27,7 +27,9 @@ test('mouse: bag gear, a potion, a drop on the ground', { skip, timeout: 180000 
     await page.waitForTimeout(300);
     const pt = await page.evaluate(() => { const r = brect(cv), l = LOOT[0]; return { x: r.left + (l.x - cam.x) / VW * r.width, y: r.top + (l.y - cam.y) / VH * r.height }; });
     await page.mouse.move(pt.x - 40, pt.y - 40); await page.mouse.move(pt.x, pt.y);
-    const s = await page.evaluate(() => ({ shown: !el('itTip').hidden, id: ITIP.id, walking: !!P.loot }));
+    // (v368) a busy machine draws the drop's card a few frames late: wait for it instead of reading at once
+    await page.waitForFunction(() => { const t = document.getElementById('itTip'); return t && !t.hidden && ITIP.id === 'redpot'; }, null, { timeout: 6000 }).catch(() => {});
+    const s = await page.evaluate(() => { const t = document.getElementById('itTip'); return { shown: !!t && !t.hidden, id: ITIP.id, walking: !!P.loot }; });
     assert.deepStrictEqual(s, { shown: true, id: 'redpot', walking: false }, 'a drop shows its card; pointing does not pick it up');
   } finally { await close(); }
   assert.deepStrictEqual(errors, [], 'no runtime errors');

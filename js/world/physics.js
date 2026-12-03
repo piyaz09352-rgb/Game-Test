@@ -2,13 +2,18 @@
 'use strict';
 
 function pushOut(e, r){
+  let hit = false;
   for (const o of obstacles){
     const dx = e.x - o.x, dy = e.y - o.y, m = o.r + r;
     if (dx >= m || dx <= -m || dy >= m || dy <= -m) continue;   // (v83) cheap reject: most obstacles are far away
     const d = Math.hypot(dx, dy);
-    if (d < m && d > 0.01){ e.x = o.x + dx / d * m; e.y = o.y + dy / d * m; }
+    if (d < m && d > 0.01){ e.x = o.x + dx / d * m; e.y = o.y + dy / d * m; hit = true; }
   }
   e.x = clamp(e.x, 20, W - 20); e.y = clamp(e.y, 30, H - 20);
+  // (v368) a late frame is one long step, and a long step can slip between the stones of a pond's rim into a hole inside
+  // it: pushed out of one stone into the next, the hero (Auto walking for good) stood there wedged. Still inside after the
+  // push → step out to the nearest open ground
+  if (hit && !walkable(e.x, e.y, r - 1.5)){ const [gx, gy] = navCell(e.x, e.y), f = navFree(gx, gy); if (f){ e.x = (f[0] + .5) * NAV.c; e.y = (f[1] + .5) * NAV.c; if (e.nav) e.nav = null; } }
 }
 function moveTo(e, x, y, spd, dt){
   const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy);
@@ -108,6 +113,22 @@ function findPath(sx, sy, tx, ty){
   return out;
 }
 /* move e toward (x,y) around obstacles. Returns true on arrival; e.navFail is set when no way exists. */
+/* (v368) a hero in a nook with no way out: between the stones of the pond's rim in Aren a free pocket is closed off from the
+   rest of the town (a late frame's long step carries the hero in). No path leads out, so Auto, sent to Auntie Buakham for
+   potions, stood there for good (tests/storyboss349 on a busy machine; reproduced at 1290,865). Flood the grid from the goal
+   and hop to the nearest cell joined to it, a few cells away at most; null when there is none or the hero is not boxed in */
+function navHop(e, tx, ty, maxR = 6){
+  const gr = navGrid(), {c, cols, rows} = NAV, t = navFree(...navCell(tx, ty)); if (!t) return null;
+  const seen = new Uint8Array(gr.length), q = [t[1] * cols + t[0]]; seen[q[0]] = 1;
+  for (let k = 0; k < q.length; k++){ const i = q[k], gx = i % cols, gy = (i / cols) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const x = gx + dx, y = gy + dy; if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
+      const j = y * cols + x; if (!seen[j] && !gr[j]){ seen[j] = 1; q.push(j); } } }
+  const [hx, hy] = navCell(e.x, e.y); if (seen[hy * cols + hx]) return null;   // already joined: not boxed in
+  for (let r = 1; r <= maxR; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++){
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = hx + dx, y = hy + dy;
+    if (x > 0 && y > 0 && x < cols - 1 && y < rows - 1 && seen[y * cols + x]) return [(x + .5) * c, (y + .5) * c]; }
+  return null;
+}
 function navTo(e, x, y, spd, dt, stop = 2){
   const nv = e.nav || (e.nav = {gx:null, gy:null, path:null, rep:0, sx:e.x, sy:e.y, st:0});
   if (Math.hypot(x - e.x, y - e.y) <= stop){ nv.path = null; nv.gx = null; return true; }
@@ -116,6 +137,7 @@ function navTo(e, x, y, spd, dt, stop = 2){
   if (lineClear(e.x, e.y, x, y)){ nv.path = null; nv.gx = x; nv.gy = y; e.navFail = false; }
   else if (!nv.path || (goalMoved && nv.rep <= 0)){
     nv.path = findPath(e.x, e.y, x, y); nv.gx = x; nv.gy = y; nv.rep = .4;
+    if (!nv.path){ const h = navHop(e, x, y); if (h){ e.x = h[0]; e.y = h[1]; nv.path = findPath(e.x, e.y, x, y); } }   // (v368) see navHop
     e.navFail = !nv.path; if (!nv.path) return false;
   }
   let wx = x, wy = y;
@@ -128,7 +150,9 @@ function navTo(e, x, y, spd, dt, stop = 2){
   // stuck: barely moved for 0.7 s → plan again; after a few tries the caller gets navFail
   nv.st += dt;
   if (nv.st > .7){
-    if (Math.hypot(e.x - nv.sx, e.y - nv.sy) < spd * .7 * .2){ nv.path = findPath(e.x, e.y, x, y); nv.rep = .4; nv.stuck = (nv.stuck || 0) + 1; if (!nv.path || nv.stuck > 3){ e.navFail = true; nv.stuck = 0; } }
+    if (Math.hypot(e.x - nv.sx, e.y - nv.sy) < spd * .7 * .2){
+      { const h = navHop(e, x, y); if (h){ e.x = h[0]; e.y = h[1]; } }   // (v368) wedged in a nook: hop out first (navHop)
+      nv.path = findPath(e.x, e.y, x, y); nv.rep = .4; nv.stuck = (nv.stuck || 0) + 1; if (!nv.path || nv.stuck > 3){ e.navFail = true; nv.stuck = 0; } }
     else nv.stuck = 0;
     nv.st = 0; nv.sx = e.x; nv.sy = e.y;
   }

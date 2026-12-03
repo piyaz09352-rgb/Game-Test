@@ -1141,39 +1141,7 @@ function humanPose(act, f, n, weapon, wk = {}){
   return P;
 }
 
-/* ช้างศึก: the Warlord's war elephant with a gold-and-lacquer saddle cloth, tusks and a swinging trunk */
-function drawElephant(cx, R){
-  const ph = R.ph, mv = R.moving, B = R.bob, K = 1.32;
-  const E = (c, rx, ry, m, o = {}) => ell(cx, mul(c, K), rx * K, ry * K, m, o.rz ? {...o, rz:o.rz * K} : o);
-  const C = (a, b, r0, r1, m, o = {}) => cap(cx, mul(a, K), mul(b, K), r0 * K, r1 * K, m, o);
-  let gid = 200; const G = () => (cx.gid = gid++);
-  const skin = n => (Math.sin(n[0] * 17 + n[1] * 5) > .86 ? {dt:1} : undefined);
-  for (const [s, z, off] of [[-1, 6.5, 0], [1, 6.5, Math.PI], [-1, -6.5, Math.PI], [1, -6.5, 0]]){
-    G(); const sw = mv ? Math.sin(ph + off) * .32 : 0, lift = mv ? Math.max(0, Math.cos(ph + off)) * 1.4 : 0;
-    // (v367, the owner: «ข้อต่อเข่าไม่มี») a jointed leg: the hind knee bends forward with the shin slanting back to the heel,
-    // the fore leg's wrist juts a little forward; a knee knob with creases, a round heel pad and toenails
-    const top = [s * 4, 12 + B, z], fore = z > 0, kz = (fore ? .7 : 1.6) + Math.abs(sw) * 2, knee = add(top, rotX([0, -6.4 + lift * .5, kz], -sw)), foot = add(knee, rotX([0, -5.2 + lift * .5, -kz * (fore ? .55 : .9)], -sw));
-    C(top, knee, 3.5, 2.6, M.elephant, {tex:skin}); G(); E(knee, 2.9, 2.7, M.elephant, {tex:n => (n[2] > .2 && Math.abs(Math.sin(n[1] * 8)) < .25 ? {dt:1} : undefined)});
-    G(); C(knee, foot, 2.55, 2.9, M.elephant, {tex:(n, lo, q, t) => (t > .9 ? {m:M.cloth, t:1} : undefined)});
-    for (const tx of [-1, 0, 1]) E(add(foot, [tx * 1.1, .2, 2.2]), .5, .42, M.white || M.tusk);
-  }
-  G(); E([0, 15.5 + B, -1], 9.4, 8.2, M.elephant, {tex:skin});
-  G(); E([0, 21.8 + B, -1], 8.4, 3.2, M.red, {rz:2.8, tex:n => (Math.abs(n[0]) > .78 || Math.abs(n[2]) > .82 ? {m:M.gold} : Math.sin(n[0] * 12) * Math.sin(n[2] * 12) > .6 ? {m:M.gold, t:2} : undefined)});
-  for (const s of [-1, 1]){ G(); E([s * 8.6, 16.5 + B, -1], 1.2, 6, M.red, {tex:(n, lo) => (lo[1] < -4 * K ? {m:M.gold} : undefined)}); }
-  const hb = mv ? Math.sin(ph * 2) * .5 : Math.sin(ph) * .25, hd = [0, 20 + B + hb, 10];
-  G(); E(hd, 6.4, 6.6, M.elephant, {tex:n => {
-    if (n[2] < 0) return skin(n);
-    for (const sx of [-1, 1]){ const ex = n[0] - sx * .55, ey = n[1] - .18; if ((ex / .12) ** 2 + (ey / .16) ** 2 < 1) return {m:M.slimeE, t:ey > .04 ? 0 : 1}; }
-    if (n[1] > .55) return {m:M.gold};
-  }});
-  for (const s of [-1, 1]){ G(); E(add(hd, [s * 6.8, .5, -2.4]), 1.4, 5.6, M.elephant, {rz:4.4, tex:n => (n[2] * s > .3 ? {m:M.furPink, t:2} : undefined)}); }
-  // trunk: a curling chain that sways
-  G(); let p0 = add(hd, [0, -1.5, 4.8]);
-  for (let i = 1; i <= 7; i++){ const k = i / 7, p1 = add(add(hd, [Math.sin(ph + k * 2) * (mv ? 1.4 : .6) * k, -1.5 - k * 9 + k * k * 4, 5.2 + k * 2.4 + k * k * 1.6]), [0, 0, 0]); C(p0, p1, 2.2 - k * 1.1, 2.1 - k * 1.1, M.elephant, {tex:(n, lo, q, t) => (Math.sin((k + t / 7) * 40) > .5 ? {dt:1} : undefined)}); p0 = p1; }
-  for (const s of [-1, 1]){ G(); C(add(hd, [s * 2.4, -3.4, 4.4]), add(hd, [s * 3, -7.5, 9]), .9, .4, M.tusk, {}); }
-  G(); E(add(hd, [0, 6.2, -1]), 2.2, 1.4, M.gold);
-  return mul(add(hd, [0, 2, 4]), K);
-}
+/* (v368) the Warlord's war elephant mount was retired with the other mounts in v286 (only the Golden Deer is ridden): its model is gone */
 /* (v280) robot mounts from the coin shop, built like the deer so the rider sits astride and the whole thing is pixel art
    in the hero's own sprite: a mech steed, a mecha tiger, a two-legged walker and an iron dragon */
 function drawRoboMount(cx, R){
@@ -1275,22 +1243,24 @@ function drawRoboMount(cx, R){
   return null;
 }
 function drawMount(cx, R){
-  if (R.elephant) return drawElephant(cx, R);
   if (R.robo) return drawRoboMount(cx, R);
   const ph = R.ph, mv = R.moving, B = R.bob, K = 1.32;
   const E = (c, rx, ry, m, o = {}) => ell(cx, mul(c, K), rx * K, ry * K, m, o.rz ? {...o, rz:o.rz * K} : o);
   const C = (a, b, r0, r1, m, o = {}) => cap(cx, mul(a, K), mul(b, K), r0 * K, r1 * K, m, o);
   let gid = 200; const G = () => (cx.gid = gid++);
-  const legs = [[-1, 6.5, 0], [1, 6.5, Math.PI], [-1, -7, Math.PI], [1, -7, 0]];
+  const legs = [[-1, 6.5, 0], [1, 6.5, Math.PI], [-1, -7, Math.PI], [1, -7, 0]], coat0 = n => (n[1] < -.3 && n[2] < 0 ? {m:M.cream, t:1} : undefined);
   for (const [s, z, off] of legs){
     G();
     const sw = mv ? Math.sin(ph + off) * .55 : 0, lift = mv ? Math.max(0, Math.cos(ph + off)) * 2.2 : 0;
-    const top = [s * 2.8, 13.5 + B, z];
-    const knee = add(top, rotX([0, -6.4, 0], -(sw * 1.1 + (z < 0 ? -.25 : .1))));
-    const hoof = add(knee, rotX([0, -6.6, 0], -(sw * .5 + (z < 0 ? .35 : -.05) - lift * .12)));
-    hoof[1] = Math.max(hoof[1], .4 + lift * .5);
-    C(top, knee, 2.2, 1.4, M.deer); C(knee, hoof, 1.3, 1.0, M.deer);
-    G(); E(add(hoof, [0, .2, .3]), 1.4, 1.1, M.lanternWood);
+    // (v368) a deer's leg as it is: a muscled upper leg under the body, a jointed knee (fore) or a hock that points back (hind),
+    // a thin cannon bone, the fetlock and a small cloven hoof
+    const top = [s * 2.8, 13.5 + B, z], fore = z > 0;
+    const knee = add(top, rotX(fore ? [0, -5.6, .5] : [0, -5.4, -2.2], -(sw * 1.1 + (fore ? .05 : -.15))));
+    const fet = add(knee, rotX(fore ? [0, -5.4, -.3] : [0, -5.6, .9], -(sw * .5 + (fore ? -.05 : .2) - lift * .14)));
+    const hoof = add(fet, rotX([0, -1.2, .7], -sw * .3));
+    if (hoof[1] < .4 + lift * .5){ const up = .4 + lift * .5 - hoof[1]; fet[1] += up; hoof[1] += up; }
+    C(top, knee, 2.4, 1.25, M.deer, {tex:coat0}); E(knee, 1.35, 1.3, M.deer); C(knee, fet, 1.05, .8, M.deer); E(fet, .95, .9, M.deer); C(fet, hoof, .85, .8, M.deer);
+    G(); E(add(hoof, [0, .1, .3]), 1.25, 1, M.lanternWood);
   }
   const coat = n => (n[1] < -.45 ? {m:M.cream} : Math.sin(n[0] * 13 + 1) * Math.sin(n[2] * 11) > .72 && n[1] > -.2 ? {m:M.cream, t:1} : undefined);
   G(); E([0, 15.6 + B, -6.6], 6.1, 5.8, M.deer, {tex:coat});
@@ -1316,7 +1286,7 @@ function drawHuman(cx, cfg, P){
   const B = P.bob, sitK = P.sit, ride = P.ride;
   const hipY = 9.5 + B, fwdLean = P.lean, tw = P.twist || 0;
   let mouth = null;
-  if (ride){ ride.elephant = cfg.mount === 'elephant'; ride.robo = /^robo/.test(cfg.mount || '') ? cfg.mount : null; mouth = drawMount(cx, ride); }
+  if (ride){ ride.robo = /^robo/.test(cfg.mount || '') ? cfg.mount : null; mouth = drawMount(cx, ride); }
   if (P.fall){ const a = P.fall; cx.pre = p => { const q = rotX(p, a); return [q[0], Math.max(q[1], .6), q[2]]; }; }
   if (P.spin && !P.fall && !P.roll){ const a = P.spin, hx = P.hipX || 0; cx.pre = p => { const q = rotY([p[0] - hx, p[1], p[2]], a); return [q[0] + hx, q[1], q[2]]; }; }
   if (P.roll){ const a = P.roll, py = 8; cx.pre = p => { const q = rotX([p[0], p[1] - py, p[2]], a); return [q[0], Math.max(q[1] + py, .3), q[2]]; }; }
@@ -2429,7 +2399,7 @@ const CHARS = {
     weapon:'bow', aura:'auraGreen', quiver:true, pouch:true, ponytail:true, jag:.18, bangF:12, strands:10, spikes:16, spikeLen:5, bangs:true, paintBangs:BANG_SWEEP, crown:4,
     topTex:n => (n[1] > .4 ? {m:M.teal} : n[2] > .5 && Math.abs(n[0]) < .04 && n[1] > -.4 ? {m:M.leather} : undefined)},
   // ขุนศึก: black-and-gold armoured coat, steel pauldrons, crimson cape, no helmet
-  warlord:{name:'ขุนศึก', en:'Warlord', paint:true, mount:'elephant', hair:'hairBlack', iris:'irisBr', top:'charcoal', sleeve:'charcoal', forearm:'steel', armband:'gold', handWrap:'charcoal', pants:'charcoal', boots:'steel', bootCuff:'gold', belt:'gold', pauldron:'steel',
+  warlord:{name:'ขุนศึก', en:'Warlord', paint:true, hair:'hairBlack', iris:'irisBr', top:'charcoal', sleeve:'charcoal', forearm:'steel', armband:'gold', handWrap:'charcoal', pants:'charcoal', boots:'steel', bootCuff:'gold', belt:'gold', pauldron:'steel',
     weapon:'sword', aura:'auraGold', cape:'scarlet', capeTex:'gold', jag:.26, bangF:14, strands:11, spikes:24, spikeLen:6.6, bangs:true, paintBangs:BANG_SHARP, crown:6, lockLines:12,
     topTex:n => (n[2] > .3 && Math.abs(n[0]) < .5 && n[1] > -.4 && n[1] < .48 ? (Math.abs(n[0]) < .05 || Math.abs(n[1] - .05) < .04 ? {m:M.gold} : {m:M.steel}) : n[1] > .48 ? {m:M.gold} : undefined)},
   // มหาโหรา: white tech long coat with gold lines, navy inner, star pendant

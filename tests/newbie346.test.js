@@ -27,7 +27,9 @@ test('a brand-new hero: full HP, a beatable arrow target, no alpha beside them, 
       for (const l of LOOT.splice(0)) {}
       { const m = spawnMob('dewblob', P.x + 30, P.y, {zone:MAPZ}); m.def = {...m.def, drops:[]}; applyDamage(m, {dmg:1e7, crit:false}); await new Promise(r => setTimeout(r, 400)); out.lootAfterKill = !!nearestLoot(500); out.stepNow = S.tut.i; }
       // fight what the arrow shows for 45 s
-      let t = 0; while (t < 45 && !P.dead){ const m = tutMob(); if (m && (!P.target || P.target.dead)) P.target = m; await new Promise(r => setTimeout(r, 500)); t += .5; }
+      // (v368) 45 s of game time, stepped by the game's own tick: on a busy machine real time let the browser drop frames in
+      // big lumps, so the test measured the machine's load rather than whether the newcomer's fight is fair
+      let t = 0; while (t < 45 && !P.dead){ const m = tutMob(); if (m && (!P.target || P.target.dead)) P.target = m; for (let k = 0; k < 10 && !P.dead; k++) advance(.05, false); await new Promise(r => setTimeout(r, 20)); t += .5; }
       out.alive = !P.dead; out.lvl = S.lvl;
       // (v351) the field's boss (Lv 25, it roams the whole field) leaves a newcomer alone: the sweep of a normal attack on a
       // slime beside it does not wake it, and even one that is not calm does not charge a newcomer; hit it and it fights
