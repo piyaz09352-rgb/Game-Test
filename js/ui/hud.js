@@ -42,7 +42,10 @@ function setHideUI(v){
 }
 function pulseChar(){ const c = el('charCard'); c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); }
 /* small screens (phones, the narrow app panel): one window at a time, shown as a full sheet */
-const compactUI = () => vpW() <= 900 || vpH() <= 500;
+// (v370) worked out once per screen size (and turn): reading the window size in the middle of opening a window made the
+// browser lay the page out there and then
+let compactQ = null; addEventListener('resize', () => { compactQ = null; });
+const compactUI = () => { const r = typeof ROT !== 'undefined' && ROT.on ? 1 : 0; if (compactQ && compactQ[0] === r) return compactQ[1]; const v = vpW() <= 900 || vpH() <= 500; compactQ = [r, v]; return v; };
 /* where a window opens on a big screen: its saved spot if it still fits, else centred (cascading when others are
    open), always kept between the top bar and the hotbar, never taller than the room left */
 function fitWin(id){

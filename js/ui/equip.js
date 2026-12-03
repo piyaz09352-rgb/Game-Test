@@ -73,8 +73,12 @@ function renderEquip(){
       return `<div class="eqit${ok && lvOk ? '' : ' no'} rr${it.rar || 0}"><span class="eqbox sm">${itemIcon(k)}${it.kind === 'ammo' ? `<em class="eqrf n">${S.inv[k]}</em>` : ''}</span><div class="eqtx"><b class="rar r${it.rar || 0}">${nm(it)}</b><i>${rarLine(k)} ${L(...GEAR_SLOT[it.slot])} · Lv ${it.lv}</i><i>${gearLines(k)}</i></div>${ok ? `<button class="btn sm gold" data-wear="${k}" ${lvOk ? '' : 'disabled'}>${L('สวม', 'Wear')}</button>` : `<span class="ct">${L('อาชีพนี้ใช้ไม่ได้', 'Not for this class')}</span>`}</div>`; }).join('')}</div>`
       : `<p class="empty">${L('ยังไม่มีอุปกรณ์สำรอง', 'No spare gear')}</p>`}</div>
     `;
-  drawEquipPrev();
+  eqPrevSoon();
 }
+/* (v370) drawn in the next frame, not in the middle of building the window: drawing onto the new canvas made the
+   browser work out the half-built page's styles there and then, and once more after the rest of the window was built */
+let eqPrevQ = 0;
+function eqPrevSoon(){ if (!eqPrevQ) eqPrevQ = requestAnimationFrame(() => { eqPrevQ = 0; try { drawEquipPrev(); } catch (e) {} }); }
 /* the hero at 1:1 sprite pixels, slowly breathing in the chosen facing */
 function drawEquipPrev(){
   const cv = document.getElementById('eqPrev'); if (!cv || !heroSheet()) return;

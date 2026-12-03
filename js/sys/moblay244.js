@@ -28,6 +28,11 @@ function mlyLayout(){
   const map = el('mapCard'), goal = el('goalCard'), char = el('charCard');
   const mapR = mlVis(map) && !map.classList.contains('folded') ? rel(map) : null, goalR = mlVis(goal) ? rel(goal) : (mlVis(char) ? rel(char) : null);
   const key = [W, H, big.length, small.length, !!roll, pots.length, mus.length, mapR ? Math.round(mapR.y + mapR.h) : 0, goalR ? Math.round(goalR.y + goalR.h) : 0, chat && mlVis(chat) ? chat.offsetWidth : 0].join('|');
+  // (v370) nothing moved (same screen, same buttons, all of them already placed): leave them. The key was worked out
+  // but never used, so every call (several a second: each potion count, each cooldown redraw) placed every button
+  // again and made the browser restyle the whole HUD
+  const els = [atk, ...big, ...small, roll, ...pots, ...mus].filter(Boolean);
+  if (key === MLY.key && MLY.on && ui.classList.contains('ml244') && MLY.placed && MLY.placed.length === els.length && els.every((e, i) => { const q = MLY.placed[i]; return q[0] === e && e.style.getPropertyValue('left') === q[1] && e.style.getPropertyValue('top') === q[2]; })) return;
   MLY.on = true; ui.classList.add('ml244');
   // sizes
   const m = Math.max(6, Math.round(H * .028)), g = Math.max(4, Math.round(H * .016));
@@ -74,9 +79,9 @@ function mlyLayout(){
     if (x - sRow / 2 < rowLeft()){ rowN++; y -= sRow + g; x = rightEdgeAt(y) - sRow / 2; }
     put(e, x, y, sRow); x -= sRow + g;
   }
-  MLY.key = key;
+  MLY.key = key; MLY.placed = els.map(e => [e, e.style.getPropertyValue('left'), e.style.getPropertyValue('top')]);
 }
-function mlyOff(){ if (!MLY.on) return; MLY.on = false; const ui = el('ui'); if (ui) ui.classList.remove('ml244');
+function mlyOff(){ if (!MLY.on) return; MLY.on = false; MLY.key = ''; const ui = el('ui'); if (ui) ui.classList.remove('ml244');
   for (const id of ['mobaAct', 'mobaPot', 'mobaUtil', 'joyZone', 'chatBtn']){ const c = el(id); if (!c) continue;
     for (const p of ['left', 'top', 'right', 'bottom', 'width', 'height', 'transform', 'display', 'pointer-events', 'padding', 'position']) if (c.style.getPropertyPriority(p) === 'important') c.style.removeProperty(p);
     for (const e of c.querySelectorAll('.mo,.mu')) for (const p of ['left', 'top', 'right', 'bottom', 'width', 'height', 'position', 'margin', 'pointer-events']) e.style.removeProperty(p); }

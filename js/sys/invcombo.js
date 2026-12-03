@@ -39,7 +39,9 @@ addEventListener('resize', () => setTimeout(invFit, 150));
   renderEquip = function(){
     const out = _re.apply(this, arguments), w = el('win-equip');
     if (w) w.classList.toggle('cosmode', typeof EQ !== 'undefined' && EQ.tab === 'cos');
-    invFit(); return out;
+    // (v370) while the window is being opened, fitted in the next frame (openWin already asks for that) rather than
+    // measured half-built; a redraw of an open window still fits at once (no frame at the wrong size)
+    if (UIS.open.equip) invFit(); return out;
   };
 }
 {
