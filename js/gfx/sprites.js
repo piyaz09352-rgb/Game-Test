@@ -1150,8 +1150,12 @@ function drawElephant(cx, R){
   const skin = n => (Math.sin(n[0] * 17 + n[1] * 5) > .86 ? {dt:1} : undefined);
   for (const [s, z, off] of [[-1, 6.5, 0], [1, 6.5, Math.PI], [-1, -6.5, Math.PI], [1, -6.5, 0]]){
     G(); const sw = mv ? Math.sin(ph + off) * .32 : 0, lift = mv ? Math.max(0, Math.cos(ph + off)) * 1.4 : 0;
-    const top = [s * 4, 12 + B, z], foot = add(top, rotX([0, -11.6 + lift, 0], -sw));
-    C(top, foot, 3.4, 3.0, M.elephant, {tex:(n, lo, q, t) => (t > .9 ? {m:M.cloth, t:1} : undefined)});
+    // (v367, the owner: «ข้อต่อเข่าไม่มี») a jointed leg: the hind knee bends forward with the shin slanting back to the heel,
+    // the fore leg's wrist juts a little forward; a knee knob with creases, a round heel pad and toenails
+    const top = [s * 4, 12 + B, z], fore = z > 0, kz = (fore ? .7 : 1.6) + Math.abs(sw) * 2, knee = add(top, rotX([0, -6.4 + lift * .5, kz], -sw)), foot = add(knee, rotX([0, -5.2 + lift * .5, -kz * (fore ? .55 : .9)], -sw));
+    C(top, knee, 3.5, 2.6, M.elephant, {tex:skin}); G(); E(knee, 2.9, 2.7, M.elephant, {tex:n => (n[2] > .2 && Math.abs(Math.sin(n[1] * 8)) < .25 ? {dt:1} : undefined)});
+    G(); C(knee, foot, 2.55, 2.9, M.elephant, {tex:(n, lo, q, t) => (t > .9 ? {m:M.cloth, t:1} : undefined)});
+    for (const tx of [-1, 0, 1]) E(add(foot, [tx * 1.1, .2, 2.2]), .5, .42, M.white || M.tusk);
   }
   G(); E([0, 15.5 + B, -1], 9.4, 8.2, M.elephant, {tex:skin});
   G(); E([0, 21.8 + B, -1], 8.4, 3.2, M.red, {rz:2.8, tex:n => (Math.abs(n[0]) > .78 || Math.abs(n[2]) > .82 ? {m:M.gold} : Math.sin(n[0] * 12) * Math.sin(n[2] * 12) > .6 ? {m:M.gold, t:2} : undefined)});
@@ -1325,8 +1329,10 @@ function drawHuman(cx, cfg, P){
     const bg = cfg.baggy ? .7 : 0;
     G(); cap(cx, hip, knee, 2.5 + bg, 2.3 + bg, pm, {});
     if (cfg.sandals) cap(cx, knee, foot, 2.3 + bg, 1.9, M[cfg.skinM || 'skin'], {tex:(n, lo, q, t) => (t < .38 ? {m:pm} : t > .72 && t < .86 ? {m:M[cfg.sandals]} : undefined)});
-    else cap(cx, knee, foot, 2.3, 2.2, bm, {tex:(n, lo, q, t) => (t < .35 && cfg.bootCuff ? {m:M[cfg.bootCuff]} : undefined)});
+    else if (cfg.legWrap) cap(cx, knee, foot, 2.3, 2.1, M[cfg.legWrap], {tex:(n, lo, q, t) => (t < .12 ? {m:pm} : Math.abs(Math.sin(t * 26 + n[0] * 2)) < .3 ? {dt:1} : t > .86 ? {m:bm} : undefined)});   // (v367) leg wraps over a sandal
+    else cap(cx, knee, foot, 2.3, 2.2, bm, {tex:(n, lo, q, t) => (t < .35 && cfg.bootCuff ? {m:M[cfg.bootCuff]} : cfg.bootLow && t < .7 ? {m:M[cfg.skinM || 'skin']} : undefined)});
     G(); const toe = add(foot, toeOff); ell(cx, [toe[0], toe[1] + .3, toe[2]], 2.5, 1.9, bm);
+    if (cfg.toeCurl){ G(); const tn = Math.hypot(toeOff[0], toeOff[2]) || 1, fw = [toeOff[0] / tn, 0, toeOff[2] / tn]; cap(cx, [toe[0] + fw[0] * 1.6, toe[1] + .6, toe[2] + fw[2] * 1.6], [toe[0] + fw[0] * 3.1, toe[1] + 2.4, toe[2] + fw[2] * 3.1], .9, .25, M[cfg.toeCurl], {}); }   // (v367) the curled toe of rank
     // (v301) a foot, not a ball: a heel behind the ankle and a dark sole under the shoe from heel to toe
     const hl = [foot[0] - toeOff[0] * .45, foot[1] + .2, foot[2] - toeOff[2] * .45]; ell(cx, hl, 2.05, 1.7, bm, {});
     G(); ell(cx, [(hl[0] + toe[0]) / 2, Math.min(hl[1], toe[1]) - .55, (hl[2] + toe[2]) / 2], 2.35, .7, bm, {rz:Math.abs(toeOff[2]) > .5 ? 3.2 : 2.35, tex:() => ({dt:2})});
@@ -1369,7 +1375,26 @@ function drawHuman(cx, cfg, P){
       else if (tx === 'weave'){ if (Math.sin(n[0] * 18) * Math.sin(n[1] * 18) > .35) return {dt:1}; }
       else if (tx === 'quilt'){ if (Math.abs(Math.sin(n[0] * 8 + n[1] * 8)) < .1 || Math.abs(Math.sin(n[0] * 8 - n[1] * 8)) < .1) return {dt:1}; }
       else if (tx === 'vest'){ if (Math.abs(n[0]) < .16 && n[2] > .5) return false; }
+      // (v367) armour patterns from js/sys/armor367.js: a cloth fold, rectangular plates, lacquered panels laced together,
+      // the printed yantra square, leaf scales, kranok flame scrolls, lamellar strips
+      else if (tx === 'wrap'){ if (Math.abs(n[0] + n[1] * .7 - .1) < .07) return {m:tm, t:1}; }
+      else if (tx === 'plate'){ const r = ((n[1] + 1) * 3.2) % 1; if (r < .1) return {dt:1}; if (Math.abs(n[0]) < .04) return {m:tm, t:1}; }
+      else if (tx === 'lacquer'){ const c = Math.floor((n[0] + 1) * 3.5), r = ((n[1] + 1) * 4) % 1; if (Math.abs(((n[0] + 1) * 3.5) % 1 - .5) > .44 || r < .08) return {m:M.w5gold ?? tm, t:1}; if (c % 2) return {m:tm}; }
+      else if (tx === 'yantra'){ if (Math.abs(n[0]) < .34 && n[1] > -.3 && n[1] < .42){ if (Math.abs(n[0]) > .27 || n[1] > .35 || n[1] < -.23 || Math.abs(n[0]) < .035 || Math.abs(n[1] - .06) < .03) return {m:M.w5brass ?? tm, t:1}; return {m:tm}; } }
+      else if (tx === 'leaf'){ const row = Math.floor((n[1] + 1) * 5), f = ((n[1] + 1) * 5) % 1, x = n[0] * 6 + row * .5; if (Math.abs((x % 1 + 1) % 1 - .5) * 2 > 1 - f) return {dt:1}; }
+      else if (tx === 'kranok'){ if (Math.sin(n[0] * 9 + Math.sin(n[1] * 7) * 2.2) > .72) return {m:tm, t:1}; }
+      else if (tx === 'lamellar'){ if (Math.sin(n[0] * 26) > .8 || ((n[1] + 1) * 3.4) % 1 < .09) return {dt:1}; }
       return undefined; }}); }
+  // (v367) armour pieces: a collar (กรองคอ / the ตาบ neck guard), a chest medallion (ทับทรวง), crossed chains (สังวาล),
+  // shoulder flames (the Khon costume's อินทรธนู), hanging waist panels (tassets). The big chibi head hides anything above
+  // the chest line, so the collar sits on the chest's top front.
+  if (cfg.armX && !P.tuck){ const X = cfg.armX, F = v => lean([hipC[0] + v[0] * (cfg.slim || 1), v[1] + B, v[2]]), mm = k => M[k] ?? M.gold;
+    if (X.collar){ G(); for (let i = 0; i <= 12; i++){ const a = -1.3 + i / 12 * 2.6; ell(cx, F([Math.sin(a) * 5.2, 18.2 - (1 - Math.cos(a)) * 1.6, Math.cos(a) * 4.6 + 1.6]), 1.0, .85, mm(X.collar)); }
+      if (X.collarPts) for (let i = 0; i < 5; i++){ const a = -.9 + i / 4 * 1.8; G(); cap(cx, F([Math.sin(a) * 4.9, 17.6, Math.cos(a) * 4.8 + 1.8]), F([Math.sin(a) * 5.1, i === 2 ? 15 : 15.9, Math.cos(a) * 5.4 + 2]), .75, .18, mm(X.collar), {}); } }
+    if (X.medal){ G(); ell(cx, F([0, 14.6, 7.2]), 1.9, 2.1, mm(X.medal)); if (X.gem){ G(); ell(cx, F([0, 14.6, 8.1]), .95, 1.05, mm(X.gem)); } }
+    if (X.chains) for (const sd of [-1, 1]){ G(); cap(cx, F([sd * 5.4, 18.4, 3.6]), F([-sd * 4.4, 10.6, 6.2]), .4, .4, mm(X.chains), {tex:(n, lo, q, t) => (Math.sin(t * 46) > .55 ? {dt:-1} : undefined)}); }
+    if (X.flames) for (const sd of [-1, 1]) for (let j = 0; j < 3; j++){ G(); cap(cx, F([sd * (6.6 + j * .5), 20.2 - j * .4, -.6 + j * .9]), F([sd * (9.6 + j * .9), 23.4 - j * 1.4, -1.4 + j * 1.2]), .95 - j * .12, .15, mm(X.flames), {}); }
+    if (X.tassets) for (let i = 0; i < 5; i++){ const a = -1.15 + i / 4 * 2.3; G(); cap(cx, F([Math.sin(a) * 6.3, 10.4, Math.cos(a) * 5.6 + .8]), F([Math.sin(a) * 6.9, 6.4, Math.cos(a) * 6.3 + .8]), 1.25, 1.05, mm(X.tassets[i % 2]), {rz:.55}); } }
   if (cfg.sashTail){ const sw0 = P.sway || 0;
     G(); ell(cx, lean([hipC[0] + 2.8, 11.4 + B, 5.4]), 2.1, 1.8, M[cfg.belt]);
     G(); cap(cx, lean([hipC[0] + 3.0, 10.8 + B, 5.8]), lean([hipC[0] + 3.5 + sw0 * .5, 5.6 + B * .8, 5.9 - Math.abs(sw0) * .3]), 1.0, 1.25, M[cfg.belt],
@@ -1761,7 +1786,7 @@ function drawHuman(cx, cfg, P){
       }
       else if (w === 'staff' || cfg.axe){
         // head over the right shoulder beside the head, the foot toward the left hip (v164: an axe hangs the same way, by its haft)
-        const len = cfg.axe ? (17 + Math.max(0, wt) * .7) * (two ? 1.45 : .88) * WPN_BIG * (two ? 1.02 : .82) * AXE_K[two ? 1 : 0] : (20 + Math.max(0, wt) * .5) * (two ? .86 : .5) * WPN_BIG, tot = len + 6, tip = back(-10.6, 27.5, zb), sn = Math.min(.8, (27.5 - 3) / tot);
+        const len = cfg.axe ? (17 + Math.max(0, wt) * .7) * (two ? 1.45 * BIG2 : .88) * WPN_BIG * (two ? 1.02 : .82) * AXE_K[two ? 1 : 0] : (20 + Math.max(0, wt) * .5) * (two ? .86 : .5) * WPN_BIG, tot = len + 6, tip = back(-10.6, 27.5, zb), sn = Math.min(.8, (27.5 - 3) / tot);
         P2.wdir = nrm(upper([-Math.sqrt(1 - sn * sn), sn, 0])); const h = add(tip, mul(P2.wdir, -len));
         sash(-6.2, 6.0, .55, strapM);
         drawWeapon(cx, w, P2, h, h, G, cf);
@@ -1770,7 +1795,7 @@ function drawHuman(cx, cfg, P){
       }
       else {
         // sword, greatsword, katana: hilt over the right shoulder, sheathed blade down across the back
-        const len = kat ? (19.5 + Math.max(0, wt) * .5) * WPN_BIG : (17 + Math.max(0, wt) * .7) * (two ? 1.45 : .88) * WPN_BIG;
+        const len = kat ? (19.5 + Math.max(0, wt) * .5) * WPN_BIG : (17 + Math.max(0, wt) * .7) * (two ? 1.45 * BIG2 : .88) * WPN_BIG;
         const gy = 21.6, gx = two ? -10.2 : -9.6, sn = Math.min(.86, (gy - 2.6) / len);
         P2.wdir = nrm(upper([Math.sqrt(1 - sn * sn), -sn, 0])); const g0 = back(gx, gy, zb), h = add(g0, mul(P2.wdir, .8)), dir = P2.wdir;
         sash(-6.2, 6.0, two ? .65 : .55, strapM);
@@ -1806,8 +1831,11 @@ function drawHuman(cx, cfg, P){
     P.wdir = P.wdirIK2 || nrm(upper(rotX([0, -1, 0], -(wa2 + P.wpn * .6 - .1)))); drawWeapon(cx, cfg.weapon, P, P.wLeft ? handR : handL, P.wLeft ? handL : handR, () => (cx.gid = gid++), {...cfg, wTier:cfg.offTier ?? cfg.wTier, w365:cfg.w365off || cfg.w365}); P.wdir = wd0; }
   // a shield on the free hand (only beside a one-handed weapon): rim behind, face in front, a boss in the middle
   if (cfg.shield && !P.noWeapon && !stow && !cfg.twoHand){ const sh = cfg.shield, side = P.wLeft ? -1 : 1, c = add(P.wLeft ? handR : handL, [side * 2.0, 1.6, 1.6]), big = sh[3] || 1;
-    G(); ell(cx, c, 5.3 * big, 6.3 * big, M[sh[0]], {rz:1.2, dz:-.6});
-    G(); ell(cx, c, 4.4 * big, 5.4 * big, M[sh[1]], {rz:1.5, tex:sh[4] ? (n => (Math.abs(n[0]) < .12 || Math.abs(n[1] - .1) < .1 ? {m:M[sh[4]], t:1} : undefined)) : undefined});
+    // (v367) three Thai shields (js/sys/armor367.js): the round โล่ (lo), the pointed เขน (khen), the long ดั้ง (dang)
+    const shp = sh[5] || '', sx = shp === 'dang' ? .78 : shp === 'lo' ? 1.08 : 1, sy = shp === 'dang' ? 1.45 : shp === 'lo' ? .9 : shp === 'khen' ? 1.12 : 1;
+    G(); ell(cx, c, 5.3 * big * sx, 6.3 * big * sy, M[sh[0]], {rz:1.2, dz:-.6});
+    G(); ell(cx, c, 4.4 * big * sx, 5.4 * big * sy, M[sh[1]], {rz:1.5, tex:sh[4] ? (n => (Math.abs(n[0]) < .12 || Math.abs(n[1] - .1) < .1 ? {m:M[sh[4]], t:1} : undefined)) : undefined});
+    if (shp === 'khen'){ G(); cap(cx, add(c, [0, -5.6 * big * sy, .4]), add(c, [0, -8.6 * big * sy, .2]), 1.6 * big, .3, M[sh[0]], {}); G(); cap(cx, add(c, [0, 5.6 * big * sy, .4]), add(c, [0, 8 * big * sy, .2]), 1.4 * big, .3, M[sh[0]], {}); }
     if (sh[2]){ G(); ell(cx, add(c, [0, .3, 1.2]), 1.5 * big, 1.5 * big, M[sh[2]]); }
     (cx.ssegs || (cx.ssegs = [])).push([proj(cx, add(c, [0, 0, .8])), proj(cx, add(c, [0, 5.6 * big, .8]))]); }   // where the shield is in this frame (refine glow, v55)
   // lasso (capture)
@@ -2133,7 +2161,7 @@ function w365Across(cx, O, dir){ const cands = [[0, dir[2], -dir[1]], [dir[1], -
 function w365Melee(cx, w, P, hR, G, cfg){ const ww = cfg.w365, ps = WPN365.parts(ww.k, ww.t), wt = cfg.wTier ?? -1, wtc = Math.max(0, Math.min(5, wt)), two = !!cfg.twoHand;
   let dir = P.wdir || rotX(rotX([0, -1, 0], P.armR + P.wpn), P.lean); dir = nrm(dir);
   if (w === 'staff' && P.ring >= 0) dir = nrm([0, 1, .25]);
-  const len = ((w === 'sword' ? 17 : w === 'staff' ? 20 : 9.5) + wtc * (w === 'sword' ? .7 : w === 'staff' ? .5 : .3)) * (w === 'sword' ? (two ? 1.45 : .88) : w === 'staff' ? (two ? .86 : .5) : 1) * WPN_BIG * (w === 'dagger' ? 1.15 : 1);
+  const len = ((w === 'sword' ? 17 : w === 'staff' ? 20 : 9.5) + wtc * (w === 'sword' ? .7 : w === 'staff' ? .5 : .3)) * (w === 'sword' ? (two ? 1.45 * BIG2 : .88) : w === 'staff' ? (two ? .86 : .5) : 1) * WPN_BIG * (w === 'dagger' ? 1.15 : 1);
   const axe = /axe$/.test(ww.k), reach = axe ? len * AXE_K[two ? 1 : 0] * (two ? .8 : .7) + 3 : w === 'staff' ? (two && !(P.ring >= 0) ? (len + 6) * .56 : len) + 2 : w === 'dagger' ? len * 1.15 + 1 : ww.k === 'kunai' ? (9.5 + wtc * .3) * WPN_BIG + 1 : len + 1;
   const ym = w365Ymin(ps), s = reach / Math.max(4, -ym), O = add(hR, mul(dir, .2)), wv = w365Across(cx, O, dir), map0 = w365Frame(O, dir, wv, s);
   // (v365) behind the hand a grip is about two hands long at this size (a real dha's hilt is a third of the sword, which at a
@@ -2153,6 +2181,7 @@ function w365Bow(cx, c, up, out, P, pull, G, cfg, drawString){ const ww = cfg.w3
   line(cx, tp, mid, M.white, {t:1}); line(cx, mid, bt, M.white, {t:1});
   if (P.arrow){ G(); line(cx, mid, add(c, mul(out, 6.5)), M.wood, {t:1}); dot(cx, add(c, mul(out, 7)), M.steel, 1); }
   (cx.wsegs || (cx.wsegs = [])).push([proj(cx, tp), proj(cx, bt)]); return [tp, bt]; }
+const BIG2 = .82;   // (v367) two-hand blades and war axes ~18% shorter: they stood as tall as the hero (the owner was offered it and said do all)
 const WPN_BIG = 1.7;   // (v336) weapons read at game size beside the big-headed heroes (1.3 left them as specks)
 const AXE_K = [.98, .9];   // (v336) bigger again: at .55/.5 the merchant's axe was a speck of gold at the hand   // (v210) smaller again: the war axe stood nearly as tall as the character
 function drawWeapon(cx, w, P, hR, hL, G, cfg = {}){
@@ -2243,7 +2272,7 @@ function drawWeapon(cx, w, P, hR, hL, G, cfg = {}){
   // a rod ×0.72, a longstaff ×1.3; the katana is its own long single blade
   const kat = w === 'dagger' && !!cfg.katana, two = !!cfg.twoHand || kat;
   // (v188) the merchant's axes are short hand axes: AXE_K shortens the whole weapon (haft, swing trail) and its head
-  const len = (cfg.axe && w === 'sword' ? AXE_K[two ? 1 : 0] : cfg.spear && w === 'sword' ? 1.5 : cfg.mace && w === 'sword' ? .8 : 1) * (kat ? (19.5 + Math.max(0, wt) * .5) * WPN_BIG : ((w === 'sword' ? 17 : w === 'staff' ? 20 : 9.5) + Math.max(0, wt) * (w === 'sword' ? .7 : w === 'staff' ? .5 : .3)) * (w === 'sword' ? (two ? 1.45 : .88) : w === 'staff' ? (two ? .86 : .5) : 1) * WPN_BIG * (w === 'dagger' ? 1.15 : 1));   // daggers a touch more: they were the hardest to see
+  const len = (cfg.axe && w === 'sword' ? AXE_K[two ? 1 : 0] : cfg.spear && w === 'sword' ? 1.5 : cfg.mace && w === 'sword' ? .8 : 1) * (kat ? (19.5 + Math.max(0, wt) * .5) * WPN_BIG : ((w === 'sword' ? 17 : w === 'staff' ? 20 : 9.5) + Math.max(0, wt) * (w === 'sword' ? .7 : w === 'staff' ? .5 : .3)) * (w === 'sword' ? (two ? 1.45 * BIG2 : .88) : w === 'staff' ? (two ? .86 : .5) : 1) * WPN_BIG * (w === 'dagger' ? 1.15 : 1));   // daggers a touch more: they were the hardest to see
   let dir = P.wdir || rotX(rotX([0, -1, 0], P.armR + P.wpn), P.lean);
   if (w === 'staff' && P.ring >= 0) dir = nrm([0, 1, .25]);
   // (v211) an axe is held up the haft, not at its very end: the head sits closer to the hands and the haft runs on past the lower hand

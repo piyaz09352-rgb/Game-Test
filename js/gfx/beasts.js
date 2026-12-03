@@ -120,10 +120,24 @@ const BEAST = (() => {
         // (v119) a cat strikes with a fore paw: on the blow the front foot on the striking side lifts and reaches
         const paw = hd === 'cat' && act === 'attack' && z > 0 && sd > 0 ? (f === 2 ? 1 : f === 1 ? .4 : 0) : 0;
         const top = T([sd * (R * .55), by - R * .3, z]), foot = add(add(top, rotX([sd * splay, -(by - R * .3) + .6, 0], o.sw * k)), [0, paw * 6, paw * 4]);
-        if (hd === 'elephant' || splay){ cap(cx, top, foot, 2.6 * gir * (hd === 'elephant' ? 1.5 : 1), 2.1 * gir * (hd === 'elephant' ? 1.4 : 1), SK, {tex:(nn, lo, q, t) => (t > .8 ? {m:s.hoof ? AC : SK, t:2} : SO && t > .5 ? {m:SO} : undefined)}); continue; }
+        // (v367, the owner: «ช้างข้อเข่าก็ไม่มี») an elephant's leg from life: a column, but jointed — the elbow sits high
+        // against the body, the fore knee is the wrist low down, the hind knee is at mid height and faces forward; while
+        // walking the shoulder, elbow, hip and knee bend (Journal of Anatomy 2006; Hutchinson 2008). It stands on its toes on
+        // a round heel pad, toenails along the front. The leg grows out of a shoulder or thigh mass, not off the body's edge.
+        if (hd === 'elephant'){ const fore = z > 0, swing = Math.abs(o.sw * k), tk = gir * 1.5, footW = add(foot, [0, .3, 0]);
+          const jt = add(lerp3(top, footW, fore ? .6 : .5), [0, 0, (fore ? 1.1 : 2.4) + swing * 3.2]);
+          cx.gid = 20 + sd + (z > 0 ? 4 : 0); ell(cx, add(top, [0, -.8, 0]), 3.4 * tk, 4.2 * tk, SK, {tex:skinTex});   // shoulder / thigh mass
+          cap(cx, add(top, [0, -1.4, 0]), jt, 2.55 * tk, 2.05 * tk, SK, {tex:nn => (Math.abs(Math.sin(nn[1] * 22)) < .12 ? {dt:1} : undefined)});
+          ell(cx, jt, 2.15 * tk, 1.95 * tk, SK, {tex:nn => (Math.abs(nn[1]) < .18 && nn[2] > .2 ? {dt:1} : undefined)});   // the knee, its creases
+          cap(cx, jt, add(footW, [0, 1.2, 0]), 2.0 * tk, 2.15 * tk, SK, {tex:nn => (Math.abs(Math.sin(nn[1] * 26)) < .1 ? {dt:1} : undefined)});
+          ell(cx, add(footW, [0, .5, .3]), 2.55 * tk, 1.5 * tk, SK, {rz:2.5 * tk});   // the round heel pad
+          for (const tx of [-.9, 0, .9]) ell(cx, add(footW, [tx * tk, .55, 2.25 * tk]), .55 * tk, .45 * tk, AC, {});   // toenails
+          continue; }
+        if (splay){ cap(cx, top, foot, 2.6 * gir, 2.1 * gir, SK, {tex:(nn, lo, q, t) => (t > .8 ? {m:s.hoof ? AC : SK, t:2} : SO && t > .5 ? {m:SO} : undefined)}); continue; }
         // (v301) a leg from life: a thick upper leg, a joint (the knee in front, the hock bent back behind), a slim lower leg,
         // then a hoof or a paw with toes — not one straight post
         const fore = z > 0, jt = add(lerp3(top, foot, fore ? .5 : .46), [0, 0, (fore ? .7 : -1.5) * leg * (1 - Math.min(1, paw))]), tk = gir;
+        ell(cx, add(top, [0, -.4, 0]), 3.3 * tk, 3.9 * tk, SK, {tex:skinTex});   // (v367) the shoulder or thigh the leg grows from, so it blends into the body
         cap(cx, top, jt, 2.9 * tk, 2 * tk, SK, {}); cap(cx, jt, foot, 1.9 * tk, 1.55 * tk, SK, {tex:(nn, lo, q, t) => (SO && t > .15 ? {m:SO} : undefined)});
         ell(cx, jt, 2.05 * tk, 2.05 * tk, SK, {});
         if (s.hoof){ cap(cx, add(foot, [0, .9, .2]), add(foot, [0, -.3, .7]), 1.75 * tk, 2 * tk, AC, {tex:nn => (Math.abs(nn[0]) < .12 && nn[2] > 0 ? {dt:2} : undefined)}); }   // a cloven hoof
@@ -132,6 +146,8 @@ const BEAST = (() => {
       // body
       cx.gid = 1; ell(cx, T([0, by, -L * .7]), R, R * .88, SK, {tex:skinTex});
       cx.gid = 2; ell(cx, T([0, by + .5, L * .5]), R * 1.06, R * .95, SK, {tex:skinTex});
+      // (v367) one barrel, not two balls: a middle section fills the waist between hind and fore quarters (the seam showed)
+      cx.gid = 2; ell(cx, T([0, by + .15 - (hd === 'elephant' ? .6 : 0), -L * .1]), R * 1.03, R * (hd === 'elephant' ? .98 : .9), SK, {tex:skinTex});
       // (v119) crocodile: two rows of bony plates (osteoderms) down the back
       if (croc){ cx.gid = 2; for (let z = -L * 1.1, st = L * .5; z <= L * .9; z += st) for (const sd of [-1, 1]) ell(cx, T([sd * R * .24, by + R * .84, z]), 1.1, .8, ST || SK, {}); }   // 5 per row: enough to read, light to build
       // tail
@@ -155,6 +171,7 @@ const BEAST = (() => {
       for (let hi = 0; hi < nh; hi++){ const G = g => (cx.gid = g + hi * 100), hx = hi ? (hi % 2 ? -1 : 1) * hr * 1.55 : 0;
       const hc = T(rotX([hx, by + neckUp + R * .25 - (hi ? 1.2 : 0), L * .5 + R * .85 + (hd === 'croc' ? 2 : 0) - (hi ? 2.5 : 0)], o.tilt * .4));
       if (neckUp > 4){ G(7); cap(cx, T([0, by + R * .4, L * .5 + R * .5]), hc, R * .45, hr * .55, SK, {}); }
+      else if (hd === 'elephant' || hd === 'bovine' || hd === 'bear'){ G(7); cap(cx, T([0, by + R * .15, L * .5 + R * .45]), add(hc, [0, -1, -hr * .35]), R * .62, hr * .72, SK, {}); }   // (v367) a short thick neck: the head grows out of the body
       if (MN && !hi){ G(8); if (s.ruff) ell(cx, add(hc, [0, -.5, -4.2]), hr * 1.22, hr * 1.2, MN, {tex:nn => (Math.sin(Math.atan2(nn[0], nn[1]) * 9) > .4 ? {dt:1} : undefined)});
         else for (let i = 0; i < 7; i++){ const z = L * .5 + 2 - i * 2.6; G(30 + i); cap(cx, T([0, by + R * .85, z]), T([0, by + R * .85 + 4 + (i % 2) * 2, z - 2.4]), 1.8, .5, MN, {}); } }
       G(9); ell(cx, hc, hr * (hd === 'croc' || hd === 'lizard' ? 1.15 : 1), hr * (hd === 'croc' || hd === 'lizard' ? .7 : .95), SK, {tex:nn => eyesTex(nn, o, EY, {glow:!!s.eyeGlow, sp:hd === 'croc' || hd === 'lizard' ? .5 : .45, y:hd === 'croc' ? .45 : .18})});
@@ -811,22 +828,36 @@ const BEAST = (() => {
           cap(cx, top, elbow, lt * 1.2, lt * .85, SK, {step:.3, tex:(nn, lo, q, t) => shade(nn, 'leg', t * .5)});
           cap(cx, elbow, foot, lt * .85, lt * .65, SK, {step:.3, tex:(nn, lo, q, t) => shade(nn, 'leg', .5 + t * .5)});
           for (const a of [-.6, -.2, .2, .6]) cap(cx, foot, add(foot, [Math.sin(a) * lt * 1.6, -.1, Math.cos(a) * lt * 1.6]), lt * .3, lt * .18, fam === 'croc' ? DK : SK, {});
-        } else if (ele || F.pillar){   // elephants (and the big dinosaurs): straight pillars with a round foot
-          const top = T([sd * w, (fr > 0 ? yF - rc * .2 : yH - rh * .2), fr > 0 ? zc - rc * .2 : zh + rh * .2]), h = top[1] - .4, fd = fr > 0 ? o.fold || 0 : 0, knee = add(top, rotX([0, -h * .5, fr > 0 ? .2 : -.2], sw * .45 + fd * .8)), foot = add(knee, rotX([0, -h * .5 + lift * .6, 0], sw * .55 - fd * .7));
-          cap(cx, top, knee, lt * 1.15, lt, SK, {step:.3, tex:(nn, lo, q, t) => shade(nn, 'leg', t * .5)});
-          cap(cx, knee, foot, lt, lt * 1.05, SK, {step:.3, tex:(nn, lo, q, t) => shade(nn, 'leg', .5 + t * .5)});
-          ell(cx, add(foot, [0, .3, .2]), lt * 1.15, lt * .45, SK, {tex:nn => (nn[2] > .5 && Math.abs(Math.sin(nn[0] * 9)) < .25 ? {m:AC, t:1} : {dt:1})});   // toenails
+        } else if (ele || F.pillar){
+          // (v367, the owner: «รอยต่อของโมเดล … ไม่กลมกลืน … ช้างข้อเข่าก็ไม่มี») an elephant's (and a big dinosaur's) leg from
+          // life: a column, but jointed. The upper leg grows out of a shoulder or thigh mass and tapers to the joint (the fore
+          // leg's elbow is high against the body, its "knee" is the wrist below; the hind knee sits at mid height and faces
+          // forward), the joint shows as a knob with skin creases, the lower leg is a column that flares to the round heel pad,
+          // toenails across the front; the joints flex as it walks (Journal of Anatomy 2006; Hutchinson et al. 2008). Lit from
+          // the side, so the stacked spheres no longer read as rings.
+          const top = T([sd * w, (fr > 0 ? yF - rc * .2 : yH - rh * .2), fr > 0 ? zc - rc * .2 : zh + rh * .2]), h = top[1] - .4, fd = fr > 0 ? o.fold || 0 : 0;
+          const jk = fr > 0 ? .58 : .5, flex = Math.abs(sw) * h * .1 + (walk ? lift * h * .06 : 0), kf = (fr > 0 ? h * .07 : h * .16) + flex;   // (v367, «ข้อต่อเข่าไม่มี») the knee shows as an angle: forward at the joint, the shin slanting back
+          const knee = add(top, rotX([0, -h * jk, kf], sw * .45 + fd * .8)), foot = add(knee, rotX([0, -h * (1 - jk) + lift * .6, -kf * (fr > 0 ? .6 : .95)], sw * .55 - fd * .7));
+          const legT = (nn, t) => { const r = coat(nn, t, 'leg') || {}, l = -nn[0] * .45 + nn[2] * .55 + nn[1] * .25; let tt = l > .5 ? 0 : l > -.05 ? 1 : l > -.5 ? 2 : 3; tt = Math.max(0, Math.min(3, tt + (r.dt || 0))); return {m:r.m, t:tt}; };
+          cx.gid = fr > 0 ? 2 : 1; ell(cx, add(top, [-sd * w * .15, (fr > 0 ? rc : rh) * .05, 0]), lt * 1.75, lt * 2.3, SK, {rz:lt * 1.6, tex:nn => shade(nn, 'torso', fr > 0 ? .85 : .15)});   // the shoulder / thigh mass, in the body's own group: no outline where they meet
+          cap(cx, top, knee, lt * 1.45, lt * .92, SK, {step:.3, tex:(nn, lo, q, t) => legT(nn, t * .5)});
+          cx.gid = 20 + (sd > 0 ? 1 : 0) + (fr > 0 ? 2 : 0); ell(cx, add(knee, [0, 0, lt * .18]), lt * 1.22, lt * 1.1, SK, {tex:nn => (nn[2] > .1 && Math.abs(Math.sin(nn[1] * 7)) < .26 ? {dt:1} : legT(nn, .5))});   // the knee and its creases (the leg below is outlined)
+          cap(cx, knee, add(foot, [0, .5, 0]), lt * .86, lt * 1.1, SK, {step:.3, tex:(nn, lo, q, t) => (t < .22 && Math.abs(Math.sin(t * 40)) < .14 && nn[2] > 0 ? {dt:1} : legT(nn, .5 + t * .5))});   // creases only just below the knee
+          ell(cx, add(foot, [0, .4, .15]), lt * 1.32, lt * .62, SK, {rz:lt * 1.3, tex:nn => legT(nn, .98)});   // the round heel pad
+          if (ele) for (const tx of [-.75, 0, .75]) ell(cx, add(foot, [tx * lt, .45, lt * 1.15]), lt * .3, lt * .26, AC, {});   // toenails
         } else if (fr > 0){
           const top = T([sd * w, yF - rc * .25, zc - rc * .15]), l1 = (yF - rc * .25) * .52, l2 = (yF - rc * .25) - l1 - .5;
           const fd = o.fold || 0, elbow = add(top, rotX([0, -l1, .25], sw * .7 + fd * 1.05)), foot = add(elbow, rotX([0, -l2 + lift, 0], sw * 1.05 - fd * 1.35));   // (v314) folded under the chest as it rears
           if (cat){ cx.gid = 42 + (sd > 0 ? 1 : 0); ell(cx, add(top, [-sd * w * .5, rc * .1, -rc * .05]), rc * .34, rc * .5, SK, {rz:rc * .5, tex:nn => shade(nn, 'leg', .1)}); }   // (v314) the shoulder blade under the skin
+          else { cx.gid = 2; ell(cx, add(top, [-sd * w * .25, rc * .05, 0]), lt * 1.45, lt * 1.9, SK, {rz:lt * 1.35, tex:nn => shade(nn, 'torso', .85)}); cx.gid = 20 + (sd > 0 ? 1 : 0) + 2; }   // (v367) the shoulder the leg grows from: no seam where it meets the body
           cap(cx, top, elbow, lt * (cat ? 1.35 : 1.25), lt * (cat ? .82 : .95), SK, {step:.3, tex:(nn, lo, q, t) => shade(nn, 'leg', t * .5)});
           cap(cx, elbow, foot, lt * .9, lt * .7, SK, {step:.3, tex:(nn, lo, q, t) => shade(nn, 'leg', .5 + t * .5)});
           ell(cx, add(foot, [0, .35, .55]), lt * (cat ? .9 : fam === 'bear' ? 1.05 : .78), lt * (cat ? .5 : .6), HO || (F.rat ? EARIN : fam === 'bear' ? DK : SK), {tex:nn => (HO || F.rat ? undefined : coat(nn, .99, 'leg'))});
         } else {
           const top = T([sd * w, yH - rh * .1, zh + rh * .2]), h = yH - rh * .1, l1 = h * .46, l2 = h * .3, l3 = h - l1 - l2 - .5;
           const knee = add(top, rotX([0, -l1, l1 * .45], sw * .6)), hock = add(knee, rotX([0, -l2, -l2 * .75], sw * .6)), foot = add(hock, rotX([0, -l3 + lift, .2], sw * .9));
-          if (cat){ cx.gid = 40 + (sd > 0 ? 1 : 0); ell(cx, add(top, [-sd * w * .45, -rh * .2, rh * .1]), rh * .44, rh * .6, SK, {rz:rh * .78, tex:nn => shade(nn, 'leg', .15)}); }   // (v314) a cat's haunch: the thigh muscle flows out of the body instead of a ball stuck on
+          if (cat){ cx.gid = 40 + (sd > 0 ? 1 : 0); ell(cx, add(top, [-sd * w * .45, -rh * .2, rh * .1]), rh * .44, rh * .6, SK, {rz:rh * .78, tex:nn => shade(nn, 'leg', .15)}); }
+          else { cx.gid = 1; ell(cx, add(top, [-sd * w * .3, -rh * .05, rh * .05]), lt * 1.7, lt * 2.1, SK, {rz:lt * 1.5, tex:nn => shade(nn, 'torso', .15)}); cx.gid = 20 + (sd > 0 ? 1 : 0); }   // (v367) the haunch the thigh flows from   // (v314) a cat's haunch: the thigh muscle flows out of the body instead of a ball stuck on
           cap(cx, top, knee, lt * (cat ? 1.75 : 1.6), lt * (cat ? .9 : 1.0), SK, {step:.3, tex:(nn, lo, q, t) => shade(nn, 'leg', t * .4)});   // the thigh
           cap(cx, knee, hock, lt * 1.0, lt * .72, SK, {step:.3, tex:(nn, lo, q, t) => shade(nn, 'leg', .4 + t * .3)});
           cap(cx, hock, foot, lt * .72, lt * .66, SK, {step:.3, tex:(nn, lo, q, t) => shade(nn, 'leg', .7 + t * .3)});
