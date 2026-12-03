@@ -430,5 +430,5 @@ function svg(k, t, P = 'w'){ const ps = parts(k, t), ang = (ICON_ANG[k] ?? 45) *
   if (pair === 'side') return [defs, place(11.2, 21, true) + place(28.8, 19, false)];
   return [defs, place(20, 20, false)]; }
 
-return {R, TM, F, KINDS, of, parts, svg, PAIR, GEM, GLV}; })();
+return {R, TM, F, KINDS, of, parts, svg, PAIR, GEM, GLV, seal, svgParts}; })();
 if (typeof module !== 'undefined') module.exports = WPN365;
