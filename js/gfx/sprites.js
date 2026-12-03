@@ -2323,7 +2323,7 @@ function drawWeapon(cx, w, P, hR, hL, G, cfg = {}){
       G(); cap(cx, add(b0, mul(dir, BL * .05)), add(b0, mul(dir, BL * .72)), .22, .22, M.gold, {}); }
     if (cfg.sig === 'collar'){ G(); ell(cx, add(base, mul(dir, .9)), 1.9, 1.9, M.steel, {rz:.3}); G(); ell(cx, add(add(base, mul(dir, .3)), mul(wv, 1.6)), .85, .85, M.gold, {}); }
     void tv;
-  } else if (kat){  } else if (kat){
+  } else if (kat){
     // the katana: a long cord-wrapped hilt for two hands, a round guard, a slim blade with a gentle curve and a pale edge
     const up = nrm(Math.abs(dir[1]) > .95 ? [0, 0, 1] : [-dir[0] * dir[1], 1 - dir[1] * dir[1], -dir[2] * dir[1]]);
     cap(cx, add(base, mul(dir, -6.2)), add(base, mul(dir, -.2)), 1.0, .95, M.charcoal, {tex:(n, lo, q, t) => (Math.abs(Math.sin(t * 22)) < .35 ? {m:M[wt >= 3 ? 'gold' : 'white'], t:1} : undefined)});
@@ -2773,6 +2773,21 @@ function renderFrame(kind, key, act, dir, f, K = kOf(kind, key)){
     // combo flags (glow, sparks) stay as the class set them
     { const wk5 = wposeOf(cfg), set = wk5 && WPOSE[wk5], cm = /^c_[a-z]+([123])$/.exec(act), bi = act === 'attack' ? 0 : cm ? +cm[1] - 1 : -1;
       if (set && bi >= 0 && set[bi] && set[bi][f]) P = wposeApply(P, set[bi][f]);
+      // (v365) walking with the weapon as people carry it: a one-hand blade or axe point-down in the swinging hand, a long
+      // blade or war axe rested on the shoulder in both hands, a long staff upright like a walking staff, a crossbow across
+      // the chest; the legs, the bob and the free arm keep their walk
+      else if (set && act === 'walk' && ['sw', 'dg', 'kr', 'kn', 'ax', 'gs', 'gx', 'ls', 'xb'].includes(wk5)){ const sn = Math.sin(f / A.n * Math.PI * 2), keep = {l:P.lean, t:P.twist, s:P.sway, b:P.bob, g:[P.legL, P.legR]}, lL = P.liftL, lR = P.liftR;
+        let k;
+        if (wk5 === 'gs' || wk5 === 'gx') k = {h:[-3.5, 16.5 + Math.abs(sn) * .3, 5.5], w:wk5 === 'gx' ? [-.3, .62, -.72] : [-.38, .5, -.78], two:wk5 === 'gx' ? 3.2 : 3};
+        else if (wk5 === 'ls') k = {h:[-6.5, 14.5 + sn * .4, 6 + sn * .8], w:[.08, .9, .42]};
+        else if (wk5 === 'xb') k = {h:[-2, 14.5 + Math.abs(sn) * .3, 6], o:[3, 15.5 + Math.abs(sn) * .3, 8.5], w:null};
+        else k = {h:[-6.6, 12 + .6 * Math.abs(sn), 1 + 3 * sn], w:[.12, -.85, .45 + .2 * sn]};
+        P = wposeApply(P, {...k, ...keep}); P.liftL = lL; P.liftR = lR; if (!k.two && !k.o){ P.armL = -.5 * sn; P.elbL = .3 + Math.max(0, -sn) * .55; } }
+      // (v365) a long staff in a skill pose that does not raise it (pushes, points, throws, side-steps) was gripped across the
+      // body and vanished behind it: the staff hand holds it upright, planted beside the body, the other hand makes the gesture
+      else if (wk5 === 'ls' && SK_POSE[act] && !(P.ring >= 0) && !P.noWeapon && act !== 'idle' && act !== 'walk'){ const keep = {l:P.lean, t:P.twist, s:P.sway, b:P.bob, g:[P.legL, P.legR], hd:P.head, m:P.mouth};
+        const aL = P.armL, eL = P.elbL, oL = P.outL, lL = P.liftL, lR = P.liftR, th = P.thrown, dr = P.draw;
+        P = wposeApply(P, {h:[-6.5, 14.5, 6], w:[.08, .9, .42], ...keep}); P.armL = aL; P.elbL = eL; P.outL = oL; P.liftL = lL; P.liftR = lR; P.thrown = th; P.draw = dr; }
       else if (set && act === 'idle' && (wk5 === 'gs' || wk5 === 'gx' || wk5 === 'ls' || wk5 === 'xb' || wk5 === 'ft' || wk5 === 'cl')){ const r = WPOSE.ready[wk5], br = Math.sin(f / A.n * Math.PI * 2);
         const k = {...r, h:[r.h[0], r.h[1] + br * .25 - .6, r.h[2] - .8], o:r.o ? [r.o[0], r.o[1] + br * .25 - .6, r.o[2] - .8] : undefined, b:P.bob, g:[.15, -.1], l:.02}; P = wposeApply(P, k); P.breath = br * .25; } }
     if (ONE_HAND.includes(cfg.weapon) && !cfg.twoHand && DAGGER_LEFT.includes(dir)) P = mirrorArms(P);   // one-handed weapons are carried in the hand the camera can see
