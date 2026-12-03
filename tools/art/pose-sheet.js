@@ -11,7 +11,8 @@ const JOB = {sword:'blade', gsword:'warlord', bsword:'warlord', collar:'dogfolk'
   await enterWorld(page, 'Ps', 'pose_sheet1');
   const url = await page.evaluate(({kinds, JOB, act, dirs, tier}) => { const cw = 150, ch = 170, sc = 2.2;
     const lineActs = k => { const ch = jobChain(JOB[k]); return CB329.lines[ch[1] || ch[0]] || ['attack']; };   // act 'combo': the class's three blows
-    const rows = []; for (const k of kinds) for (const a of (act === 'combo' ? lineActs(k) : act.split(','))) for (const d of dirs) rows.push([k, d, a]);
+    const skillActs = k => [...new Set(Object.values(SKILLS).filter(sk => sk.act && SPR.ACTIONS[sk.act] && jobChain(JOB[k]).includes(sk.job)).map(sk => sk.act))];   // act 'skills': every skill pose of the class
+    const rows = []; for (const k of kinds) for (const a of (act === 'combo' ? lineActs(k) : act === 'skills' ? skillActs(k) : act.split(','))) for (const d of dirs) rows.push([k, d, a]);
     const keys = rows.map(([k]) => SPR.heroKey(JOB[k], {weapon:`w_${k}${tier}`})), shs = keys.map(k => SPR.sheet('char', k));
     const n = Math.max(...shs.map((sh, i) => SPR.ensure(sh, rows[i][2], rows[i][1]).n || 5));
     const c = document.createElement('canvas'); c.width = 90 + cw * n; c.height = ch * rows.length; const g = c.getContext('2d');
